@@ -511,6 +511,26 @@ function sanitizeName(val) {
   return cleaned || 'Coworker';
 }
 
+function sanitizeClientId(val) {
+  if (typeof val !== 'string') return null;
+  const cleaned = val.trim();
+  if (/^[a-zA-Z0-9_-]{6,64}$/.test(cleaned)) return cleaned;
+  return null;
+}
+
+function isDeskOccupied(deskId, excludePlayerId) {
+  if (!Number.isInteger(deskId) || deskId < 0 || deskId >= DESKS.length) return false;
+  for (const p of players.values()) {
+    if (p.id !== excludePlayerId && p.state === 'working' && p.deskId === deskId) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Tracks currently connected WebSocket per persistent player ID
+const playerSockets = new Map();
+
 function serializeState(now) {
   let meetingCount = 0;
   const playerList = [];
@@ -647,22 +667,67 @@ wss.on('connection', (ws) => {
     }
 
     if (msg.type === 'join') {
-      const isReconnectUpdate = ws.playerId && players.has(ws.playerId);
-      const id = isReconnectUpdate ? ws.playerId : `p_${nextPlayerSeq++}`;
+      const requestedId = sanitizeClientId(msg.clientId);
+      const id =
+        ws.playerId && players.has(ws.playerId)
+          ? ws.playerId
+          : requestedId || `p_${nextPlayerSeq++}`;
       const existing = players.get(id);
+      const wasExisting = !!existing;
+      const wasDisconnected = wasExisting && existing.connected === false;
 
-      const spawnX =
-        Number.isFinite(msg.x) && msg.x >= 40 && msg.x <= WORLD_W - 40
-          ? msg.x
-          : existing
-          ? existing.x
-          : 168 + (Math.random() - 0.5) * 34;
-      const spawnY =
-        Number.isFinite(msg.y) && msg.y >= 100 && msg.y <= WORLD_H - 40
-          ? msg.y
-          : existing
-          ? existing.y
-          : 440 + (Math.random() - 0.5) * 44;
+      // Transfer socket ownership cleanly if reconnecting from a new tab/browser session
+      const prevWs = playerSockets.get(id);
+      if (prevWs && prevWs !== ws) {
+        prevWs.playerId = null;
+      }
+
+      let x;
+      let y;
+      let dir;
+      let state;
+      let deskId;
+      let resumedFromLocal = false;
+
+      if (existing) {
+        // Always continue at the exact place where they stayed in the office
+        x = existing.x;
+        y = existing.y;
+        dir = existing.dir;
+        state = existing.state;
+        deskId = existing.deskId;
+      } else if (
+        msg.resumePos &&
+        Number.isFinite(msg.resumePos.x) &&
+        Number.isFinite(msg.resumePos.y)
+      ) {
+        // Fallback if server restarted while they were away: restore saved spot
+        x = Math.max(40, Math.min(WORLD_W - 40, msg.resumePos.x));
+        y = Math.max(100, Math.min(WORLD_H - 40, msg.resumePos.y));
+        dir = VALID_DIRS.has(msg.resumePos.dir) ? msg.resumePos.dir : 'down';
+        let savedState = VALID_STATES.has(msg.resumePos.state) ? msg.resumePos.state : 'idle';
+        if (savedState === 'walk') savedState = 'idle';
+        let savedDeskId = Number.isInteger(msg.resumePos.deskId) ? msg.resumePos.deskId : -1;
+        if (savedState === 'working' && isDeskOccupied(savedDeskId, id)) {
+          savedState = 'idle';
+          savedDeskId = -1;
+        }
+        state = savedState;
+        deskId = savedDeskId;
+        resumedFromLocal = true;
+      } else {
+        x =
+          Number.isFinite(msg.x) && msg.x >= 40 && msg.x <= WORLD_W - 40
+            ? msg.x
+            : 168 + (Math.random() - 0.5) * 34;
+        y =
+          Number.isFinite(msg.y) && msg.y >= 100 && msg.y <= WORLD_H - 40
+            ? msg.y
+            : 440 + (Math.random() - 0.5) * 44;
+        dir = VALID_DIRS.has(msg.dir) ? msg.dir : 'right';
+        state = VALID_STATES.has(msg.state) ? msg.state : 'idle';
+        deskId = Number.isInteger(msg.deskId) ? msg.deskId : -1;
+      }
 
       const player = {
         id,
@@ -672,28 +737,48 @@ wss.on('connection', (ws) => {
         shirtColor: sanitizeColor(msg.shirtColor, '#3b7dd8'),
         skinColor: sanitizeColor(msg.skinColor, '#f4c7a1'),
         accessory: VALID_ACCESSORIES.has(msg.accessory) ? msg.accessory : 'none',
-        x: spawnX,
-        y: spawnY,
-        dir: VALID_DIRS.has(msg.dir) ? msg.dir : 'right',
-        state: VALID_STATES.has(msg.state) ? msg.state : 'idle',
-        deskId: Number.isInteger(msg.deskId) ? msg.deskId : -1,
+        x,
+        y,
+        dir,
+        state,
+        deskId,
+        connected: true,
+        lastSeenAt: now,
         chat: existing ? existing.chat : null,
         emote: existing ? existing.emote : null
       };
 
       players.set(id, player);
+      playerSockets.set(id, ws);
       ws.playerId = id;
 
       sendJson(ws, {
         type: 'welcome',
         id,
         player,
+        resumed: wasExisting || resumedFromLocal,
         joinUrl: JOIN_URL
       });
 
-      if (!isReconnectUpdate && !msg.silentRejoin) {
+      if (!wasExisting && !resumedFromLocal && !msg.silentRejoin) {
         elevatorOpenUntil = now + 2600;
         pushEvent('join', `${player.name} arrived on the elevator!`, { playerId: id });
+      } else if ((wasDisconnected || resumedFromLocal) && !msg.silentRejoin) {
+        pushEvent('rejoin', `${player.name} is back in the office!`, { playerId: id });
+      }
+      return;
+    }
+
+    if (msg.type === 'leave') {
+      if (ws.playerId && players.has(ws.playerId)) {
+        const leaving = players.get(ws.playerId);
+        players.delete(ws.playerId);
+        if (playerSockets.get(ws.playerId) === ws) {
+          playerSockets.delete(ws.playerId);
+        }
+        ws.playerId = null;
+        pushEvent('leave', `${leaving.name} left the office.`);
+        sendJson(ws, { type: 'left' });
       }
       return;
     }
@@ -822,10 +907,18 @@ wss.on('connection', (ws) => {
   });
 
   ws.on('close', () => {
+    // Keep the coworker's pixel avatar right where they left it on TV mode!
     if (ws.playerId && players.has(ws.playerId)) {
-      const leaving = players.get(ws.playerId);
-      players.delete(ws.playerId);
-      pushEvent('leave', `${leaving.name} stepped out of the office.`);
+      if (playerSockets.get(ws.playerId) === ws) {
+        playerSockets.delete(ws.playerId);
+        const p = players.get(ws.playerId);
+        p.connected = false;
+        p.lastSeenAt = Date.now();
+        // If they closed the browser mid-stride, settle cleanly to idle at their spot
+        if (p.state === 'walk') {
+          p.state = 'idle';
+        }
+      }
     }
   });
 });

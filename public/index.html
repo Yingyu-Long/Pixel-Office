@@ -656,6 +656,9 @@
       <button id="editAvatarBtn" class="hud-btn" type="button" title="Customize avatar">
         🎨 Avatar
       </button>
+      <button id="leaveOfficeBtn" class="hud-btn" type="button" title="Clock out & remove avatar from TV">
+        🚪 Leave
+      </button>
     </div>
   </div>
 
@@ -760,7 +763,58 @@
 
     (function () {
       const STORAGE_KEY = 'office_pixel_avatar_v1';
+      const CLIENT_ID_KEY = 'office_pixel_client_id_v1';
+      const LAST_POS_KEY = 'office_pixel_last_pos_v1';
       const opts = OfficeWorld.AVATAR_OPTIONS;
+
+      // Persistent client ID so closing/reopening browser resumes the exact same pixel character
+      function getOrCreateClientId() {
+        try {
+          const existing = localStorage.getItem(CLIENT_ID_KEY);
+          if (existing && /^[a-zA-Z0-9_-]{6,64}$/.test(existing)) return existing;
+        } catch {}
+        const rand =
+          (typeof crypto !== 'undefined' && crypto.randomUUID)
+            ? 'c_' + crypto.randomUUID().replace(/-/g, '').slice(0, 16)
+            : 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+        try {
+          localStorage.setItem(CLIENT_ID_KEY, rand);
+        } catch {}
+        return rand;
+      }
+      const clientId = getOrCreateClientId();
+
+      function loadLastPos() {
+        try {
+          const raw = localStorage.getItem(LAST_POS_KEY);
+          if (!raw) return null;
+          const p = JSON.parse(raw);
+          if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) return p;
+        } catch {}
+        return null;
+      }
+
+      function saveLastPos(p) {
+        if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
+        try {
+          localStorage.setItem(
+            LAST_POS_KEY,
+            JSON.stringify({
+              x: Math.round(p.x * 10) / 10,
+              y: Math.round(p.y * 10) / 10,
+              dir: p.dir || 'down',
+              state: p.state === 'walk' ? 'idle' : (p.state || 'idle'),
+              deskId: Number.isInteger(p.deskId) ? p.deskId : -1
+            })
+          );
+        } catch {}
+      }
+
+      function clearLastPos() {
+        try {
+          localStorage.removeItem(LAST_POS_KEY);
+        } catch {}
+      }
 
       // Auto-detect touch screens for responsive mobile D-pad & action layout
       const isTouch =
@@ -789,6 +843,7 @@
       const zoneBadge = document.getElementById('zoneBadge');
       const cameraToggleBtn = document.getElementById('cameraToggleBtn');
       const editAvatarBtn = document.getElementById('editAvatarBtn');
+      const leaveOfficeBtn = document.getElementById('leaveOfficeBtn');
       const chatBar = document.getElementById('chatBar');
       const chatInput = document.getElementById('chatInput');
       const planePicker = document.getElementById('planePicker');
@@ -961,19 +1016,22 @@
       // ---------------- Local Player & World State ----------------
       let ws = null;
       let worldState = null;
+      let wantsJoin = false;
       let hasJoined = false;
+      let isSynced = false;
       let reconnectDelay = 1000;
       let reconnectTimer = null;
 
       // Local predicted coworker state
+      const savedLastPos = loadLastPos();
       const localPlayer = {
-        id: null,
+        id: clientId,
         ...avatar,
-        x: 168,
-        y: 440,
-        dir: 'right',
-        state: 'idle',
-        deskId: -1,
+        x: savedLastPos ? savedLastPos.x : 168,
+        y: savedLastPos ? savedLastPos.y : 440,
+        dir: savedLastPos ? savedLastPos.dir : 'right',
+        state: savedLastPos ? savedLastPos.state : 'idle',
+        deskId: savedLastPos && Number.isInteger(savedLastPos.deskId) ? savedLastPos.deskId : -1,
         chat: null,
         emote: null
       };
@@ -983,6 +1041,23 @@
       let camX = localPlayer.x;
       let camY = localPlayer.y;
 
+      function updateJoinButtonLabel() {
+        if (hasJoined) {
+          enterOfficeBtn.textContent = 'Save Avatar ✓';
+          return;
+        }
+        const serverMe =
+          worldState && Array.isArray(worldState.players)
+            ? worldState.players.find((p) => p.id === clientId)
+            : null;
+        if (serverMe || loadLastPos()) {
+          enterOfficeBtn.textContent = 'Continue in Office →';
+        } else {
+          enterOfficeBtn.textContent = 'Enter Office →';
+        }
+      }
+      updateJoinButtonLabel();
+
       cameraToggleBtn.addEventListener('click', () => {
         cameraMode = cameraMode === 'follow' ? 'full' : 'follow';
         cameraToggleBtn.textContent = cameraMode === 'follow' ? '🔍 Follow Me' : '🗺️ Full Office';
@@ -990,9 +1065,28 @@
       });
 
       editAvatarBtn.addEventListener('click', () => {
-        enterOfficeBtn.textContent = hasJoined ? 'Save Avatar ✓' : 'Enter Office →';
+        updateJoinButtonLabel();
         renderStudioControls();
         studioBackdrop.classList.remove('hidden');
+      });
+
+      leaveOfficeBtn.addEventListener('click', () => {
+        if (!hasJoined && !wantsJoin) return;
+        sendWs({ type: 'leave' });
+        clearLastPos();
+        wantsJoin = false;
+        hasJoined = false;
+        isSynced = false;
+        walkPath = [];
+        localPlayer.x = 168;
+        localPlayer.y = 440;
+        localPlayer.dir = 'right';
+        localPlayer.state = 'idle';
+        localPlayer.deskId = -1;
+        updateJoinButtonLabel();
+        renderStudioControls();
+        studioBackdrop.classList.remove('hidden');
+        showToast('You clocked out of the office.');
       });
 
       // ---------------- WebSocket with Auto-Reconnect ----------------
@@ -1010,6 +1104,7 @@
 
         const payload = {
           type: 'join',
+          clientId,
           name: avatar.name,
           hairStyle: avatar.hairStyle,
           hairColor: avatar.hairColor,
@@ -1018,12 +1113,15 @@
           accessory: avatar.accessory,
           silentRejoin
         };
-        if (hasJoined) {
+        if (isSynced) {
           payload.x = Math.round(localPlayer.x * 10) / 10;
           payload.y = Math.round(localPlayer.y * 10) / 10;
           payload.dir = localPlayer.dir;
           payload.state = localPlayer.state;
           payload.deskId = localPlayer.deskId;
+        } else {
+          const fallbackPos = loadLastPos();
+          if (fallbackPos) payload.resumePos = fallbackPos;
         }
         sendWs(payload);
       }
@@ -1039,8 +1137,8 @@
         ws.addEventListener('open', () => {
           reconnectDelay = 1000;
           connDot.classList.remove('reconnecting');
-          if (hasJoined) {
-            sendJoinPayload(true);
+          if (wantsJoin) {
+            sendJoinPayload(isSynced);
           }
         });
 
@@ -1056,16 +1154,42 @@
             if (msg.state) {
               worldState = msg.state;
               onlineBadge.textContent = `${msg.state.onlineCount || 0} Online`;
+              if (!isSynced) {
+                const existingMe = (msg.state.players || []).find((p) => p.id === clientId);
+                if (existingMe) {
+                  localPlayer.x = existingMe.x;
+                  localPlayer.y = existingMe.y;
+                  localPlayer.dir = existingMe.dir;
+                  localPlayer.state = existingMe.state;
+                  localPlayer.deskId = existingMe.deskId;
+                  camX = existingMe.x;
+                  camY = existingMe.y;
+                }
+                updateJoinButtonLabel();
+              }
             }
           } else if (msg.type === 'welcome') {
             localPlayer.id = msg.id;
-            if (!hasJoined && msg.player) {
+            const firstSync = !isSynced;
+            if (firstSync && msg.player) {
               localPlayer.x = msg.player.x;
               localPlayer.y = msg.player.y;
+              localPlayer.dir = msg.player.dir;
+              localPlayer.state = msg.player.state;
+              localPlayer.deskId = Number.isInteger(msg.player.deskId) ? msg.player.deskId : -1;
               camX = localPlayer.x;
               camY = localPlayer.y;
+              saveLastPos(localPlayer);
             }
             hasJoined = true;
+            isSynced = true;
+            if (firstSync) {
+              showToast(
+                msg.resumed
+                  ? `Welcome back, ${avatar.name}! Resumed where you left off.`
+                  : `Welcome to the office, ${avatar.name}!`
+              );
+            }
           } else if (msg.type === 'state') {
             worldState = msg;
             onlineBadge.textContent = `${msg.onlineCount || 0} Online`;
@@ -1095,9 +1219,14 @@
 
       // Wake-up & network recovery for phones turning screens off/on
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING)) {
+        if (document.hidden && isSynced) {
+          saveLastPos(localPlayer);
+        } else if (!document.hidden && (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING)) {
           connectWs();
         }
+      });
+      window.addEventListener('pagehide', () => {
+        if (isSynced) saveLastPos(localPlayer);
       });
       window.addEventListener('online', () => {
         if (!ws || ws.readyState !== WebSocket.OPEN) connectWs();
@@ -1114,11 +1243,10 @@
         avatar.name = nameInput.value.trim().slice(0, 18) || 'Coworker';
         saveAvatar();
         studioBackdrop.classList.add('hidden');
-        sendJoinPayload(hasJoined);
-        if (!hasJoined) {
-          hasJoined = true;
-          showToast(`Welcome to the office, ${avatar.name}!`);
-        } else {
+        const alreadyIn = isSynced;
+        wantsJoin = true;
+        sendJoinPayload(alreadyIn);
+        if (alreadyIn) {
           showToast('Avatar updated!');
         }
       }
@@ -1342,10 +1470,11 @@
       // ---------------- Main 60fps Movement & Render Loop ----------------
       let lastFrameTime = performance.now();
       let lastNetSentAt = 0;
+      let lastPosSavedAt = 0;
       let lastZoneLabel = '';
 
       function updateLocalPlayer(dt, now) {
-        if (!hasJoined) return;
+        if (!hasJoined || !isSynced) return;
 
         const moveX = (keys.right || dpadKeys.right ? 1 : 0) - (keys.left || dpadKeys.left ? 1 : 0);
         const moveY = (keys.down || dpadKeys.down ? 1 : 0) - (keys.up || dpadKeys.up ? 1 : 0);
@@ -1466,6 +1595,12 @@
             state: localPlayer.state,
             deskId: localPlayer.deskId
           });
+        }
+
+        // Persist last position locally as a backup every 600ms
+        if (now - lastPosSavedAt >= 600) {
+          lastPosSavedAt = now;
+          saveLastPos(localPlayer);
         }
       }
 
