@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Office Pixel World</title>
+  <style>
+    :root {
+      --bg: #0e1118;
+      --glass: rgba(15, 20, 32, 0.84);
+      --glass-solid: #161d2e;
+      --border: rgba(255, 255, 255, 0.18);
+      --accent: #38bdf8;
+      --warm: #fde68a;
+      --emerald: #4ade80;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior: none;
+    }
+
+    #officeCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      touch-action: none;
+      cursor: pointer;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* ---------------- Top HUD Bar ---------------- */
+    #topBar {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      right: max(12px, env(safe-area-inset-right));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      background: var(--glass);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      flex-shrink: 0;
+    }
+
+    .dot.reconnecting {
+      background: #f59e0b;
+      box-shadow: 0 0 8px #f59e0b;
+    }
+
+    #zoneBadge {
+      color: var(--warm);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+
+    .hud-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      background: var(--glass);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .hud-btn:hover {
+      border-color: rgba(56, 189, 248, 0.72);
+      transform: translateY(-1px);
+    }
+
+    .hud-btn:active {
+      transform: scale(0.96);
+    }
+
+    .hud-btn.active {
+      border-color: var(--accent);
+      background: rgba(14, 116, 144, 0.52);
+    }
+
+    /* ---------------- Bottom Action & Chat Dock ---------------- */
+    #bottomDock {
+      position: fixed;
+      left: 50%;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: min(640px, calc(100vw - 24px));
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    #chatBar {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      max-width: 480px;
+      padding: 5px 6px 5px 12px;
+      background: var(--glass);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.2s ease;
+    }
+
+    #chatBar:focus-within {
+      border-color: var(--accent);
+    }
+
+    #chatInput {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    #chatInput::placeholder {
+      color: var(--muted);
+    }
+
+    #chatSendBtn {
+      padding: 7px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    #actionBar {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .act-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      background: var(--glass);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+      transition: transform 0.1s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .act-btn:hover {
+      border-color: rgba(253, 230, 138, 0.78);
+      transform: translateY(-2px);
+    }
+
+    .act-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* ---------------- Mobile Touch D-Pad (Auto-Shown on Touch) ---------------- */
+    #touchControls {
+      display: none;
+      position: fixed;
+      left: max(16px, env(safe-area-inset-left));
+      bottom: max(118px, calc(env(safe-area-inset-bottom) + 110px));
+      z-index: 26;
+      touch-action: none;
+      user-select: none;
+    }
+
+    body.is-touch #touchControls {
+      display: block;
+    }
+
+    .dpad {
+      position: relative;
+      width: 142px;
+      height: 142px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+    }
+
+    .dpad-btn {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.78);
+      color: #f8fafc;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .dpad-btn.pressed {
+      background: rgba(56, 189, 248, 0.55);
+      border-color: var(--accent);
+      transform: scale(0.93);
+    }
+
+    .dpad-up { top: 4px; left: 45px; }
+    .dpad-down { bottom: 4px; left: 45px; }
+    .dpad-left { left: 4px; top: 45px; }
+    .dpad-right { right: 4px; top: 45px; }
+
+    /* Mobile Touch Quick Actions Stacked Bottom-Right */
+    body.is-touch #bottomDock {
+      left: auto;
+      right: max(12px, env(safe-area-inset-right));
+      bottom: max(12px, env(safe-area-inset-bottom));
+      transform: none;
+      width: calc(100vw - 24px);
+      align-items: flex-end;
+    }
+
+    body.is-touch #chatBar {
+      max-width: 100%;
+    }
+
+    body.is-touch #actionBar {
+      justify-content: flex-end;
+      max-width: 220px;
+      gap: 6px;
+    }
+
+    body.is-touch .act-btn {
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    /* ---------------- Paper Airplane Target Picker ---------------- */
+    #planePicker {
+      position: fixed;
+      left: 50%;
+      bottom: 124px;
+      transform: translateX(-50%);
+      width: min(320px, calc(100vw - 28px));
+      background: var(--glass-solid);
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+      z-index: 40;
+      display: none;
+    }
+
+    #planePicker.open {
+      display: block;
+    }
+
+    .picker-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--warm);
+    }
+
+    .picker-close {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 18px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    #targetList {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .target-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(30, 41, 59, 0.72);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .target-item:hover {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: var(--accent);
+    }
+
+    .target-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .target-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .target-zone {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* ---------------- Avatar Studio Join Modal ---------------- */
+    #studioBackdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(8, 11, 18, 0.76);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    #studioBackdrop.hidden {
+      display: none;
+    }
+
+    .studio-card {
+      width: min(560px, 100%);
+      max-height: calc(100vh - 28px);
+      overflow-y: auto;
+      background: #161d2e;
+      border: 2px solid rgba(253, 230, 138, 0.32);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .studio-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .studio-title {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--warm);
+    }
+
+    .studio-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 164px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 560px) {
+      .studio-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .preview-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      background: #0f1421;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    #previewCanvas {
+      width: 136px;
+      height: 152px;
+      border-radius: 8px;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .preview-controls {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .mini-btn {
+      flex: 1;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .form-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    #nameInput {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      background: #0f1421;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    #nameInput:focus {
+      border-color: var(--accent);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #1e293b;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip-btn.selected {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .swatch.selected {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px var(--accent);
+      transform: scale(1.1);
+    }
+
+    .studio-footer {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hint-text {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    #enterOfficeBtn {
+      padding: 11px 22px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.45);
+      transition: transform 0.12s ease;
+    }
+
+    #enterOfficeBtn:hover {
+      transform: translateY(-1px);
+    }
+
+    #toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      padding: 7px 14px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(253, 230, 138, 0.5);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--warm);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="officeCanvas"></canvas>
+
+  <!-- Top HUD -->
+  <div id="topBar">
+    <div class="hud-group">
+      <div class="hud-pill">
+        <span id="connDot" class="dot"></span>
+        <span id="onlineBadge">0 Online</span>
+      </div>
+      <div class="hud-pill">
+        <span id="zoneBadge">Entrance Elevator</span>
+      </div>
+    </div>
+    <div class="hud-group">
+      <button id="cameraToggleBtn" class="hud-btn active" type="button" title="Switch camera view">
+        🔍 Follow Me
+      </button>
+      <button id="editAvatarBtn" class="hud-btn" type="button" title="Customize avatar">
+        🎨 Avatar
+      </button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- Mobile On-Screen D-Pad (auto-enabled on touch screens) -->
+  <div id="touchControls" aria-label="Movement controls">
+    <div id="dpad" class="dpad">
+      <button class="dpad-btn dpad-up" data-dir="up" type="button">▲</button>
+      <button class="dpad-btn dpad-down" data-dir="down" type="button">▼</button>
+      <button class="dpad-btn dpad-left" data-dir="left" type="button">◀</button>
+      <button class="dpad-btn dpad-right" data-dir="right" type="button">▶</button>
+    </div>
+  </div>
+
+  <!-- Paper Airplane Coworker Picker -->
+  <div id="planePicker" role="dialog" aria-label="Choose airplane target">
+    <div class="picker-header">
+      <span>✈️ Throw Paper Airplane At…</span>
+      <button id="pickerCloseBtn" class="picker-close" type="button" aria-label="Close">×</button>
+    </div>
+    <div id="targetList"></div>
+  </div>
+
+  <!-- Bottom Chat & Quick Action Bar -->
+  <div id="bottomDock">
+    <form id="chatBar" autocomplete="off">
+      <input id="chatInput" type="text" maxlength="100" placeholder="Press Enter to say something… (6s speech bubble)" />
+      <button id="chatSendBtn" type="submit">Send</button>
+    </form>
+    <div id="actionBar">
+      <button class="act-btn" data-action="wave" type="button">👋 Wave</button>
+      <button class="act-btn" data-action="heart" type="button">❤️ Heart</button>
+      <button class="act-btn" data-action="coffee" type="button">☕ Coffee</button>
+      <button class="act-btn" data-action="pet_cat" type="button">🐱 Call Cat</button>
+      <button class="act-btn" data-action="throw_plane" type="button">✈️ Throw Plane</button>
+    </div>
+  </div>
+
+  <!-- Join / Avatar Studio Modal -->
+  <div id="studioBackdrop">
+    <div class="studio-card">
+      <div class="studio-header">
+        <div>
+          <div class="studio-title">🏢 Office Pixel World</div>
+          <div class="studio-sub">Customize your 16-bit coworker avatar — saved locally for 1-click return</div>
+        </div>
+      </div>
+
+      <div class="studio-grid">
+        <div class="preview-panel">
+          <canvas id="previewCanvas" width="136" height="152"></canvas>
+          <div class="preview-controls">
+            <button id="turnLeftBtn" class="mini-btn" type="button">↺ Turn</button>
+            <button id="randomBtn" class="mini-btn" type="button">🎲 Random</button>
+          </div>
+        </div>
+
+        <div class="form-col">
+          <div>
+            <label class="field-label" for="nameInput">Display Name</label>
+            <input id="nameInput" type="text" maxlength="18" placeholder="Your name…" />
+          </div>
+
+          <div>
+            <span class="field-label">Hair Style</span>
+            <div id="hairStyleRow" class="chip-row"></div>
+          </div>
+
+          <div>
+            <span class="field-label">Hair Color</span>
+            <div id="hairColorRow" class="swatch-row"></div>
+          </div>
+
+          <div>
+            <span class="field-label">Outfit Color</span>
+            <div id="shirtColorRow" class="swatch-row"></div>
+          </div>
+
+          <div>
+            <span class="field-label">Skin Tone</span>
+            <div id="skinColorRow" class="swatch-row"></div>
+          </div>
+
+          <div>
+            <span class="field-label">Accessory</span>
+            <div id="accessoryRow" class="chip-row"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="studio-footer">
+        <span class="hint-text">WASD / Arrows / Click floor to walk • Enter to chat</span>
+        <button id="enterOfficeBtn" type="button">Enter Office →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/game-world.js"></script>
+  <script>
+    'use strict';
+
+    (function () {
+      const STORAGE_KEY = 'office_pixel_avatar_v1';
+      const opts = OfficeWorld.AVATAR_OPTIONS;
+
+      // Auto-detect touch screens for responsive mobile D-pad & action layout
+      const isTouch =
+        'ontouchstart' in window ||
+        navigator.maxTouchPoints > 0 ||
+        (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      if (isTouch) document.body.classList.add('is-touch');
+
+      // DOM elements
+      const canvas = document.getElementById('officeCanvas');
+      const previewCanvas = document.getElementById('previewCanvas');
+      const previewCtx = previewCanvas.getContext('2d');
+      const studioBackdrop = document.getElementById('studioBackdrop');
+      const nameInput = document.getElementById('nameInput');
+      const hairStyleRow = document.getElementById('hairStyleRow');
+      const hairColorRow = document.getElementById('hairColorRow');
+      const shirtColorRow = document.getElementById('shirtColorRow');
+      const skinColorRow = document.getElementById('skinColorRow');
+      const accessoryRow = document.getElementById('accessoryRow');
+      const enterOfficeBtn = document.getElementById('enterOfficeBtn');
+      const turnLeftBtn = document.getElementById('turnLeftBtn');
+      const randomBtn = document.getElementById('randomBtn');
+
+      const connDot = document.getElementById('connDot');
+      const onlineBadge = document.getElementById('onlineBadge');
+      const zoneBadge = document.getElementById('zoneBadge');
+      const cameraToggleBtn = document.getElementById('cameraToggleBtn');
+      const editAvatarBtn = document.getElementById('editAvatarBtn');
+      const chatBar = document.getElementById('chatBar');
+      const chatInput = document.getElementById('chatInput');
+      const planePicker = document.getElementById('planePicker');
+      const pickerCloseBtn = document.getElementById('pickerCloseBtn');
+      const targetList = document.getElementById('targetList');
+      const toastEl = document.getElementById('toast');
+
+      const renderer = new OfficeWorld.OfficeRenderer(canvas);
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(window.innerWidth * dpr);
+        canvas.height = Math.round(window.innerHeight * dpr);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Toast notifications
+      let toastTimer = null;
+      function showToast(text) {
+        if (!text) return;
+        toastEl.textContent = text;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      // Avatar state persisted in localStorage
+      function randomItem(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function defaultAvatar() {
+        const names = ['Alex', 'Maya', 'Sam', 'Jordan', 'Riley', 'Kai', 'Devon', 'Zoe'];
+        return {
+          name: randomItem(names),
+          hairStyle: randomItem(opts.hairStyles).id,
+          hairColor: randomItem(opts.hairColors).hex,
+          shirtColor: randomItem(opts.shirtColors).hex,
+          skinColor: opts.skinColors[1].hex,
+          accessory: randomItem(opts.accessories).id
+        };
+      }
+
+      function loadAvatar() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultAvatar();
+          const parsed = JSON.parse(raw);
+          return {
+            name: typeof parsed.name === 'string' && parsed.name.trim() ? parsed.name.trim().slice(0, 18) : 'Coworker',
+            hairStyle: opts.hairStyles.some((h) => h.id === parsed.hairStyle) ? parsed.hairStyle : 'short',
+            hairColor: opts.hairColors.some((c) => c.hex === parsed.hairColor) ? parsed.hairColor : opts.hairColors[0].hex,
+            shirtColor: opts.shirtColors.some((c) => c.hex === parsed.shirtColor) ? parsed.shirtColor : opts.shirtColors[0].hex,
+            skinColor: opts.skinColors.some((c) => c.hex === parsed.skinColor) ? parsed.skinColor : opts.skinColors[1].hex,
+            accessory: opts.accessories.some((a) => a.id === parsed.accessory) ? parsed.accessory : 'none'
+          };
+        } catch {
+          return defaultAvatar();
+        }
+      }
+
+      const avatar = loadAvatar();
+      function saveAvatar() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(avatar));
+        } catch {}
+      }
+
+      // Build Avatar Studio UI
+      const previewDirs = ['down', 'left', 'up', 'right'];
+      let previewDirIdx = 0;
+
+      function renderStudioControls() {
+        nameInput.value = avatar.name;
+
+        hairStyleRow.innerHTML = '';
+        for (const hs of opts.hairStyles) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip-btn' + (avatar.hairStyle === hs.id ? ' selected' : '');
+          btn.textContent = hs.label;
+          btn.addEventListener('click', () => {
+            avatar.hairStyle = hs.id;
+            saveAvatar();
+            renderStudioControls();
+          });
+          hairStyleRow.appendChild(btn);
+        }
+
+        hairColorRow.innerHTML = '';
+        for (const hc of opts.hairColors) {
+          const sw = document.createElement('button');
+          sw.type = 'button';
+          sw.title = hc.name;
+          sw.className = 'swatch' + (avatar.hairColor === hc.hex ? ' selected' : '');
+          sw.style.backgroundColor = hc.hex;
+          sw.addEventListener('click', () => {
+            avatar.hairColor = hc.hex;
+            saveAvatar();
+            renderStudioControls();
+          });
+          hairColorRow.appendChild(sw);
+        }
+
+        shirtColorRow.innerHTML = '';
+        for (const sc of opts.shirtColors) {
+          const sw = document.createElement('button');
+          sw.type = 'button';
+          sw.title = sc.name;
+          sw.className = 'swatch' + (avatar.shirtColor === sc.hex ? ' selected' : '');
+          sw.style.backgroundColor = sc.hex;
+          sw.addEventListener('click', () => {
+            avatar.shirtColor = sc.hex;
+            saveAvatar();
+            renderStudioControls();
+          });
+          shirtColorRow.appendChild(sw);
+        }
+
+        skinColorRow.innerHTML = '';
+        for (const sk of opts.skinColors) {
+          const sw = document.createElement('button');
+          sw.type = 'button';
+          sw.title = sk.name;
+          sw.className = 'swatch' + (avatar.skinColor === sk.hex ? ' selected' : '');
+          sw.style.backgroundColor = sk.hex;
+          sw.addEventListener('click', () => {
+            avatar.skinColor = sk.hex;
+            saveAvatar();
+            renderStudioControls();
+          });
+          skinColorRow.appendChild(sw);
+        }
+
+        accessoryRow.innerHTML = '';
+        for (const ac of opts.accessories) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip-btn' + (avatar.accessory === ac.id ? ' selected' : '');
+          btn.textContent = ac.label;
+          btn.addEventListener('click', () => {
+            avatar.accessory = ac.id;
+            saveAvatar();
+            renderStudioControls();
+          });
+          accessoryRow.appendChild(btn);
+        }
+      }
+
+      nameInput.addEventListener('input', () => {
+        avatar.name = nameInput.value.slice(0, 18);
+        saveAvatar();
+      });
+
+      turnLeftBtn.addEventListener('click', () => {
+        previewDirIdx = (previewDirIdx + 1) % previewDirs.length;
+      });
+
+      randomBtn.addEventListener('click', () => {
+        const keepName = nameInput.value.trim();
+        Object.assign(avatar, defaultAvatar());
+        if (keepName) avatar.name = keepName;
+        saveAvatar();
+        renderStudioControls();
+      });
+
+      renderStudioControls();
+
+      // ---------------- Local Player & World State ----------------
+      let ws = null;
+      let worldState = null;
+      let hasJoined = false;
+      let reconnectDelay = 1000;
+      let reconnectTimer = null;
+
+      // Local predicted coworker state
+      const localPlayer = {
+        id: null,
+        ...avatar,
+        x: 168,
+        y: 440,
+        dir: 'right',
+        state: 'idle',
+        deskId: -1,
+        chat: null,
+        emote: null
+      };
+
+      // Smooth camera tracking
+      let cameraMode = 'follow'; // 'follow' | 'full'
+      let camX = localPlayer.x;
+      let camY = localPlayer.y;
+
+      cameraToggleBtn.addEventListener('click', () => {
+        cameraMode = cameraMode === 'follow' ? 'full' : 'follow';
+        cameraToggleBtn.textContent = cameraMode === 'follow' ? '🔍 Follow Me' : '🗺️ Full Office';
+        cameraToggleBtn.classList.toggle('active', cameraMode === 'follow');
+      });
+
+      editAvatarBtn.addEventListener('click', () => {
+        enterOfficeBtn.textContent = hasJoined ? 'Save Avatar ✓' : 'Enter Office →';
+        renderStudioControls();
+        studioBackdrop.classList.remove('hidden');
+      });
+
+      // ---------------- WebSocket with Auto-Reconnect ----------------
+      function sendWs(payload) {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify(payload));
+        }
+      }
+
+      function sendJoinPayload(silentRejoin = false) {
+        const cleanName = (avatar.name || '').trim() || 'Coworker';
+        avatar.name = cleanName;
+        Object.assign(localPlayer, avatar);
+        saveAvatar();
+
+        const payload = {
+          type: 'join',
+          name: avatar.name,
+          hairStyle: avatar.hairStyle,
+          hairColor: avatar.hairColor,
+          shirtColor: avatar.shirtColor,
+          skinColor: avatar.skinColor,
+          accessory: avatar.accessory,
+          silentRejoin
+        };
+        if (hasJoined) {
+          payload.x = Math.round(localPlayer.x * 10) / 10;
+          payload.y = Math.round(localPlayer.y * 10) / 10;
+          payload.dir = localPlayer.dir;
+          payload.state = localPlayer.state;
+          payload.deskId = localPlayer.deskId;
+        }
+        sendWs(payload);
+      }
+
+      function connectWs() {
+        if (reconnectTimer) {
+          clearTimeout(reconnectTimer);
+          reconnectTimer = null;
+        }
+        const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+        ws = new WebSocket(`${proto}//${location.host}`);
+
+        ws.addEventListener('open', () => {
+          reconnectDelay = 1000;
+          connDot.classList.remove('reconnecting');
+          if (hasJoined) {
+            sendJoinPayload(true);
+          }
+        });
+
+        ws.addEventListener('message', (ev) => {
+          let msg;
+          try {
+            msg = JSON.parse(ev.data);
+          } catch {
+            return;
+          }
+
+          if (msg.type === 'init') {
+            if (msg.state) {
+              worldState = msg.state;
+              onlineBadge.textContent = `${msg.state.onlineCount || 0} Online`;
+            }
+          } else if (msg.type === 'welcome') {
+            localPlayer.id = msg.id;
+            if (!hasJoined && msg.player) {
+              localPlayer.x = msg.player.x;
+              localPlayer.y = msg.player.y;
+              camX = localPlayer.x;
+              camY = localPlayer.y;
+            }
+            hasJoined = true;
+          } else if (msg.type === 'state') {
+            worldState = msg;
+            onlineBadge.textContent = `${msg.onlineCount || 0} Online`;
+            if (planePicker.classList.contains('open')) {
+              populatePlaneTargets();
+            }
+          } else if (msg.type === 'event' && msg.event) {
+            const e = msg.event;
+            if (e.kind === 'plane_impact' && Number.isFinite(e.x)) {
+              renderer.spawnConfetti(e.x, e.y);
+            } else if (e.kind === 'coffee_delivery' && Number.isFinite(e.x)) {
+              renderer.spawnSparkle(e.x, e.y - 10, '#f59e0b');
+            }
+          }
+        });
+
+        ws.addEventListener('close', () => {
+          connDot.classList.add('reconnecting');
+          reconnectTimer = setTimeout(connectWs, reconnectDelay);
+          reconnectDelay = Math.min(8000, Math.round(reconnectDelay * 1.5));
+        });
+
+        ws.addEventListener('error', () => {
+          try { ws.close(); } catch {}
+        });
+      }
+
+      // Wake-up & network recovery for phones turning screens off/on
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING)) {
+          connectWs();
+        }
+      });
+      window.addEventListener('online', () => {
+        if (!ws || ws.readyState !== WebSocket.OPEN) connectWs();
+      });
+      setInterval(() => {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          sendWs({ type: 'ping' });
+        }
+      }, 20000);
+
+      connectWs();
+
+      function enterOffice() {
+        avatar.name = nameInput.value.trim().slice(0, 18) || 'Coworker';
+        saveAvatar();
+        studioBackdrop.classList.add('hidden');
+        sendJoinPayload(hasJoined);
+        if (!hasJoined) {
+          hasJoined = true;
+          showToast(`Welcome to the office, ${avatar.name}!`);
+        } else {
+          showToast('Avatar updated!');
+        }
+      }
+
+      enterOfficeBtn.addEventListener('click', enterOffice);
+      nameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          enterOffice();
+        }
+      });
+
+      // ---------------- Input: Keyboard, Mobile D-Pad & Click-to-Walk ----------------
+      const keys = { up: false, down: false, left: false, right: false };
+      const dpadKeys = { up: false, down: false, left: false, right: false };
+      let walkPath = [];
+      let ignoreDeskId = -1;
+      let ignoreDeskUntil = 0;
+
+      function isModalOrTyping() {
+        return !studioBackdrop.classList.contains('hidden') || document.activeElement === chatInput;
+      }
+
+      window.addEventListener('keydown', (e) => {
+        if (!studioBackdrop.classList.contains('hidden')) return;
+
+        if (e.key === 'Escape') {
+          planePicker.classList.remove('open');
+          if (document.activeElement === chatInput) chatInput.blur();
+          return;
+        }
+
+        if (e.key === 'Enter' && document.activeElement !== chatInput) {
+          e.preventDefault();
+          chatInput.focus();
+          return;
+        }
+
+        if (document.activeElement === chatInput) return;
+
+        const k = e.key.toLowerCase();
+        if (k === 'w' || e.key === 'ArrowUp') { keys.up = true; e.preventDefault(); }
+        if (k === 's' || e.key === 'ArrowDown') { keys.down = true; e.preventDefault(); }
+        if (k === 'a' || e.key === 'ArrowLeft') { keys.left = true; e.preventDefault(); }
+        if (k === 'd' || e.key === 'ArrowRight') { keys.right = true; e.preventDefault(); }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        const k = e.key.toLowerCase();
+        if (k === 'w' || e.key === 'ArrowUp') keys.up = false;
+        if (k === 's' || e.key === 'ArrowDown') keys.down = false;
+        if (k === 'a' || e.key === 'ArrowLeft') keys.left = false;
+        if (k === 'd' || e.key === 'ArrowRight') keys.right = false;
+      });
+
+      window.addEventListener('blur', () => {
+        keys.up = keys.down = keys.left = keys.right = false;
+        dpadKeys.up = dpadKeys.down = dpadKeys.left = dpadKeys.right = false;
+      });
+
+      // Responsive Touch D-Pad (supports tap AND sliding thumb across directions)
+      const dpadEl = document.getElementById('dpad');
+      const dpadBtns = Array.from(dpadEl.querySelectorAll('.dpad-btn'));
+
+      function clearDpad() {
+        dpadKeys.up = dpadKeys.down = dpadKeys.left = dpadKeys.right = false;
+        dpadBtns.forEach((b) => b.classList.remove('pressed'));
+      }
+
+      function updateDpadFromPoint(clientX, clientY) {
+        const rect = dpadEl.getBoundingClientRect();
+        const dx = clientX - (rect.left + rect.width / 2);
+        const dy = clientY - (rect.top + rect.height / 2);
+        clearDpad();
+        if (Math.hypot(dx, dy) < 12) return;
+        const dead = 14;
+        if (dy < -dead) dpadKeys.up = true;
+        if (dy > dead) dpadKeys.down = true;
+        if (dx < -dead) dpadKeys.left = true;
+        if (dx > dead) dpadKeys.right = true;
+        dpadBtns.forEach((b) => {
+          if (dpadKeys[b.dataset.dir]) b.classList.add('pressed');
+        });
+      }
+
+      dpadEl.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        dpadEl.setPointerCapture(e.pointerId);
+        updateDpadFromPoint(e.clientX, e.clientY);
+      });
+      dpadEl.addEventListener('pointermove', (e) => {
+        if (e.buttons === 0 && e.pointerType === 'mouse') return;
+        e.preventDefault();
+        updateDpadFromPoint(e.clientX, e.clientY);
+      });
+      dpadEl.addEventListener('pointerup', clearDpad);
+      dpadEl.addEventListener('pointercancel', clearDpad);
+
+      // Click / Tap on Floor for A* Click-to-Walk Pathing
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!hasJoined || !studioBackdrop.classList.contains('hidden')) return;
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        planePicker.classList.remove('open');
+        if (document.activeElement === chatInput) chatInput.blur();
+
+        const worldPt = renderer.screenToWorld(e.clientX, e.clientY);
+        if (worldPt.x < 24 || worldPt.x > OfficeWorld.WORLD_W - 24 || worldPt.y < 92 || worldPt.y > OfficeWorld.WORLD_H - 24) {
+          return;
+        }
+
+        // Release current chair cleanly if seated
+        if (localPlayer.state === 'working') {
+          ignoreDeskId = localPlayer.deskId;
+          ignoreDeskUntil = performance.now() + 600;
+          localPlayer.deskId = -1;
+          localPlayer.state = 'walk';
+        }
+
+        const path = OfficeWorld.computePath(localPlayer.x, localPlayer.y, worldPt.x, worldPt.y);
+        if (path.length > 0) {
+          walkPath = path;
+          const dest = path[path.length - 1];
+          renderer.setClickRipple(dest.x, dest.y);
+        }
+      });
+
+      // ---------------- Chat & Quick Action Bar ----------------
+      chatBar.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = chatInput.value.trim();
+        if (text && hasJoined) {
+          sendWs({ type: 'chat', text });
+          chatInput.value = '';
+        }
+        chatInput.blur();
+      });
+
+      function getZoneName(x, y) {
+        if (x < 270 && y >= 270 && y <= 575) return 'Entrance Elevator';
+        if (x >= 1110 && y < 475) return 'Breakroom & Coffee Bar';
+        if (x >= 1110 && y >= 475) return 'Glass Meeting Room';
+        if (x < 305 && y >= 575) return 'Ping-Pong & Arcade';
+        return 'Open Workspace';
+      }
+
+      function populatePlaneTargets() {
+        targetList.innerHTML = '';
+        const others = (worldState && worldState.players ? worldState.players : []).filter(
+          (p) => p.id !== localPlayer.id
+        );
+
+        for (const p of others) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'target-item';
+          btn.innerHTML =
+            `<span class="target-left">` +
+            `<span class="target-swatch" style="background:${p.shirtColor || '#38bdf8'}"></span>` +
+            `<span>${escapeHtml(p.name)}</span>` +
+            `</span>` +
+            `<span class="target-zone">${escapeHtml(getZoneName(p.x, p.y))}</span>`;
+          btn.addEventListener('click', () => {
+            sendWs({ type: 'throw_plane', targetId: p.id });
+            planePicker.classList.remove('open');
+            showToast(`✈️ Launched paper airplane at ${p.name}!`);
+          });
+          targetList.appendChild(btn);
+        }
+
+        if (others.length === 0) {
+          const hint = document.createElement('div');
+          hint.style.cssText = 'font-size:12px;color:#94a3b8;padding:4px 2px 8px;';
+          hint.textContent = 'No other coworkers online yet — practice tossing one at Mochi!';
+          targetList.appendChild(hint);
+
+          const mochiBtn = document.createElement('button');
+          mochiBtn.type = 'button';
+          mochiBtn.className = 'target-item';
+          mochiBtn.innerHTML =
+            `<span class="target-left">` +
+            `<span class="target-swatch" style="background:#f59e0b"></span>` +
+            `<span>🐱 Mochi (Office Cat)</span>` +
+            `</span>` +
+            `<span class="target-zone">Practice Toss</span>`;
+          mochiBtn.addEventListener('click', () => {
+            sendWs({ type: 'throw_plane', targetId: 'mochi' });
+            planePicker.classList.remove('open');
+            showToast('✈️ Tossed a paper airplane toward Mochi!');
+          });
+          targetList.appendChild(mochiBtn);
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      pickerCloseBtn.addEventListener('click', () => planePicker.classList.remove('open'));
+
+      document.getElementById('actionBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('.act-btn');
+        if (!btn || !hasJoined) return;
+        const action = btn.dataset.action;
+
+        if (action === 'wave' || action === 'heart' || action === 'coffee') {
+          sendWs({ type: 'emote', emote: action });
+          if (action === 'coffee') showToast('☕ Craving coffee!');
+        } else if (action === 'pet_cat') {
+          sendWs({ type: 'pet_cat' });
+          showToast('🐱 Calling Mochi over for pets!');
+        } else if (action === 'throw_plane') {
+          const open = planePicker.classList.toggle('open');
+          if (open) populatePlaneTargets();
+        }
+      });
+
+      // ---------------- Main 60fps Movement & Render Loop ----------------
+      let lastFrameTime = performance.now();
+      let lastNetSentAt = 0;
+      let lastZoneLabel = '';
+
+      function updateLocalPlayer(dt, now) {
+        if (!hasJoined) return;
+
+        const moveX = (keys.right || dpadKeys.right ? 1 : 0) - (keys.left || dpadKeys.left ? 1 : 0);
+        const moveY = (keys.down || dpadKeys.down ? 1 : 0) - (keys.up || dpadKeys.up ? 1 : 0);
+        const speed = 185; // crisp pixels/sec
+        let moving = false;
+
+        if (!isModalOrTyping() && (moveX !== 0 || moveY !== 0)) {
+          walkPath = []; // Manual input immediately takes over from click-to-walk
+          if (localPlayer.state === 'working') {
+            ignoreDeskId = localPlayer.deskId;
+            ignoreDeskUntil = now + 550;
+            localPlayer.deskId = -1;
+          }
+
+          const len = Math.hypot(moveX, moveY) || 1;
+          const next = OfficeWorld.resolveMovement(
+            localPlayer.x,
+            localPlayer.y,
+            (moveX / len) * speed * dt,
+            (moveY / len) * speed * dt
+          );
+          localPlayer.x = next.x;
+          localPlayer.y = next.y;
+          localPlayer.dir =
+            Math.abs(moveX) >= Math.abs(moveY) ? (moveX > 0 ? 'right' : 'left') : moveY > 0 ? 'down' : 'up';
+          localPlayer.state = 'walk';
+          moving = true;
+        } else if (walkPath.length > 0) {
+          const wp = walkPath[0];
+          const dx = wp.x - localPlayer.x;
+          const dy = wp.y - localPlayer.y;
+          const dist = Math.hypot(dx, dy);
+          const step = speed * dt;
+
+          if (dist <= step + 2) {
+            localPlayer.x = wp.x;
+            localPlayer.y = wp.y;
+            walkPath.shift();
+          } else {
+            const next = OfficeWorld.resolveMovement(
+              localPlayer.x,
+              localPlayer.y,
+              (dx / dist) * step,
+              (dy / dist) * step
+            );
+            localPlayer.x = next.x;
+            localPlayer.y = next.y;
+            localPlayer.dir =
+              Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+            localPlayer.state = 'walk';
+            moving = true;
+          }
+        }
+
+        // Check interactive triggers (ergonomic chairs, coffee bar, arcade/ping-pong)
+        const activeIgnoreDesk = now < ignoreDeskUntil ? ignoreDeskId : -1;
+        const playersList = worldState && worldState.players ? worldState.players : [];
+        const hit = OfficeWorld.detectInteraction(
+          localPlayer.x,
+          localPlayer.y,
+          playersList,
+          localPlayer.id,
+          activeIgnoreDesk
+        );
+
+        if (hit && hit.type === 'chair') {
+          const nearCenter = Math.hypot(localPlayer.x - hit.x, localPlayer.y - hit.y) < 12;
+          if (!moving || (walkPath.length === 0 && nearCenter)) {
+            localPlayer.x = hit.x;
+            localPlayer.y = hit.y;
+            localPlayer.dir = hit.dir;
+            localPlayer.state = 'working';
+            localPlayer.deskId = hit.deskId;
+            walkPath = [];
+            moving = false;
+          }
+        } else if (!moving) {
+          if (localPlayer.state === 'working') {
+            // Stay seated if still on the chair
+            const desk = OfficeWorld.DESKS[localPlayer.deskId];
+            if (!desk || Math.hypot(localPlayer.x - desk.chairX, localPlayer.y - desk.chairY) > 20) {
+              localPlayer.deskId = -1;
+              localPlayer.state = 'idle';
+            }
+          } else if (hit && hit.type === 'coffee') {
+            localPlayer.state = 'drinking_coffee';
+            localPlayer.dir = 'down';
+            localPlayer.deskId = -1;
+          } else if (hit && hit.type === 'arcade') {
+            localPlayer.state = 'playing';
+            localPlayer.deskId = -1;
+          } else {
+            localPlayer.state = 'idle';
+            localPlayer.deskId = -1;
+          }
+        }
+
+        // Smooth follow camera lerp
+        const camLerp = 1 - Math.exp(-8 * dt);
+        camX += (localPlayer.x - camX) * camLerp;
+        camY += (localPlayer.y - camY) * camLerp;
+
+        // Zone indicator badge
+        const zLabel = getZoneName(localPlayer.x, localPlayer.y);
+        if (zLabel !== lastZoneLabel) {
+          lastZoneLabel = zLabel;
+          zoneBadge.textContent = zLabel;
+        }
+
+        // Transmit position & state to server at 20Hz
+        if (now - lastNetSentAt >= 50) {
+          lastNetSentAt = now;
+          sendWs({
+            type: 'move',
+            x: Math.round(localPlayer.x * 10) / 10,
+            y: Math.round(localPlayer.y * 10) / 10,
+            dir: localPlayer.dir,
+            state: localPlayer.state,
+            deskId: localPlayer.deskId
+          });
+        }
+      }
+
+      function frameLoop(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+        lastFrameTime = now;
+
+        updateLocalPlayer(dt, now);
+
+        const zoom = window.innerWidth < 680 ? 2.25 : 1.85;
+        renderer.render(worldState, {
+          localPlayer: hasJoined ? localPlayer : null,
+          camera: {
+            mode: cameraMode,
+            x: camX,
+            y: camY,
+            zoom
+          }
+        });
+
+        if (!studioBackdrop.classList.contains('hidden')) {
+          OfficeWorld.drawAvatarPreview(previewCtx, avatar, now, previewDirs[previewDirIdx]);
+        }
+
+        requestAnimationFrame(frameLoop);
+      }
+
+      requestAnimationFrame(frameLoop);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+services:
+  office-pixel-world:
+    build: .
+    container_name: office-pixel-world
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      # On Windows / macOS Docker Desktop, containers run inside a VM bridge
+      # network, so set PUBLIC_URL to your host machine's LAN IP so the TV QR
+      # code points phones directly to your computer on the office Wi-Fi:
+      # - PUBLIC_URL=http://192.168.1.88:3000
