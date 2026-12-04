@@ -110,9 +110,9 @@ export function initNetwork(ctx) {
         if (msg.layout && typeof OfficeWorld.applyLayout === "function") {
           OfficeWorld.applyLayout(msg.layout);
         }
-        if (typeof msg.coins === "number") {
-          updateCoinsUI(msg.coins);
-          if (state.currentAccount) state.currentAccount.coins = msg.coins;
+        if (typeof msg.coins === "number" || typeof msg.unlimitedMode === "boolean") {
+          updateCoinsUI(msg.coins, typeof msg.unlimitedMode === "boolean" ? msg.unlimitedMode : undefined);
+          if (state.currentAccount && typeof msg.coins === "number") state.currentAccount.coins = msg.coins;
         }
         if (Array.isArray(msg.inventory) && state.currentAccount) {
           state.currentAccount.inventory = msg.inventory;
@@ -182,6 +182,7 @@ export function initNetwork(ctx) {
         actions.setBuildMode(false);
         actions.closeShopModal();
         if (typeof actions.closeMobileMenu === "function") actions.closeMobileMenu();
+        if (typeof actions.closeAdminPinPopover === "function") actions.closeAdminPinPopover();
         if (typeof actions.setChatOpen === "function") actions.setChatOpen(false);
         if (typeof actions.closeBankModal === "function") actions.closeBankModal();
         if (typeof actions.closeSocialPopovers === "function") actions.closeSocialPopovers();
@@ -189,6 +190,8 @@ export function initNetwork(ctx) {
         state.sessionToken = "";
         setStoredToken("");
         state.currentAccount = null;
+        state.unlimitedMode = false;
+        updateCoinsUI(0, false);
         state.wantsJoin = false;
         state.hasJoined = false;
         state.isSynced = false;
@@ -201,13 +204,35 @@ export function initNetwork(ctx) {
         showAuthError(reason);
         showToast(reason);
       } else if (msg.type === "account_update") {
-        if (typeof msg.coins === "number") {
+        const prevUnlim = state.unlimitedMode;
+        if (typeof msg.coins === "number" || typeof msg.unlimitedMode === "boolean") {
           const prevCoins = state.currentAccount ? state.currentAccount.coins : null;
-          updateCoinsUI(msg.coins);
-          if (state.currentAccount) state.currentAccount.coins = msg.coins;
-          state.shopState.coins = msg.coins;
-          if (prevCoins !== null && msg.coins > prevCoins && !dom.shopBackdrop.classList.contains("open")) {
-            showToast(`+${msg.coins - prevCoins} coins earned`);
+          updateCoinsUI(
+            typeof msg.coins === "number" ? msg.coins : undefined,
+            typeof msg.unlimitedMode === "boolean" ? msg.unlimitedMode : undefined,
+          );
+          if (typeof msg.coins === "number") {
+            if (state.currentAccount) state.currentAccount.coins = msg.coins;
+            state.shopState.coins = msg.coins;
+            if (prevCoins !== null && msg.coins > prevCoins && !dom.shopBackdrop.classList.contains("open")) {
+              showToast(`+${msg.coins - prevCoins} coins earned`);
+            }
+          }
+          if (typeof msg.unlimitedMode === "boolean" && msg.unlimitedMode !== prevUnlim) {
+            showToast(
+              msg.unlimitedMode
+                ? "Admin Unlimited Mode enabled for your account."
+                : "Admin Unlimited Mode disabled.",
+            );
+            if (dom.bankBackdrop.classList.contains("open") && typeof actions.renderBankModal === "function") {
+              actions.renderBankModal();
+            }
+            if (dom.mealBellPopover.classList.contains("open") && typeof actions.refreshMealPopoverCost === "function") {
+              actions.refreshMealPopoverCost();
+            }
+            if (dom.coffeeTreatPicker.classList.contains("open") && typeof actions.populateTreatTargets === "function") {
+              actions.populateTreatTargets();
+            }
           }
         }
         if (Array.isArray(msg.inventory) && state.currentAccount) {

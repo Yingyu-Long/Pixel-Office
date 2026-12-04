@@ -18,6 +18,7 @@ const {
   isTerraceUnlocked,
   getCompanyOwnedFurniture,
   setCompanyOwnedFurniture,
+  isUserUnlimited,
 } = require('./store');
 const { normalizeUsername } = require('../utils/crypto-auth');
 const { SHOP_BY_TYPE_VALUE } = require('../config/shop-catalog');
@@ -214,13 +215,16 @@ function purchaseInventoryItem(username, { itemId, itemType, price, basePrice, u
 
     const econBefore = getEconomySnapshot(db);
     const effectivePrice = useInflation ? getInflatedPrice(rawBase, econBefore.multiplier) : rawBase;
+    const unlimited = isUserUnlimited(uname, db);
 
     const currentCoins = Number(userRow.coins);
-    if (currentCoins < effectivePrice) {
+    if (!unlimited && currentCoins < effectivePrice) {
       return { ok: false, error: `Insufficient coins (need ${effectivePrice})` };
     }
 
-    const nextBalance = currentCoins - effectivePrice;
+    const charged = unlimited ? 0 : effectivePrice;
+    const nextBalance = currentCoins - charged;
+    const ledgerReason = unlimited ? 'admin_free_purchase' : 'shop_purchase';
     db.prepare('UPDATE users SET coins = ?, last_seen_at = ? WHERE username = ?').run(nextBalance, now, uname);
     db.prepare(`
         INSERT INTO user_inventory (username, item_id, item_type, equipped, metadata_json, acquired_at)
@@ -229,17 +233,20 @@ function purchaseInventoryItem(username, { itemId, itemType, price, basePrice, u
 
     db.prepare(`
         INSERT INTO coin_ledger (username, delta, balance_after, reason, ref_id, metadata_json, created_at)
-        VALUES (?, ?, ?, 'shop_purchase', ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
       `).run(
       uname,
-      -effectivePrice,
+      -charged,
       nextBalance,
+      ledgerReason,
       cleanItemId,
       JSON.stringify({
         itemType: cleanItemType,
         basePrice: rawBase,
         effectivePrice,
+        pricePaid: charged,
         multiplier: econBefore.multiplier,
+        adminUnlimited: unlimited,
         ...metadata,
       }),
       now
@@ -250,9 +257,11 @@ function purchaseInventoryItem(username, { itemId, itemType, price, basePrice, u
     return {
       ok: true,
       coins: nextBalance,
-      pricePaid: effectivePrice,
+      pricePaid: charged,
       basePrice: rawBase,
+      effectivePrice,
       multiplier: econBefore.multiplier,
+      unlimitedMode: unlimited,
       economy: econAfter,
       item: {
         itemId: cleanItemId,
@@ -266,7 +275,9 @@ function purchaseInventoryItem(username, { itemId, itemType, price, basePrice, u
 
   if (result.ok) {
     notifyAccountUpdate(uname);
-    notifyEconomyChange();
+    if (!result.unlimitedMode) {
+      notifyEconomyChange();
+    }
   }
   return result;
 }
@@ -279,32 +290,51 @@ function depositToCompanyBank(username, amount) {
   if (!Number.isInteger(amount) || amount < PIGGY_BANK_MIN_DEPOSIT) {
     return { ok: false, status: 400, error: `Minimum deposit is ${PIGGY_BANK_MIN_DEPOSIT} coins.` };
   }
+  if (amount > 100000) {
+    return { ok: false, status: 400, error: 'Maximum single deposit is 100,000 coins.' };
+  }
 
   const now = Date.now();
   const result = runInTransaction(getSqlite(), () => {
     const db = getSqlite();
     const userRow = db.prepare('SELECT coins FROM users WHERE username = ?').get(uname);
     if (!userRow) return { ok: false, status: 404, error: 'User not found.' };
+    const unlimited = isUserUnlimited(uname, db);
     const curUserCoins = Number(userRow.coins);
-    if (curUserCoins < amount) {
+    if (!unlimited && curUserCoins < amount) {
       return { ok: false, status: 400, error: 'Insufficient personal coins.' };
     }
 
-    const nextUserCoins = curUserCoins - amount;
+    const personalDelta = unlimited ? 0 : -amount;
+    const nextUserCoins = curUserCoins + personalDelta;
     const curCompanyCoins = getCompanyCoins(db);
     const nextCompanyCoins = curCompanyCoins + amount;
 
     db.prepare('UPDATE users SET coins = ?, last_seen_at = ? WHERE username = ?').run(nextUserCoins, now, uname);
     db.prepare(`
       INSERT INTO coin_ledger (username, delta, balance_after, reason, ref_id, metadata_json, created_at)
-      VALUES (?, ?, ?, 'piggy_bank_deposit', 'company_bank', ?, ?)
-    `).run(uname, -amount, nextUserCoins, JSON.stringify({ amount, companyCoinsAfter: nextCompanyCoins }), now);
+      VALUES (?, ?, ?, ?, 'company_bank', ?, ?)
+    `).run(
+      uname,
+      personalDelta,
+      nextUserCoins,
+      unlimited ? 'admin_piggy_grant' : 'piggy_bank_deposit',
+      JSON.stringify({ amount, companyCoinsAfter: nextCompanyCoins, adminUnlimited: unlimited }),
+      now
+    );
 
     setMetaValue(db, 'companyCoins', String(nextCompanyCoins));
     db.prepare(`
       INSERT INTO company_ledger (actor_username, delta, balance_after, reason, metadata_json, created_at)
-      VALUES (?, ?, ?, 'deposit', ?, ?)
-    `).run(uname, amount, nextCompanyCoins, JSON.stringify({ amount }), now);
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run(
+      uname,
+      amount,
+      nextCompanyCoins,
+      unlimited ? 'admin_piggy_grant' : 'deposit',
+      JSON.stringify({ amount, adminUnlimited: unlimited }),
+      now
+    );
 
     touchOfficeUpdatedAt(db, now);
     const meta = getOfficeMeta();
@@ -314,12 +344,47 @@ function depositToCompanyBank(username, amount) {
       coins: nextUserCoins,
       companyCoins: nextCompanyCoins,
       amount,
+      unlimitedMode: unlimited,
       economy: getEconomySnapshot(db),
     };
   });
 
   if (result.ok) {
     notifyAccountUpdate(uname);
+    notifyEconomyChange();
+  }
+  return result;
+}
+
+function grantCompanyCoins(actorUsername, amount) {
+  if (!isDbInitialized()) return { ok: false, status: 503, error: 'Database not initialized.' };
+  if (!Number.isInteger(amount) || amount === 0 || amount < -100000 || amount > 100000) {
+    return { ok: false, status: 400, error: 'Amount must be a non-zero integer between -100,000 and 100,000.' };
+  }
+  const actor = typeof actorUsername === 'string' && actorUsername.trim() ? actorUsername.trim().slice(0, 32) : 'admin';
+  const now = Date.now();
+  const result = runInTransaction(getSqlite(), () => {
+    const db = getSqlite();
+    const curCompanyCoins = getCompanyCoins(db);
+    const nextCompanyCoins = Math.max(0, curCompanyCoins + amount);
+    const actualDelta = nextCompanyCoins - curCompanyCoins;
+    setMetaValue(db, 'companyCoins', String(nextCompanyCoins));
+    db.prepare(`
+      INSERT INTO company_ledger (actor_username, delta, balance_after, reason, metadata_json, created_at)
+      VALUES (?, ?, ?, 'admin_grant', ?, ?)
+    `).run(actor, actualDelta, nextCompanyCoins, JSON.stringify({ requestedAmount: amount }), now);
+    touchOfficeUpdatedAt(db, now);
+    const meta = getOfficeMeta();
+    if (meta) meta.companyCoins = nextCompanyCoins;
+    return {
+      ok: true,
+      companyCoins: nextCompanyCoins,
+      delta: actualDelta,
+      economy: getEconomySnapshot(db),
+    };
+  });
+
+  if (result.ok) {
     notifyEconomyChange();
   }
   return result;
@@ -459,12 +524,14 @@ function spendForTreatCoffee(fromUsername, toUsername) {
 
     const econBefore = getEconomySnapshot(db);
     const cost = getInflatedPrice(TREAT_COFFEE_BASE_COST, econBefore.multiplier);
+    const unlimited = isUserUnlimited(from, db);
     const senderBefore = Number(sender.coins);
-    if (senderBefore < cost) {
+    if (!unlimited && senderBefore < cost) {
       return { ok: false, status: 400, error: `Insufficient coins (need ${cost} to treat coffee).` };
     }
 
-    const senderAfter = senderBefore - cost;
+    const charged = unlimited ? 0 : cost;
+    const senderAfter = senderBefore - charged;
     const recipientAfter = Number(recipient.coins) + TREAT_COFFEE_RECIPIENT_BONUS;
 
     db.prepare('UPDATE users SET coins = ?, last_seen_at = ? WHERE username = ?').run(senderAfter, now, from);
@@ -476,11 +543,19 @@ function spendForTreatCoffee(fromUsername, toUsername) {
     `);
     ins.run(
       from,
-      -cost,
+      -charged,
       senderAfter,
-      'coffee_treat_sent',
+      unlimited ? 'admin_coffee_treat' : 'coffee_treat_sent',
       to,
-      JSON.stringify({ to, costPaid: cost, baseCost: TREAT_COFFEE_BASE_COST, bonus: TREAT_COFFEE_RECIPIENT_BONUS, multiplier: econBefore.multiplier }),
+      JSON.stringify({
+        to,
+        costPaid: charged,
+        effectiveCost: cost,
+        baseCost: TREAT_COFFEE_BASE_COST,
+        bonus: TREAT_COFFEE_RECIPIENT_BONUS,
+        multiplier: econBefore.multiplier,
+        adminUnlimited: unlimited,
+      }),
       now
     );
     ins.run(
@@ -496,12 +571,15 @@ function spendForTreatCoffee(fromUsername, toUsername) {
     touchOfficeUpdatedAt(db, now);
     return {
       ok: true,
+      coins: senderAfter,
       fromCoins: senderAfter,
       toCoins: recipientAfter,
-      costPaid: cost,
+      costPaid: charged,
       baseCost: TREAT_COFFEE_BASE_COST,
+      effectiveCost: cost,
       recipientBonus: TREAT_COFFEE_RECIPIENT_BONUS,
       multiplier: econBefore.multiplier,
+      unlimitedMode: unlimited,
       economy: getEconomySnapshot(db),
     };
   });
@@ -527,21 +605,31 @@ function spendForMealRally(username, message) {
 
     const econBefore = getEconomySnapshot(db);
     const cost = getInflatedPrice(MEAL_RALLY_BASE_COST, econBefore.multiplier);
+    const unlimited = isUserUnlimited(uname, db);
     const curCoins = Number(userRow.coins);
-    if (curCoins < cost) {
+    if (!unlimited && curCoins < cost) {
       return { ok: false, status: 400, error: `Insufficient coins (need ${cost} to ring the Meal Bell).` };
     }
 
-    const nextCoins = curCoins - cost;
+    const charged = unlimited ? 0 : cost;
+    const nextCoins = curCoins - charged;
     db.prepare('UPDATE users SET coins = ?, last_seen_at = ? WHERE username = ?').run(nextCoins, now, uname);
     db.prepare(`
       INSERT INTO coin_ledger (username, delta, balance_after, reason, ref_id, metadata_json, created_at)
-      VALUES (?, ?, ?, 'meal_rally', NULL, ?, ?)
+      VALUES (?, ?, ?, ?, NULL, ?, ?)
     `).run(
       uname,
-      -cost,
+      -charged,
       nextCoins,
-      JSON.stringify({ message, costPaid: cost, baseCost: MEAL_RALLY_BASE_COST, multiplier: econBefore.multiplier }),
+      unlimited ? 'admin_meal_rally' : 'meal_rally',
+      JSON.stringify({
+        message,
+        costPaid: charged,
+        effectiveCost: cost,
+        baseCost: MEAL_RALLY_BASE_COST,
+        multiplier: econBefore.multiplier,
+        adminUnlimited: unlimited,
+      }),
       now
     );
 
@@ -549,16 +637,20 @@ function spendForMealRally(username, message) {
     return {
       ok: true,
       coins: nextCoins,
-      costPaid: cost,
+      costPaid: charged,
       baseCost: MEAL_RALLY_BASE_COST,
+      effectiveCost: cost,
       multiplier: econBefore.multiplier,
+      unlimitedMode: unlimited,
       economy: getEconomySnapshot(db),
     };
   });
 
   if (result.ok) {
     notifyAccountUpdate(uname);
-    notifyEconomyChange();
+    if (!result.unlimitedMode) {
+      notifyEconomyChange();
+    }
   }
   return result;
 }
@@ -697,6 +789,7 @@ module.exports = {
   transferCoins,
   purchaseInventoryItem,
   depositToCompanyBank,
+  grantCompanyCoins,
   purchaseCompanyFurniture,
   unlockCompanyTerrace,
   spendForTreatCoffee,

@@ -14,6 +14,7 @@ const {
   getCompanyCoins,
   isTerraceUnlocked,
   getCompanyOwnedFurniture,
+  isUserUnlimited,
   getUserInventory,
   getOwnedItemIdSet,
   isAvatarChoiceAllowed,
@@ -148,6 +149,7 @@ app.get('/api/shop/catalog', (req, res) => {
 
   res.json({
     coins: user.coins,
+    unlimitedMode: isUserUnlimited(user.username),
     companyCoins,
     terraceUnlocked: isTerraceUnlocked(),
     terraceUnlockCost: TERRACE_UNLOCK_COST,
@@ -200,6 +202,7 @@ app.post('/api/shop/buy', (req, res) => {
   res.json({
     ok: true,
     coins: purchase.coins,
+    unlimitedMode: Boolean(purchase.unlimitedMode),
     pricePaid: purchase.pricePaid,
     basePrice: purchase.basePrice,
     multiplier: purchase.multiplier,

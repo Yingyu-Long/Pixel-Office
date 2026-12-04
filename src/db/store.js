@@ -199,6 +199,15 @@ function readOfficeMeta(conn) {
     sessionSecret = crypto.randomBytes(32).toString('hex');
     setMetaValue(conn, 'sessionSecret', sessionSecret);
   }
+  let unlimitedUsers = [];
+  if (typeof map.unlimitedUsers === 'string') {
+    try {
+      const parsed = JSON.parse(map.unlimitedUsers);
+      if (Array.isArray(parsed)) {
+        unlimitedUsers = [...new Set(parsed.map((u) => normalizeUsername(u)).filter(Boolean))];
+      }
+    } catch {}
+  }
   return {
     schemaVersion: parseInt(map.schemaVersion, 10) || 2,
     name: sanitizeOfficeName(map.officeName),
@@ -206,6 +215,7 @@ function readOfficeMeta(conn) {
     sessionSecret,
     companyCoins: Math.max(0, parseInt(map.companyCoins, 10) || 0),
     terraceUnlocked: map.terraceUnlocked === '1' || map.terraceUnlocked === 'true',
+    unlimitedUsers,
     createdAt: parseInt(map.createdAt, 10) || now,
     updatedAt: parseInt(map.updatedAt, 10) || now
   };
@@ -258,8 +268,45 @@ function setCompanyOwnedFurniture(conn, list, now = Date.now()) {
     .run('company_inventory', JSON.stringify(clean), now);
 }
 
+function getUnlimitedUsers(conn = sqlite) {
+  if (!conn) return [];
+  const row = conn.prepare("SELECT value FROM office_meta WHERE key = 'unlimitedUsers'").get();
+  if (!row) return officeMeta && Array.isArray(officeMeta.unlimitedUsers) ? [...officeMeta.unlimitedUsers] : [];
+  try {
+    const arr = JSON.parse(row.value);
+    if (!Array.isArray(arr)) return [];
+    return [...new Set(arr.map((u) => normalizeUsername(u)).filter(Boolean))];
+  } catch {
+    return [];
+  }
+}
+
+function isUserUnlimited(username, conn = sqlite) {
+  const uname = normalizeUsername(username);
+  if (!uname || !conn) return false;
+  return getUnlimitedUsers(conn).includes(uname);
+}
+
+function setUserUnlimited(username, enabled, conn = sqlite) {
+  const uname = normalizeUsername(username);
+  if (!uname || !conn) return false;
+  const nextFlag = Boolean(enabled);
+  const current = getUnlimitedUsers(conn);
+  const set = new Set(current);
+  if (nextFlag) set.add(uname);
+  else set.delete(uname);
+  const nextList = [...set];
+  setMetaValue(conn, 'unlimitedUsers', JSON.stringify(nextList));
+  if (conn === sqlite && officeMeta) {
+    officeMeta.unlimitedUsers = nextList;
+  }
+  touchOfficeUpdatedAt(conn, Date.now());
+  return nextFlag;
+}
+
 function getAllUsersSummary(livePlayers = null, playerSockets = null) {
   if (!isDbInitialized()) return [];
+  const unlimitedSet = new Set(getUnlimitedUsers(sqlite));
   const rows = sqlite
     .prepare('SELECT username, avatar_json, coins, in_office, created_at, last_seen_at FROM users ORDER BY created_at ASC')
     .all();
@@ -278,6 +325,7 @@ function getAllUsersSummary(livePlayers = null, playerSockets = null) {
       inOffice: Boolean(r.in_office || live),
       online: isOnline,
       isOnline,
+      unlimitedMode: unlimitedSet.has(r.username),
       createdAt: Number(r.created_at) || 0,
       lastSeenAt: Number(r.last_seen_at) || 0,
     };
@@ -500,6 +548,7 @@ function publicUserProfile(user) {
     avatar: { ...user.avatar },
     position: user.position ? { ...user.position } : null,
     coins: user.coins,
+    unlimitedMode: isUserUnlimited(user.username),
     inventory: Array.isArray(user.inventory) ? [...user.inventory] : [],
     inOffice: !!user.inOffice,
     createdAt: user.createdAt,
@@ -732,6 +781,9 @@ function validateAndNormalizeJsonBackup(raw) {
             : crypto.randomBytes(32).toString('hex'),
         companyCoins: backupCompanyCoins,
         terraceUnlocked: backupTerraceUnlocked,
+        unlimitedUsers: Array.isArray(raw.office.unlimitedUsers)
+          ? [...new Set(raw.office.unlimitedUsers.map((u) => normalizeUsername(u)).filter((u) => u && normalizedUsers[u]))]
+          : [],
         createdAt: Number.isFinite(raw.office.createdAt) ? raw.office.createdAt : now,
         updatedAt: Number.isFinite(raw.office.updatedAt) ? raw.office.updatedAt : now
       },
@@ -765,6 +817,11 @@ function writeNormalizedDataIntoSqlite(conn, normalized) {
     setMetaValue(conn, 'sessionSecret', normalized.office.sessionSecret);
     setMetaValue(conn, 'companyCoins', String(Math.max(0, Number(normalized.office.companyCoins) || 0)));
     setMetaValue(conn, 'terraceUnlocked', normalized.office.terraceUnlocked ? '1' : '0');
+    setMetaValue(
+      conn,
+      'unlimitedUsers',
+      JSON.stringify(Array.isArray(normalized.office.unlimitedUsers) ? normalized.office.unlimitedUsers : [])
+    );
     setMetaValue(conn, 'createdAt', normalized.office.createdAt);
     setMetaValue(conn, 'updatedAt', normalized.office.updatedAt || now);
     setMetaValue(conn, 'decorSeeded', '1');
@@ -887,6 +944,7 @@ function buildJsonBackupSnapshot() {
       sessionSecret: officeMeta.sessionSecret,
       companyCoins: getCompanyCoins(),
       terraceUnlocked: isTerraceUnlocked(),
+      unlimitedUsers: getUnlimitedUsers(),
       createdAt: officeMeta.createdAt,
       updatedAt: officeMeta.updatedAt
     },
@@ -1035,6 +1093,9 @@ module.exports = {
   getWorldW,
   getCompanyOwnedFurniture,
   setCompanyOwnedFurniture,
+  getUnlimitedUsers,
+  isUserUnlimited,
+  setUserUnlimited,
   getAllUsersSummary,
   closeSqliteSafely,
   getRegisteredUserCount,

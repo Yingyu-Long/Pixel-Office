@@ -74,6 +74,7 @@ export function initInputAndChat(ctx) {
       dom.planePicker.classList.remove("open");
       if (typeof actions.closeSocialPopovers === "function") actions.closeSocialPopovers();
       if (typeof actions.closeMobileMenu === "function") actions.closeMobileMenu();
+      if (typeof actions.closeAdminPinPopover === "function") actions.closeAdminPinPopover();
       setChatOpen(false);
       if (document.activeElement === dom.chatInput) dom.chatInput.blur();
       return;
@@ -243,6 +244,7 @@ export function initInputAndChat(ctx) {
     dom.planePicker.classList.remove("open");
     if (typeof actions.closeSocialPopovers === "function") actions.closeSocialPopovers();
     if (typeof actions.closeMobileMenu === "function") actions.closeMobileMenu();
+    if (typeof actions.closeAdminPinPopover === "function") actions.closeAdminPinPopover();
     if (state.chatOpen) {
       setChatOpen(false);
       return;

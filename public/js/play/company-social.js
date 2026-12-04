@@ -6,6 +6,12 @@ function formatCompanyLedgerReason(entry) {
   if (entry.reason === "deposit") {
     return `${actor} donated to Piggy Bank`;
   }
+  if (entry.reason === "admin_piggy_grant") {
+    return `${actor} topped up Piggy Bank (Admin)`;
+  }
+  if (entry.reason === "admin_grant") {
+    return `Admin granted treasury coins`;
+  }
   if (entry.reason === "company_furniture") {
     const name = entry.metadata && entry.metadata.name ? entry.metadata.name : "Office Decor";
     return `${actor} bought ${name} for office`;
@@ -104,7 +110,9 @@ export function initCompanyAndSocial(ctx) {
     const unlocked = Boolean(comp.terraceUnlocked);
     const personalCoins = state.currentAccount ? state.currentAccount.coins : state.shopState.coins;
 
-    if (dom.bankPersonalCoins) dom.bankPersonalCoins.textContent = String(personalCoins ?? 0);
+    if (dom.bankPersonalCoins) {
+      dom.bankPersonalCoins.textContent = state.unlimitedMode ? "∞" : String(personalCoins ?? 0);
+    }
     if (dom.bankTreasuryVal) dom.bankTreasuryVal.textContent = bankCoins.toLocaleString();
     renderInflationBanner(dom.bankInflationBar);
 
@@ -251,7 +259,12 @@ export function initCompanyAndSocial(ctx) {
       if (data.company) applyCompanySnapshot(data.company);
       if (data.economy) applyEconomySnapshot(data.economy);
       dom.bankDepositInput.value = "";
-      setBankMessage(`Deposited ${amt} coins into the Company Piggy Bank.`, "ok");
+      setBankMessage(
+        data.unlimitedMode
+          ? `Added ${amt} coins to Company Piggy Bank (Admin Mode — 0 personal coins deducted).`
+          : `Deposited ${amt} coins into the Company Piggy Bank.`,
+        "ok",
+      );
       renderBankModal();
     } catch {
       setBankMessage("Network error while depositing coins.", "err");
@@ -300,7 +313,9 @@ export function initCompanyAndSocial(ctx) {
       : `<strong>${cost} coins</strong>`;
 
     if (dom.treatInflationMeta) {
-      dom.treatInflationMeta.innerHTML = `Drone delivery costs ${inflatedNote} · Recipient receives +20 caffeine bonus`;
+      dom.treatInflationMeta.innerHTML = state.unlimitedMode
+        ? `<strong>Admin Mode: 0 coins</strong> (normal: ${cost}c) · Recipient still receives +20 caffeine bonus`
+        : `Drone delivery costs ${inflatedNote} · Recipient receives +20 caffeine bonus`;
     }
 
     dom.treatTargetList.innerHTML = "";
@@ -322,14 +337,14 @@ export function initCompanyAndSocial(ctx) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "target-item";
-      const canAfford = myCoins >= cost;
+      const canAfford = state.unlimitedMode || myCoins >= cost;
       if (!canAfford) btn.style.opacity = "0.6";
       btn.innerHTML =
         `<span class="target-left">` +
         `<span class="target-swatch" style="background:${p.shirtColor || "#38bdf8"}"></span>` +
         `<span>${escapeHtml(p.name)}</span>` +
         `</span>` +
-        `<span class="target-zone">${escapeHtml(getZoneName(p.x, p.y))} · ${cost}c</span>`;
+        `<span class="target-zone">${escapeHtml(getZoneName(p.x, p.y))} · ${state.unlimitedMode ? "Free" : `${cost}c`}</span>`;
       btn.addEventListener("click", async () => {
         if (state.socialBusy || !state.sessionToken) return;
         state.socialBusy = true;
@@ -354,7 +369,11 @@ export function initCompanyAndSocial(ctx) {
           }
           if (data.economy) applyEconomySnapshot(data.economy);
           dom.coffeeTreatPicker.classList.remove("open");
-          showToast(`Coffee Drone dispatched to ${p.name}! (-${data.costPaid} coins)`);
+          showToast(
+            data.unlimitedMode
+              ? `Coffee Drone dispatched to ${p.name}! (Admin Free)`
+              : `Coffee Drone dispatched to ${p.name}! (-${data.costPaid} coins)`,
+          );
         } catch {
           showToast("Network error dispatching Coffee Drone.");
         } finally {
@@ -378,13 +397,14 @@ export function initCompanyAndSocial(ctx) {
     const baseCost = 20;
     const cost = computeInflatedPrice(baseCost, mult);
     if (dom.mealInflationMeta) {
-      dom.mealInflationMeta.innerHTML =
-        cost > baseCost
+      dom.mealInflationMeta.innerHTML = state.unlimitedMode
+        ? `Rings TV bell & 20s popup · <strong>Admin Mode: 0 coins</strong> (normal: ${cost}c)`
+        : cost > baseCost
           ? `Rings TV bell & 20s popup · Cost: <span class="price-strike">${baseCost}</span> <strong>${cost} coins</strong> (${formatMultiplier(mult)} CPI)`
           : `Rings TV bell & 20s popup · Cost: <strong>${cost} coins</strong>`;
     }
     if (dom.mealBellSubmitBtn) {
-      dom.mealBellSubmitBtn.textContent = `Ring Bell (${cost} coins)`;
+      dom.mealBellSubmitBtn.textContent = state.unlimitedMode ? "Ring Bell (Admin Free)" : `Ring Bell (${cost} coins)`;
     }
   }
 
@@ -541,7 +561,7 @@ export function initCompanyAndSocial(ctx) {
         if (data.economy) applyEconomySnapshot(data.economy);
         dom.mealBellInput.value = "";
         dom.mealBellPopover.classList.remove("open");
-        showToast(`Meal Bell rung! (-${data.costPaid} coins)`);
+        showToast(data.unlimitedMode ? "Meal Bell rung! (Admin Free)" : `Meal Bell rung! (-${data.costPaid} coins)`);
       } catch {
         showToast("Network error ringing the Meal Bell.");
       } finally {

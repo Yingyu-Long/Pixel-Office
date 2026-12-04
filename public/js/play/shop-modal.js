@@ -42,6 +42,15 @@ function formatLedgerReason(reason, metadata) {
   if (reason === "shop_purchase") {
     return metadata && metadata.name ? `Purchased ${metadata.name}` : "Shop Purchase";
   }
+  if (reason === "admin_free_purchase") {
+    return metadata && metadata.name ? `Admin Free Unlock: ${metadata.name}` : "Admin Free Purchase";
+  }
+  if (reason === "admin_coffee_treat") {
+    return metadata && metadata.to ? `Admin Coffee Drone to @${metadata.to}` : "Admin Coffee Treat";
+  }
+  if (reason === "admin_meal_rally") return "Admin Meal Bell";
+  if (reason === "admin_piggy_grant") return "Admin Piggy Bank Top-Up";
+  if (reason === "admin_grant") return "Admin Coin Grant";
   if (reason === "piggy_bank_deposit") return "Deposited to Company Piggy Bank";
   if (reason === "coffee_treat_sent") {
     return metadata && metadata.to ? `Coffee Drone sent to @${metadata.to}` : "Coffee Drone Treat Sent";
@@ -99,7 +108,6 @@ export function initShopModal(ctx) {
   }
 
   function renderShopContent() {
-    dom.shopCoinsVal.textContent = String(state.shopState.coins);
     if (dom.shopBankVal) dom.shopBankVal.textContent = String(state.companyState.companyCoins || 0);
     updateCoinsUI(state.shopState.coins);
     updateCheckinButtonUI();
@@ -193,13 +201,14 @@ export function initShopModal(ctx) {
       .sort((a, b) => a.effectivePrice - b.effectivePrice || a.name.localeCompare(b.name));
 
     const bankBalance = (state.companyState && state.companyState.companyCoins) || 0;
+    const isUnlim = Boolean(state.unlimitedMode);
     let combined = [...starters, ...paid];
     if (state.shopFilter === "affordable") {
       combined = paid.filter((it) => {
         if (it.itemType === "furniture") {
-          return (!it.owned && it.effectivePrice <= state.shopState.coins) || (!it.companyOwned && it.effectivePrice <= bankBalance);
+          return (!it.owned && (isUnlim || it.effectivePrice <= state.shopState.coins)) || (!it.companyOwned && it.effectivePrice <= bankBalance);
         }
-        return !it.owned && it.effectivePrice <= state.shopState.coins;
+        return !it.owned && (isUnlim || it.effectivePrice <= state.shopState.coins);
       });
     } else if (state.shopFilter === "owned") {
       combined = combined.filter((it) => it.owned || it.companyOwned || it.free);
@@ -261,7 +270,7 @@ export function initShopModal(ctx) {
       let stackedActions = false;
       if (isFurniture) {
         const unlockedForMe = Boolean(item.owned || item.companyOwned);
-        const canAffordPersonal = state.shopState.coins >= effPrice;
+        const canAffordPersonal = isUnlim || state.shopState.coins >= effPrice;
         const canAffordOffice = bankBalance >= effPrice;
         if (unlockedForMe && item.companyOwned) {
           actionBtnHtml = `<button class="shop-btn place" data-shop-action="place" type="button">${BUILD_SVG_SM}Place in Build</button>`;
@@ -273,7 +282,7 @@ export function initShopModal(ctx) {
         } else {
           stackedActions = true;
           actionBtnHtml =
-            `<button class="shop-btn buy${canAffordPersonal ? "" : " cant-afford"}" data-shop-action="buy" type="button">Buy (${effPrice})</button>` +
+            `<button class="shop-btn buy${canAffordPersonal ? "" : " cant-afford"}" data-shop-action="buy" type="button">${isUnlim ? "Unlock (Admin)" : `Buy (${effPrice})`}</button>` +
             `<button class="shop-btn office${canAffordOffice ? "" : " cant-afford"}" data-shop-action="buy_office" type="button">Buy for Office (${effPrice})</button>`;
         }
       } else if (item.equipped) {
@@ -281,8 +290,8 @@ export function initShopModal(ctx) {
       } else if (item.owned || item.free) {
         actionBtnHtml = `<button class="shop-btn equip" data-shop-action="equip" type="button">Equip</button>`;
       } else {
-        const cantAfford = state.shopState.coins < effPrice;
-        actionBtnHtml = `<button class="shop-btn buy${cantAfford ? " cant-afford" : ""}" data-shop-action="buy" type="button">Buy for ${effPrice}</button>`;
+        const cantAfford = !isUnlim && state.shopState.coins < effPrice;
+        actionBtnHtml = `<button class="shop-btn buy${cantAfford ? " cant-afford" : ""}" data-shop-action="buy" type="button">${isUnlim ? "Unlock (Admin)" : `Buy for ${effPrice}`}</button>`;
       }
 
       card.innerHTML =
@@ -347,6 +356,9 @@ export function initShopModal(ctx) {
         state.currentAccount.avatar = { ...data.avatar };
         state.currentAccount.coins = data.coins;
       }
+      if (typeof data.unlimitedMode === "boolean") {
+        updateCoinsUI(data.coins, data.unlimitedMode);
+      }
       if (data.economy) applyEconomySnapshot(data.economy);
       applyCompanySnapshot({
         companyCoins: typeof data.companyCoins === "number" ? data.companyCoins : state.companyState.companyCoins,
@@ -369,6 +381,7 @@ export function initShopModal(ctx) {
     }
     dom.planePicker.classList.remove("open");
     if (typeof actions.closeMobileMenu === "function") actions.closeMobileMenu();
+    if (typeof actions.closeAdminPinPopover === "function") actions.closeAdminPinPopover();
     if (typeof actions.setChatOpen === "function") actions.setChatOpen(false);
     if (typeof actions.closeSocialPopovers === "function") actions.closeSocialPopovers();
     if (typeof actions.closeBankModal === "function") actions.closeBankModal();
@@ -414,11 +427,12 @@ export function initShopModal(ctx) {
         if (Array.isArray(data.inventory)) state.currentAccount.inventory = data.inventory;
       }
       if (data.economy) applyEconomySnapshot(data.economy);
-      updateCoinsUI(data.coins);
+      updateCoinsUI(data.coins, typeof data.unlimitedMode === "boolean" ? data.unlimitedMode : undefined);
+      const costLabel = data.unlimitedMode ? "Admin Free" : `${data.pricePaid} coins`;
       setShopMessage(
         item.itemType === "furniture"
-          ? `Purchased ${item.name} (${data.pricePaid} coins). Click Place in Build to arrange it in the office.`
-          : `Purchased ${item.name} (${data.pricePaid} coins). Click Equip to wear it now.`,
+          ? `Unlocked ${item.name} (${costLabel}). Click Place in Build to arrange it in the office.`
+          : `Unlocked ${item.name} (${costLabel}). Click Equip to wear it now.`,
         "ok",
       );
       await loadShopCatalog();

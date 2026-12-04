@@ -16,6 +16,8 @@ const {
   validateAdminPin,
   sanitizeOfficeName,
   extractAdminPin,
+  extractBearerToken,
+  normalizeUsername,
 } = require('../utils/crypto-auth');
 const {
   getSqlite,
@@ -32,6 +34,10 @@ const {
   getCompanyCoins,
   isTerraceUnlocked,
   getWorldW,
+  isUserUnlimited,
+  setUserUnlimited,
+  getUserByUsername,
+  verifySessionToken,
   getAllUsersSummary,
   closeSqliteSafely,
   getRegisteredUserCount,
@@ -41,10 +47,22 @@ const {
   validateTempSqliteFile,
   openSqliteAt,
 } = require('../db/store');
-const { getEconomySnapshot } = require('../db/economy');
+const {
+  getEconomySnapshot,
+  getCompanyStatus,
+  adjustUserCoins,
+  grantCompanyCoins,
+} = require('../db/economy');
 
 function registerDbAdminRoutes(app, world) {
-  const { flushDirtyPositions, hydrateWorldFromDb, pushEvent, adminDeleteUser } = world;
+  const {
+    flushDirtyPositions,
+    hydrateWorldFromDb,
+    pushEvent,
+    adminDeleteUser,
+    notifyAccountUpdate,
+    broadcastCompanyUpdate,
+  } = world;
 
 app.get('/api/config', (req, res) => {
   res.json({
@@ -315,7 +333,7 @@ app.post('/api/db/import', (req, res) => {
     });
 });
 
-// ---- Admin Account Management (TV Admin Modal) ----
+// ---- Admin Account Management & Testing Grant Controls ----
 app.get('/api/admin/users', (req, res) => {
   if (!isDbInitialized()) {
     return res.status(503).json({ error: 'Office database is not initialized yet.' });
@@ -328,7 +346,120 @@ app.get('/api/admin/users', (req, res) => {
   return res.json({
     users,
     userCount: users.length,
+    companyCoins: getCompanyCoins(),
     economy: getEconomySnapshot(),
+  });
+});
+
+app.post('/api/admin/users/:username/unlimited', (req, res) => {
+  if (!isDbInitialized()) {
+    return res.status(503).json({ error: 'Office database is not initialized yet.' });
+  }
+  const pin = extractAdminPin(req);
+  if (!verifySecret(pin, getOfficeMeta().adminPinHash)) {
+    return res.status(401).json({ error: 'Invalid or missing Admin PIN.' });
+  }
+  const uname = normalizeUsername(req.params.username);
+  if (!uname || !getUserByUsername(uname)) {
+    return res.status(404).json({ error: 'User not found.' });
+  }
+  const enabled =
+    req.body && typeof req.body.enabled === 'boolean'
+      ? req.body.enabled
+      : !isUserUnlimited(uname);
+  const unlimitedMode = setUserUnlimited(uname, enabled);
+  notifyAccountUpdate(uname);
+  return res.json({
+    ok: true,
+    username: uname,
+    unlimitedMode,
+  });
+});
+
+app.post('/api/admin/users/:username/grant-coins', (req, res) => {
+  if (!isDbInitialized()) {
+    return res.status(503).json({ error: 'Office database is not initialized yet.' });
+  }
+  const pin = extractAdminPin(req);
+  if (!verifySecret(pin, getOfficeMeta().adminPinHash)) {
+    return res.status(401).json({ error: 'Invalid or missing Admin PIN.' });
+  }
+  const uname = normalizeUsername(req.params.username);
+  if (!uname || !getUserByUsername(uname)) {
+    return res.status(404).json({ error: 'User not found.' });
+  }
+  const rawAmt = req.body && req.body.amount;
+  const amount = Number.isInteger(rawAmt) ? rawAmt : parseInt(rawAmt, 10);
+  if (!Number.isInteger(amount) || amount === 0 || amount < -100000 || amount > 100000) {
+    return res.status(400).json({ error: 'Amount must be a non-zero integer between -100,000 and 100,000.' });
+  }
+  const outcome = adjustUserCoins(uname, amount, 'admin_grant', {
+    metadata: { grantedBy: 'admin', amount },
+  });
+  if (!outcome.ok) {
+    return res.status(400).json({ error: outcome.error });
+  }
+  return res.json({
+    ok: true,
+    username: uname,
+    coins: outcome.coins,
+    delta: outcome.delta,
+    economy: getEconomySnapshot(),
+  });
+});
+
+app.post('/api/admin/company/grant-coins', (req, res) => {
+  if (!isDbInitialized()) {
+    return res.status(503).json({ error: 'Office database is not initialized yet.' });
+  }
+  const pin = extractAdminPin(req);
+  if (!verifySecret(pin, getOfficeMeta().adminPinHash)) {
+    return res.status(401).json({ error: 'Invalid or missing Admin PIN.' });
+  }
+  const rawAmt = req.body && req.body.amount;
+  const amount = Number.isInteger(rawAmt) ? rawAmt : parseInt(rawAmt, 10);
+  const outcome = grantCompanyCoins('admin', amount);
+  if (!outcome.ok) {
+    return res.status(outcome.status || 400).json({ error: outcome.error });
+  }
+  broadcastCompanyUpdate();
+  return res.json({
+    ...outcome,
+    company: getCompanyStatus(),
+  });
+});
+
+app.post('/api/admin/toggle-self-unlimited', (req, res) => {
+  if (!isDbInitialized()) {
+    return res.status(503).json({ error: 'Office database is not initialized yet.' });
+  }
+  const token = extractBearerToken(req);
+  const user = verifySessionToken(token);
+  if (!user) {
+    return res.status(401).json({ error: 'Unauthorized. Please log in first.' });
+  }
+
+  const currentlyUnlimited = isUserUnlimited(user.username);
+  const requested =
+    req.body && typeof req.body.enabled === 'boolean'
+      ? req.body.enabled
+      : !currentlyUnlimited;
+
+  // Turning ON always requires valid Admin PIN; turning OFF allows 1-click self-revoke
+  // (or valid PIN if provided).
+  const pin = extractAdminPin(req);
+  const needsPin = requested === true || Boolean(pin);
+  if (needsPin && !verifySecret(pin, getOfficeMeta().adminPinHash)) {
+    return res.status(401).json({ error: 'Invalid or missing Admin PIN.' });
+  }
+
+  const unlimitedMode = setUserUnlimited(user.username, requested);
+  notifyAccountUpdate(user.username);
+  return res.json({
+    ok: true,
+    username: user.username,
+    unlimitedMode,
+    coins: user.coins,
   });
 });
 

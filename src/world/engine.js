@@ -56,6 +56,8 @@ const {
   isTerraceUnlocked,
   getWorldW,
   getCompanyOwnedFurniture,
+  isUserUnlimited,
+  setUserUnlimited,
   closeSqliteSafely,
   getRegisteredUserCount,
   getUserInventory,
@@ -289,6 +291,7 @@ function notifyAccountUpdate(username) {
   sendJson(activeWs, {
     type: 'account_update',
     coins: user.coins,
+    unlimitedMode: isUserUnlimited(username),
     inventory: user.inventory,
     avatar: user.avatar
   });
@@ -455,6 +458,9 @@ function adminDeleteUser(rawUsername) {
       if (av && typeof av.name === 'string' && av.name.trim()) displayName = av.name.trim();
     } catch {}
     db.prepare('DELETE FROM users WHERE username = ?').run(uname);
+    if (isUserUnlimited(uname, db)) {
+      setUserUnlimited(uname, false, db);
+    }
     touchOfficeUpdatedAt(db, now);
     return { ok: true, username: uname, displayName };
   });

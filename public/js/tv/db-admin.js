@@ -21,6 +21,9 @@ export function initTvAdmin({ officeTitleText }) {
   const confirmImportBtn = document.getElementById("confirmImportBtn");
   const adminUsersList = document.getElementById("adminUsersList");
   const adminRefreshUsersBtn = document.getElementById("adminRefreshUsersBtn");
+  const adminCompanyCoinsVal = document.getElementById("adminCompanyCoinsVal");
+  const adminGrantBank1kBtn = document.getElementById("adminGrantBank1kBtn");
+  const adminGrantBank2500Btn = document.getElementById("adminGrantBank2500Btn");
   const adminLockBtn = document.getElementById("adminLockBtn");
 
   let unlockedAdminPin = "";
@@ -74,6 +77,106 @@ export function initTvAdmin({ officeTitleText }) {
     }
   }
 
+  async function toggleUserUnlimited(username, displayName, nextEnabled, btnEl) {
+    if (!unlockedAdminPin || !username) return;
+    btnEl.disabled = true;
+    showAdminMsg("", "");
+    try {
+      const res = await fetch(`/api/admin/users/${encodeURIComponent(username)}/unlimited`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Admin-Pin": unlockedAdminPin,
+        },
+        body: JSON.stringify({ enabled: nextEnabled }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showAdminMsg(data.error || "Could not update Unlimited Mode.", "error");
+        btnEl.disabled = false;
+        return;
+      }
+      showAdminMsg(
+        `${displayName} (@${username}): Unlimited Admin Mode ${data.unlimitedMode ? "ENABLED" : "DISABLED"}.`,
+        "ok",
+      );
+      await loadAdminUsers();
+    } catch {
+      showAdminMsg("Network error toggling Unlimited Mode.", "error");
+      btnEl.disabled = false;
+    }
+  }
+
+  async function grantUserCoins(username, displayName, amount, btnEl) {
+    if (!unlockedAdminPin || !username) return;
+    btnEl.disabled = true;
+    showAdminMsg("", "");
+    try {
+      const res = await fetch(`/api/admin/users/${encodeURIComponent(username)}/grant-coins`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Admin-Pin": unlockedAdminPin,
+        },
+        body: JSON.stringify({ amount }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showAdminMsg(data.error || "Could not grant coins.", "error");
+        btnEl.disabled = false;
+        return;
+      }
+      showAdminMsg(
+        `Granted +${amount.toLocaleString()} coins to ${displayName} (balance: ${Number(data.coins || 0).toLocaleString()}).`,
+        "ok",
+      );
+      await loadAdminUsers();
+    } catch {
+      showAdminMsg("Network error granting coins.", "error");
+      btnEl.disabled = false;
+    }
+  }
+
+  async function grantBankCoins(amount, btnEl) {
+    if (!unlockedAdminPin) return;
+    btnEl.disabled = true;
+    showAdminMsg("", "");
+    try {
+      const res = await fetch("/api/admin/company/grant-coins", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Admin-Pin": unlockedAdminPin,
+        },
+        body: JSON.stringify({ amount }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showAdminMsg(data.error || "Could not grant Company Bank coins.", "error");
+        return;
+      }
+      if (adminCompanyCoinsVal) {
+        adminCompanyCoinsVal.textContent = Number(data.companyCoins || 0).toLocaleString();
+      }
+      showAdminMsg(
+        `Added +${amount.toLocaleString()} coins to Company Bank (treasury: ${Number(data.companyCoins || 0).toLocaleString()}).`,
+        "ok",
+      );
+      await loadAdminUsers();
+    } catch {
+      showAdminMsg("Network error granting Company Bank coins.", "error");
+    } finally {
+      btnEl.disabled = false;
+    }
+  }
+
+  if (adminGrantBank1kBtn) {
+    adminGrantBank1kBtn.addEventListener("click", () => grantBankCoins(1000, adminGrantBank1kBtn));
+  }
+  if (adminGrantBank2500Btn) {
+    adminGrantBank2500Btn.addEventListener("click", () => grantBankCoins(2500, adminGrantBank2500Btn));
+  }
+
   async function loadAdminUsers() {
     if (!unlockedAdminPin || !adminUsersList) return;
     try {
@@ -83,6 +186,9 @@ export function initTvAdmin({ officeTitleText }) {
       });
       if (!res.ok) return;
       const data = await res.json();
+      if (adminCompanyCoinsVal && typeof data.companyCoins === "number") {
+        adminCompanyCoinsVal.textContent = data.companyCoins.toLocaleString();
+      }
       const users = Array.isArray(data.users) ? data.users : [];
       adminUsersList.innerHTML = "";
       if (users.length === 0) {
@@ -96,15 +202,29 @@ export function initTvAdmin({ officeTitleText }) {
         const row = document.createElement("div");
         row.className = "admin-user-row";
         const isConfirming = pendingDeleteUsername === u.username;
+        const isUnlimited = Boolean(u.unlimitedMode);
         row.innerHTML =
           `<div class="admin-user-meta">` +
           `<div class="admin-user-name">` +
           `<span>${escapeHtml(u.name || u.username)}</span>` +
+          (isUnlimited ? `<span class="admin-unlimited-tag">ADMIN</span>` : "") +
           (u.online ? `<span class="admin-online-tag">Online</span>` : "") +
           `</div>` +
           `<div class="admin-user-sub">@${escapeHtml(u.username)} · ${Number(u.coins || 0).toLocaleString()} coins</div>` +
           `</div>` +
-          `<button class="admin-del-btn${isConfirming ? " confirming" : ""}" type="button">${isConfirming ? "Confirm" : "Delete"}</button>`;
+          `<div class="admin-user-actions">` +
+          `<button class="admin-action-btn unlimited${isUnlimited ? " active" : ""}" type="button" title="Toggle zero-cost Admin Unlimited Mode">${isUnlimited ? "Unlimited ON" : "Unlimited"}</button>` +
+          `<button class="admin-action-btn grant" type="button" title="Grant +1,000 test coins">+1,000</button>` +
+          `<button class="admin-del-btn${isConfirming ? " confirming" : ""}" type="button">${isConfirming ? "Confirm" : "Delete"}</button>` +
+          `</div>`;
+        const unlimBtn = row.querySelector(".admin-action-btn.unlimited");
+        unlimBtn.addEventListener("click", () => {
+          toggleUserUnlimited(u.username, u.name || u.username, !isUnlimited, unlimBtn);
+        });
+        const grantBtn = row.querySelector(".admin-action-btn.grant");
+        grantBtn.addEventListener("click", () => {
+          grantUserCoins(u.username, u.name || u.username, 1000, grantBtn);
+        });
         const delBtn = row.querySelector(".admin-del-btn");
         delBtn.addEventListener("click", () => {
           if (pendingDeleteUsername === u.username) {

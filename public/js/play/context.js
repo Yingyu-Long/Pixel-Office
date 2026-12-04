@@ -127,11 +127,19 @@ export function createPlayContext() {
     onlineBadge: document.getElementById("onlineBadge"),
     coinsPill: document.getElementById("coinsPill"),
     coinsBadge: document.getElementById("coinsBadge"),
+    coinsAdminTag: document.getElementById("coinsAdminTag"),
     bankPill: document.getElementById("bankPill"),
     bankBadge: document.getElementById("bankBadge"),
     hudCpiPill: document.getElementById("hudCpiPill"),
     hudCpiText: document.getElementById("hudCpiText"),
     zoneBadge: document.getElementById("zoneBadge"),
+    adminModeBtn: document.getElementById("adminModeBtn"),
+    adminPinPopover: document.getElementById("adminPinPopover"),
+    adminPinCloseBtn: document.getElementById("adminPinCloseBtn"),
+    adminPinForm: document.getElementById("adminPinForm"),
+    adminModePinInput: document.getElementById("adminModePinInput"),
+    adminPinErr: document.getElementById("adminPinErr"),
+    adminPinSubmitBtn: document.getElementById("adminPinSubmitBtn"),
     mobileMenuBtn: document.getElementById("mobileMenuBtn"),
     mobileHudMenu: document.getElementById("mobileHudMenu"),
     mobileMenuStatusSlot: document.getElementById("mobileMenuStatusSlot"),
@@ -161,6 +169,7 @@ export function createPlayContext() {
     bankBackdrop: document.getElementById("bankBackdrop"),
     bankCloseBtn: document.getElementById("bankCloseBtn"),
     bankPersonalCoins: document.getElementById("bankPersonalCoins"),
+    bankAdminTag: document.getElementById("bankAdminTag"),
     bankStatusMsg: document.getElementById("bankStatusMsg"),
     bankInflationBar: document.getElementById("bankInflationBar"),
     bankTreasuryVal: document.getElementById("bankTreasuryVal"),
@@ -195,6 +204,7 @@ export function createPlayContext() {
     shopBackdrop: document.getElementById("shopBackdrop"),
     shopCloseBtn: document.getElementById("shopCloseBtn"),
     shopCoinsVal: document.getElementById("shopCoinsVal"),
+    shopAdminTag: document.getElementById("shopAdminTag"),
     shopBankBadge: document.getElementById("shopBankBadge"),
     shopBankVal: document.getElementById("shopBankVal"),
     shopInflationBar: document.getElementById("shopInflationBar"),
@@ -371,6 +381,7 @@ export function createPlayContext() {
       topContributors: [],
     },
     activeMealRally: null,
+    unlimitedMode: false,
     bankBusy: false,
     socialBusy: false,
   };
@@ -395,13 +406,44 @@ export function createPlayContext() {
     return set;
   }
 
-  function updateCoinsUI(coins) {
+  function updateCoinsUI(coins, unlimitedOverride) {
+    if (typeof unlimitedOverride === "boolean") {
+      state.unlimitedMode = unlimitedOverride;
+      if (state.currentAccount) state.currentAccount.unlimitedMode = unlimitedOverride;
+    }
+    const isUnlim = Boolean(state.unlimitedMode);
     if (typeof coins === "number") {
-      dom.coinsBadge.textContent = String(coins);
-      dom.coinsPill.classList.add("show");
       dom.wbCoins.textContent = String(coins);
-      dom.shopCoinsVal.textContent = String(coins);
-      if (dom.bankPersonalCoins) dom.bankPersonalCoins.textContent = String(coins);
+    }
+    const displayCoins = isUnlim
+      ? "∞"
+      : typeof coins === "number"
+        ? String(coins)
+        : dom.coinsBadge.textContent;
+    if (typeof coins === "number" || typeof unlimitedOverride === "boolean") {
+      dom.coinsBadge.textContent = displayCoins;
+      if (state.currentAccount || state.hasJoined) dom.coinsPill.classList.add("show");
+      dom.shopCoinsVal.textContent = displayCoins;
+      if (dom.bankPersonalCoins) dom.bankPersonalCoins.textContent = displayCoins;
+    }
+    dom.coinsPill.classList.toggle("unlimited-on", isUnlim);
+    const savedBal =
+      typeof coins === "number"
+        ? coins
+        : state.currentAccount && typeof state.currentAccount.coins === "number"
+          ? state.currentAccount.coins
+          : state.shopState.coins;
+    dom.coinsPill.title = isUnlim
+      ? `Admin Unlimited Mode active (saved balance: ${savedBal})`
+      : "Open Pixel Shop & Daily Check-In";
+    if (dom.coinsAdminTag) dom.coinsAdminTag.classList.toggle("show", isUnlim);
+    if (dom.shopAdminTag) dom.shopAdminTag.classList.toggle("show", isUnlim);
+    if (dom.bankAdminTag) dom.bankAdminTag.classList.toggle("show", isUnlim);
+    if (dom.adminModeBtn) {
+      dom.adminModeBtn.classList.toggle("admin-on", isUnlim);
+      dom.adminModeBtn.title = isUnlim
+        ? "Admin Unlimited Mode ON — click to exit"
+        : "Toggle PIN-protected Admin Unlimited Mode";
     }
   }
 

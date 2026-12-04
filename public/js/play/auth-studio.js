@@ -55,6 +55,7 @@ export function initAuthStudio(ctx) {
         dom.buildToggleBtn,
         dom.cameraToggleBtn,
         dom.editAvatarBtn,
+        dom.adminModeBtn,
         dom.leaveOfficeBtn,
         dom.logoutBtn,
       ]) {
@@ -68,6 +69,7 @@ export function initAuthStudio(ctx) {
         dom.buildToggleBtn,
         dom.cameraToggleBtn,
         dom.editAvatarBtn,
+        dom.adminModeBtn,
         dom.leaveOfficeBtn,
         dom.logoutBtn,
       ]) {
@@ -114,15 +116,131 @@ export function initAuthStudio(ctx) {
   }
 
   document.addEventListener("pointerdown", (e) => {
-    if (!state.mobileMenuOpen) return;
-    if (
-      (dom.mobileHudMenu && dom.mobileHudMenu.contains(e.target)) ||
-      (dom.mobileMenuBtn && dom.mobileMenuBtn.contains(e.target))
-    ) {
-      return;
+    if (state.mobileMenuOpen) {
+      if (
+        !(dom.mobileHudMenu && dom.mobileHudMenu.contains(e.target)) &&
+        !(dom.mobileMenuBtn && dom.mobileMenuBtn.contains(e.target))
+      ) {
+        closeMobileMenu();
+      }
     }
-    closeMobileMenu();
+    if (dom.adminPinPopover && dom.adminPinPopover.classList.contains("open")) {
+      if (
+        !dom.adminPinPopover.contains(e.target) &&
+        !(dom.adminModeBtn && dom.adminModeBtn.contains(e.target))
+      ) {
+        closeAdminPinPopover();
+      }
+    }
   });
+
+  // ---- PIN-Protected Admin Unlimited Mode Toggle (/play) ----
+  function showAdminPinErr(msg) {
+    if (!dom.adminPinErr) return;
+    dom.adminPinErr.textContent = msg || "";
+    dom.adminPinErr.classList.toggle("show", Boolean(msg));
+  }
+
+  function closeAdminPinPopover() {
+    if (!dom.adminPinPopover) return;
+    dom.adminPinPopover.classList.remove("open");
+    showAdminPinErr("");
+    if (dom.adminModePinInput) dom.adminModePinInput.value = "";
+  }
+
+  async function toggleSelfAdminMode(enabled, pin = "") {
+    if (!state.sessionToken) {
+      showToast("Log in first to use Admin Mode.");
+      return false;
+    }
+    const headers = {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${state.sessionToken}`,
+    };
+    if (pin) headers["X-Admin-Pin"] = pin;
+    try {
+      const res = await fetch("/api/admin/toggle-self-unlimited", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ enabled, adminPin: pin || undefined }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showAdminPinErr(data.error || "Invalid Admin PIN.");
+        return false;
+      }
+      const nextUnlim = Boolean(data.unlimitedMode);
+      updateCoinsUI(
+        typeof data.coins === "number" ? data.coins : state.currentAccount ? state.currentAccount.coins : undefined,
+        nextUnlim,
+      );
+      closeAdminPinPopover();
+      if (dom.shopBackdrop.classList.contains("open") && typeof actions.loadShopCatalog === "function") {
+        actions.loadShopCatalog();
+      }
+      if (dom.bankBackdrop.classList.contains("open") && typeof actions.renderBankModal === "function") {
+        actions.renderBankModal();
+      }
+      if (dom.mealBellPopover.classList.contains("open") && typeof actions.refreshMealPopoverCost === "function") {
+        actions.refreshMealPopoverCost();
+      }
+      if (dom.coffeeTreatPicker.classList.contains("open") && typeof actions.populateTreatTargets === "function") {
+        actions.populateTreatTargets();
+      }
+      showToast(
+        nextUnlim
+          ? "Admin Unlimited Mode enabled — zero-cost testing active."
+          : "Admin Unlimited Mode disabled — normal coin rules restored.",
+      );
+      return true;
+    } catch {
+      showAdminPinErr("Network error verifying Admin PIN.");
+      return false;
+    }
+  }
+
+  if (dom.adminModeBtn) {
+    dom.adminModeBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (!state.sessionToken || !state.currentAccount) {
+        showToast("Log in first to toggle Admin Mode.");
+        return;
+      }
+      if (state.unlimitedMode) {
+        await toggleSelfAdminMode(false);
+        return;
+      }
+      closeMobileMenu();
+      dom.planePicker.classList.remove("open");
+      if (typeof actions.closeSocialPopovers === "function") actions.closeSocialPopovers();
+      showAdminPinErr("");
+      if (dom.adminPinPopover) {
+        const open = dom.adminPinPopover.classList.toggle("open");
+        if (open && dom.adminModePinInput) {
+          setTimeout(() => dom.adminModePinInput.focus(), 30);
+        }
+      }
+    });
+  }
+
+  if (dom.adminPinCloseBtn) {
+    dom.adminPinCloseBtn.addEventListener("click", closeAdminPinPopover);
+  }
+
+  if (dom.adminPinForm) {
+    dom.adminPinForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showAdminPinErr("");
+      const pin = dom.adminModePinInput ? dom.adminModePinInput.value.trim() : "";
+      if (!pin) {
+        showAdminPinErr("Please enter the Admin PIN.");
+        return;
+      }
+      if (dom.adminPinSubmitBtn) dom.adminPinSubmitBtn.disabled = true;
+      await toggleSelfAdminMode(true, pin);
+      if (dom.adminPinSubmitBtn) dom.adminPinSubmitBtn.disabled = false;
+    });
+  }
 
   function setModalMode(mode) {
     state.currentModalMode = mode;
@@ -302,7 +420,7 @@ export function initAuthStudio(ctx) {
     Object.assign(state.localPlayer, user.avatar);
     state.localPlayer.id = user.username;
     state.localPlayer.username = user.username;
-    updateCoinsUI(user.coins);
+    updateCoinsUI(user.coins, Boolean(user.unlimitedMode));
     updateEconomyAndCompanyUI();
     if (officeName) {
       dom.modalOfficeTitle.textContent = `🏢 ${officeName}`;
@@ -402,6 +520,7 @@ export function initAuthStudio(ctx) {
 
   function performLogOut(toastMessage = "Logged out.") {
     closeMobileMenu();
+    closeAdminPinPopover();
     actions.setBuildMode(false);
     actions.closeShopModal();
     if (typeof actions.closeBankModal === "function") actions.closeBankModal();
@@ -410,6 +529,8 @@ export function initAuthStudio(ctx) {
     state.sessionToken = "";
     setStoredToken("");
     state.currentAccount = null;
+    state.unlimitedMode = false;
+    updateCoinsUI(0, false);
     state.wantsJoin = false;
     state.hasJoined = false;
     state.isSynced = false;
@@ -598,5 +719,6 @@ export function initAuthStudio(ctx) {
     bootstrapSession,
     setMobileMenuOpen,
     closeMobileMenu,
+    closeAdminPinPopover,
   });
 }
