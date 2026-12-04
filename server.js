@@ -13,7 +13,7 @@ const PORT = parseInt(process.env.PORT, 10) || 3000;
 const TICK_MS = 50; // 20Hz simulation & broadcast rate
 const WORLD_W = 1600;
 const WORLD_H = 900;
-const STARTER_COINS = 100;
+const STARTER_COINS = 200;
 const SQLITE_MAGIC = Buffer.from('SQLite format 3\0', 'ascii');
 const REQUIRED_TABLES = ['office_meta', 'office_layout', 'users', 'user_inventory', 'coin_ledger'];
 const DB_PATH = process.env.DB_PATH
@@ -30,20 +30,28 @@ const VALID_STATES = new Set(['idle', 'walk', 'working', 'drinking_coffee', 'pla
 const VALID_EMOTES = new Set(['wave', 'heart', 'coffee']);
 
 // Coin economy constants
-const DAILY_CHECKIN_REWARD = 30;
-const DESK_WORK_REWARD = 5;
+const DAILY_CHECKIN_REWARD = 145;
+const DESK_WORK_REWARD = 20;
 const DESK_WORK_INTERVAL_MS = parseInt(process.env.DESK_WORK_INTERVAL_MS, 10) || 180000; // 3 minutes
-const DESK_WORK_DAILY_CAP = 60;
+const DESK_WORK_DAILY_CAP = 240;
 
-// Canonical Server-Authoritative Pixel Shop Catalog
+function getShopRarity(price) {
+  if (price >= 1000) return 'legendary';
+  if (price >= 600) return 'epic';
+  if (price >= 341) return 'rare';
+  return 'common';
+}
+
+// Canonical Server-Authoritative Pixel Shop Catalog (67 paid items: 17 original + 50 expansion)
 const SHOP_CATALOG = [
-  // Outfits
+  // ---- Original 17 Shop Items ----
+  // Outfits (6)
   {
     id: 'outfit_sweater',
     itemType: 'outfit',
     value: 'sweater',
     name: 'Knit Sweater',
-    price: 50,
+    price: 260,
     description: 'Cozy striped knit sweater tinted to your shirt color.'
   },
   {
@@ -51,7 +59,7 @@ const SHOP_CATALOG = [
     itemType: 'outfit',
     value: 'blazer',
     name: 'Executive Blazer',
-    price: 65,
+    price: 340,
     description: 'Tailored office blazer with crisp lapel and pocket square.'
   },
   {
@@ -59,7 +67,7 @@ const SHOP_CATALOG = [
     itemType: 'outfit',
     value: 'overalls',
     name: 'Studio Overalls',
-    price: 75,
+    price: 420,
     description: 'Workshop denim overalls finished with brass clasps.'
   },
   {
@@ -67,7 +75,7 @@ const SHOP_CATALOG = [
     itemType: 'outfit',
     value: 'cardigan',
     name: 'Layered Cardigan',
-    price: 85,
+    price: 480,
     description: 'Open studio cardigan draped cleanly over a crisp tee.'
   },
   {
@@ -75,7 +83,7 @@ const SHOP_CATALOG = [
     itemType: 'outfit',
     value: 'cyber_jacket',
     name: 'Cyber Bomber',
-    price: 120,
+    price: 720,
     description: 'Structured neon bomber jacket with cyan and magenta trim.'
   },
   {
@@ -83,16 +91,16 @@ const SHOP_CATALOG = [
     itemType: 'outfit',
     value: 'astronaut',
     name: 'Astronaut Suit',
-    price: 150,
+    price: 960,
     description: 'Pixel orbital suit with chest panel and gold visor trim.'
   },
-  // Accessories
+  // Accessories (8)
   {
     id: 'acc_flower',
     itemType: 'accessory',
     value: 'flower',
     name: 'Head Sprout',
-    price: 35,
+    price: 180,
     description: 'Cute blooming pixel sprout perched atop your head.'
   },
   {
@@ -100,7 +108,7 @@ const SHOP_CATALOG = [
     itemType: 'accessory',
     value: 'sunglasses',
     name: 'Retro Shades',
-    price: 40,
+    price: 220,
     description: 'Dark pixel sunglasses with a sharp diagonal glint.'
   },
   {
@@ -108,7 +116,7 @@ const SHOP_CATALOG = [
     itemType: 'accessory',
     value: 'beanie',
     name: 'Knit Beanie',
-    price: 45,
+    price: 250,
     description: 'Ribbed cuff beanie topped with a soft pixel pom-pom.'
   },
   {
@@ -116,7 +124,7 @@ const SHOP_CATALOG = [
     itemType: 'accessory',
     value: 'beret',
     name: 'Artist Beret',
-    price: 55,
+    price: 300,
     description: 'Angled studio beret built for whiteboard sessions.'
   },
   {
@@ -124,7 +132,7 @@ const SHOP_CATALOG = [
     itemType: 'accessory',
     value: 'coffee_hat',
     name: 'Coffee Headband',
-    price: 65,
+    price: 360,
     description: 'Mini steaming espresso mug balanced on a headband.'
   },
   {
@@ -132,7 +140,7 @@ const SHOP_CATALOG = [
     itemType: 'accessory',
     value: 'wizard_hat',
     name: 'Starry Wizard Hat',
-    price: 110,
+    price: 620,
     description: 'Midnight pointed hat dusted with golden pixel stars.'
   },
   {
@@ -140,7 +148,7 @@ const SHOP_CATALOG = [
     itemType: 'accessory',
     value: 'crown',
     name: 'Golden Crown',
-    price: 120,
+    price: 750,
     description: 'Polished pixel gold crown inlaid with a bright ruby gem.'
   },
   {
@@ -148,16 +156,16 @@ const SHOP_CATALOG = [
     itemType: 'accessory',
     value: 'halo',
     name: 'Floating Halo',
-    price: 140,
+    price: 880,
     description: 'Warm glowing golden halo bobbing gently overhead.'
   },
-  // Walking Trails
+  // Walking Trails (3)
   {
     id: 'trail_sparkles',
     itemType: 'trail',
     value: 'sparkles',
     name: 'Sparkle Trail',
-    price: 80,
+    price: 450,
     description: 'Scatters twinkling pixel starlight behind your footsteps.'
   },
   {
@@ -165,7 +173,7 @@ const SHOP_CATALOG = [
     itemType: 'trail',
     value: 'hearts',
     name: 'Heart Trail',
-    price: 80,
+    price: 450,
     description: 'Floats soft pixel hearts behind you while walking.'
   },
   {
@@ -173,10 +181,416 @@ const SHOP_CATALOG = [
     itemType: 'trail',
     value: 'rainbow',
     name: 'Rainbow Trail',
-    price: 130,
+    price: 820,
     description: 'Leaves a crisp 16-bit prismatic ribbon in your wake.'
+  },
+
+  // ---- Expansion: 20 New Outfits ----
+  {
+    id: 'outfit_flannel',
+    itemType: 'outfit',
+    value: 'flannel',
+    name: 'Dev Flannel',
+    price: 240,
+    description: 'Checkered plaid flannel worn open over a crisp white tee.'
+  },
+  {
+    id: 'outfit_apron',
+    itemType: 'outfit',
+    value: 'apron',
+    name: 'Barista Apron',
+    price: 260,
+    description: 'Forest-green cafe apron over shirt with pocket and order pad.'
+  },
+  {
+    id: 'outfit_vest',
+    itemType: 'outfit',
+    value: 'vest',
+    name: 'Sweater Vest',
+    price: 280,
+    description: 'Preppy knit diamond-pattern vest layered over a collared shirt.'
+  },
+  {
+    id: 'outfit_windbreaker',
+    itemType: 'outfit',
+    value: 'windbreaker',
+    name: 'Tech Windbreaker',
+    price: 320,
+    description: 'Two-tone zip shell jacket with contrast shoulder panels.'
+  },
+  {
+    id: 'outfit_chef',
+    itemType: 'outfit',
+    value: 'chef',
+    name: 'Master Chef Coat',
+    price: 340,
+    description: 'Double-breasted white chef coat with twin button rows and neckerchief.'
+  },
+  {
+    id: 'outfit_tracksuit',
+    itemType: 'outfit',
+    value: 'tracksuit',
+    name: 'Retro Tracksuit',
+    price: 360,
+    description: 'Athletic zip jacket with twin white racing stripes down sleeves.'
+  },
+  {
+    id: 'outfit_denim',
+    itemType: 'outfit',
+    value: 'denim',
+    name: 'Denim Jacket',
+    price: 390,
+    description: 'Indigo jean jacket with chest pocket flaps and metallic buttons.'
+  },
+  {
+    id: 'outfit_labcoat',
+    itemType: 'outfit',
+    value: 'labcoat',
+    name: 'Lab Coat',
+    price: 420,
+    description: 'Clean white researcher coat with colored shirt and pocket pens.'
+  },
+  {
+    id: 'outfit_pajamas',
+    itemType: 'outfit',
+    value: 'pajamas',
+    name: 'Starry Pajamas',
+    price: 440,
+    description: 'Cozy midnight sleepwear patterned with tiny golden pixel stars.'
+  },
+  {
+    id: 'outfit_trench',
+    itemType: 'outfit',
+    value: 'trench',
+    name: 'Detective Trench',
+    price: 480,
+    description: 'Warm khaki double-breasted trench coat with waist belt and lapel.'
+  },
+  {
+    id: 'outfit_varsity',
+    itemType: 'outfit',
+    value: 'varsity',
+    name: 'Varsity Jacket',
+    price: 520,
+    description: 'Classic letterman jacket with cream sleeves and chest patch.'
+  },
+  {
+    id: 'outfit_dino_onesie',
+    itemType: 'outfit',
+    value: 'dino_onesie',
+    name: 'Dino Onesie',
+    price: 560,
+    description: 'Mint-green dinosaur kigurumi with pale yellow belly and tiny back spines.'
+  },
+  {
+    id: 'outfit_panda_onesie',
+    itemType: 'outfit',
+    value: 'panda_onesie',
+    name: 'Panda Onesie',
+    price: 580,
+    description: 'Plush black-and-white panda romper with cozy sleeves.'
+  },
+  {
+    id: 'outfit_kimono',
+    itemType: 'outfit',
+    value: 'kimono',
+    name: 'Festival Kimono',
+    price: 620,
+    description: 'Wrapped studio robe cinched with a golden pixel obi sash.'
+  },
+  {
+    id: 'outfit_tuxedo',
+    itemType: 'outfit',
+    value: 'tuxedo',
+    name: 'Gala Tuxedo',
+    price: 680,
+    description: 'Sharp black evening tuxedo with crisp white front and red bow tie.'
+  },
+  {
+    id: 'outfit_pirate',
+    itemType: 'outfit',
+    value: 'pirate',
+    name: 'Pirate Captain',
+    price: 740,
+    description: 'Crimson captain coat with gold cuffs and diagonal leather belt.'
+  },
+  {
+    id: 'outfit_wizard_robe',
+    itemType: 'outfit',
+    value: 'wizard_robe',
+    name: 'Arcane Robe',
+    price: 840,
+    description: 'Deep indigo mage robe trimmed with glowing golden runes.'
+  },
+  {
+    id: 'outfit_knight',
+    itemType: 'outfit',
+    value: 'knight',
+    name: 'Pixel Knight',
+    price: 920,
+    description: 'Brushed steel breastplate, armored shoulders, and crimson capelet.'
+  },
+  {
+    id: 'outfit_samurai',
+    itemType: 'outfit',
+    value: 'samurai',
+    name: 'Shogun Armor',
+    price: 1180,
+    description: 'Lacquered crimson-and-gold layered armor plates with dark sash.'
+  },
+  {
+    id: 'outfit_mecha',
+    itemType: 'outfit',
+    value: 'mecha',
+    name: 'Mecha Exosuit',
+    price: 1550,
+    description: 'White and slate armored exosuit with animated pulsing cyan chest reactor.'
+  },
+
+  // ---- Expansion: 22 New Accessories ----
+  {
+    id: 'acc_bandaid',
+    itemType: 'accessory',
+    value: 'bandaid',
+    name: 'Cheek Band-Aid',
+    price: 160,
+    description: 'Cute pixel bandage stuck neatly on the cheek.'
+  },
+  {
+    id: 'acc_blush_stickers',
+    itemType: 'accessory',
+    value: 'blush_stickers',
+    name: 'Star Stickers',
+    price: 190,
+    description: 'Tiny golden pixel star stickers sparkling on cheeks.'
+  },
+  {
+    id: 'acc_headband',
+    itemType: 'accessory',
+    value: 'headband',
+    name: 'Focus Headband',
+    price: 210,
+    description: 'Crimson ribbon tied around the forehead with trailing tails.'
+  },
+  {
+    id: 'acc_bucket_hat',
+    itemType: 'accessory',
+    value: 'bucket_hat',
+    name: 'Bucket Hat',
+    price: 240,
+    description: 'Relaxed cream-sage canvas bucket hat with sloped brim.'
+  },
+  {
+    id: 'acc_monocle',
+    itemType: 'accessory',
+    value: 'monocle',
+    name: 'Gold Monocle',
+    price: 290,
+    description: 'Polished golden single eyepiece with delicate pixel chain.'
+  },
+  {
+    id: 'acc_glasses_3d',
+    itemType: 'accessory',
+    value: 'glasses_3d',
+    name: 'Retro 3D Glasses',
+    price: 310,
+    description: 'Classic white frames with red left and cyan right lenses.'
+  },
+  {
+    id: 'acc_pixel_shades',
+    itemType: 'accessory',
+    value: 'pixel_shades',
+    name: '8-Bit Shades',
+    price: 340,
+    description: 'Bold stepped blocky black shades with bright white specular pixels.'
+  },
+  {
+    id: 'acc_chef_hat',
+    itemType: 'accessory',
+    value: 'chef_hat',
+    name: 'Chef Toque',
+    price: 350,
+    description: 'Tall pleated puffy white pixel chef hat.'
+  },
+  {
+    id: 'acc_bunny_ears',
+    itemType: 'accessory',
+    value: 'bunny_ears',
+    name: 'Bunny Ears',
+    price: 380,
+    description: 'Tall white rabbit ears with pink inner pixels and subtle sway.'
+  },
+  {
+    id: 'acc_cowboy_hat',
+    itemType: 'accessory',
+    value: 'cowboy_hat',
+    name: 'Cowboy Hat',
+    price: 410,
+    description: 'Warm leather wide-brim hat accented with a gold band.'
+  },
+  {
+    id: 'acc_shiba_ears',
+    itemType: 'accessory',
+    value: 'shiba_ears',
+    name: 'Shiba Ears',
+    price: 420,
+    description: 'Fluffy golden-tan Shiba Inu dog ears with cream inner fur.'
+  },
+  {
+    id: 'acc_grad_cap',
+    itemType: 'accessory',
+    value: 'grad_cap',
+    name: 'Mortarboard Cap',
+    price: 430,
+    description: 'Flat academic cap with a dangling golden tassel.'
+  },
+  {
+    id: 'acc_santa_hat',
+    itemType: 'accessory',
+    value: 'santa_hat',
+    name: 'Festive Hat',
+    price: 460,
+    description: 'Crimson winter hat with fluffy white trim and hanging pom-pom.'
+  },
+  {
+    id: 'acc_frog_hood',
+    itemType: 'accessory',
+    value: 'frog_hood',
+    name: 'Frog Hat',
+    price: 470,
+    description: 'Cute bright green frog hat with twin white pixel eyes on top.'
+  },
+  {
+    id: 'acc_top_hat',
+    itemType: 'accessory',
+    value: 'top_hat',
+    name: 'Gentleman Top Hat',
+    price: 490,
+    description: 'Tall sleek charcoal top hat wrapped with a crimson band.'
+  },
+  {
+    id: 'acc_duck_hat',
+    itemType: 'accessory',
+    value: 'duck_hat',
+    name: 'Head Duck',
+    price: 520,
+    description: 'Tiny yellow pixel rubber duck perched happily atop the head.'
+  },
+  {
+    id: 'acc_pirate_hat',
+    itemType: 'accessory',
+    value: 'pirate_hat',
+    name: 'Captain Tricorne',
+    price: 540,
+    description: 'Dark curved pirate hat with gold edging and white pixel emblem.'
+  },
+  {
+    id: 'acc_viking_helm',
+    itemType: 'accessory',
+    value: 'viking_helm',
+    name: 'Viking Helmet',
+    price: 590,
+    description: 'Iron dome helmet fitted with twin curved pixel ivory horns.'
+  },
+  {
+    id: 'acc_vr_headset',
+    itemType: 'accessory',
+    value: 'vr_headset',
+    name: 'VR Visor',
+    price: 640,
+    description: 'Sleek charcoal headset with animated glowing cyan front light bar.'
+  },
+  {
+    id: 'acc_devil_horns',
+    itemType: 'accessory',
+    value: 'devil_horns',
+    name: 'Devil Horns',
+    price: 680,
+    description: 'Curved crimson pixel horns with bright highlight tips.'
+  },
+  {
+    id: 'acc_astro_helmet',
+    itemType: 'accessory',
+    value: 'astro_helmet',
+    name: 'Space Bubble Helmet',
+    price: 980,
+    description: 'Translucent glass dome helmet with sky-blue reflective visor arc.'
+  },
+  {
+    id: 'acc_orbit_planet',
+    itemType: 'accessory',
+    value: 'orbit_planet',
+    name: 'Mini Orbit Planet',
+    price: 1380,
+    description: 'Tiny ringed pixel planet smoothly orbiting around the avatar head.'
+  },
+
+  // ---- Expansion: 8 New Walking Trails ----
+  {
+    id: 'trail_bubbles',
+    itemType: 'trail',
+    value: 'bubbles',
+    name: 'Soap Bubbles',
+    price: 320,
+    description: 'Translucent pastel cyan and white pixel bubbles floating upward.'
+  },
+  {
+    id: 'trail_leaves',
+    itemType: 'trail',
+    value: 'leaves',
+    name: 'Autumn Leaves',
+    price: 380,
+    description: 'Drifting amber, rust, and golden pixel autumn leaves.'
+  },
+  {
+    id: 'trail_pawprints',
+    itemType: 'trail',
+    value: 'pawprints',
+    name: 'Mochi Pawprints',
+    price: 460,
+    description: 'Cute orange tabby pixel paw prints fading behind your footsteps.'
+  },
+  {
+    id: 'trail_petals',
+    itemType: 'trail',
+    value: 'petals',
+    name: 'Sakura Petals',
+    price: 540,
+    description: 'Soft pink cherry blossom pixel petals fluttering in the air.'
+  },
+  {
+    id: 'trail_snow',
+    itemType: 'trail',
+    value: 'snow',
+    name: 'Winter Snowflakes',
+    price: 560,
+    description: 'Crisp twinkling icy-white pixel snowflakes drifting softly.'
+  },
+  {
+    id: 'trail_notes',
+    itemType: 'trail',
+    value: 'notes',
+    name: 'Music Notes',
+    price: 680,
+    description: 'Tiny bouncing pastel-neon pixel musical notes rising from footsteps.'
+  },
+  {
+    id: 'trail_glitch',
+    itemType: 'trail',
+    value: 'glitch',
+    name: 'Cyber Glitch',
+    price: 920,
+    description: 'Electric cyan and magenta horizontal digital scanline fragments.'
+  },
+  {
+    id: 'trail_flames',
+    itemType: 'trail',
+    value: 'flames',
+    name: 'Rocket Flames',
+    price: 1280,
+    description: 'Vibrant amber-to-white fiery pixel embers bursting behind each step.'
   }
-];
+].map((item) => ({ ...item, rarity: getShopRarity(item.price) }));
 
 const SHOP_BY_ID = new Map(SHOP_CATALOG.map((item) => [item.id, item]));
 const SHOP_BY_TYPE_VALUE = new Map(SHOP_CATALOG.map((item) => [`${item.itemType}:${item.value}`, item]));
@@ -515,7 +929,7 @@ function createSchema(conn) {
       dir TEXT,
       state TEXT,
       desk_id INTEGER DEFAULT -1,
-      coins INTEGER NOT NULL DEFAULT 100,
+      coins INTEGER NOT NULL DEFAULT 200,
       in_office INTEGER NOT NULL DEFAULT 0,
       created_at INTEGER NOT NULL,
       last_seen_at INTEGER NOT NULL

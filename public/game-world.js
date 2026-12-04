@@ -53,7 +53,27 @@
       { id: 'overalls', label: 'Studio Overalls', free: false, shopId: 'outfit_overalls' },
       { id: 'cardigan', label: 'Layered Cardigan', free: false, shopId: 'outfit_cardigan' },
       { id: 'cyber_jacket', label: 'Cyber Bomber', free: false, shopId: 'outfit_cyber_jacket' },
-      { id: 'astronaut', label: 'Astronaut Suit', free: false, shopId: 'outfit_astronaut' }
+      { id: 'astronaut', label: 'Astronaut Suit', free: false, shopId: 'outfit_astronaut' },
+      { id: 'flannel', label: 'Dev Flannel', free: false, shopId: 'outfit_flannel' },
+      { id: 'apron', label: 'Barista Apron', free: false, shopId: 'outfit_apron' },
+      { id: 'vest', label: 'Sweater Vest', free: false, shopId: 'outfit_vest' },
+      { id: 'windbreaker', label: 'Tech Windbreaker', free: false, shopId: 'outfit_windbreaker' },
+      { id: 'chef', label: 'Master Chef Coat', free: false, shopId: 'outfit_chef' },
+      { id: 'tracksuit', label: 'Retro Tracksuit', free: false, shopId: 'outfit_tracksuit' },
+      { id: 'denim', label: 'Denim Jacket', free: false, shopId: 'outfit_denim' },
+      { id: 'labcoat', label: 'Lab Coat', free: false, shopId: 'outfit_labcoat' },
+      { id: 'pajamas', label: 'Starry Pajamas', free: false, shopId: 'outfit_pajamas' },
+      { id: 'trench', label: 'Detective Trench', free: false, shopId: 'outfit_trench' },
+      { id: 'varsity', label: 'Varsity Jacket', free: false, shopId: 'outfit_varsity' },
+      { id: 'dino_onesie', label: 'Dino Onesie', free: false, shopId: 'outfit_dino_onesie' },
+      { id: 'panda_onesie', label: 'Panda Onesie', free: false, shopId: 'outfit_panda_onesie' },
+      { id: 'kimono', label: 'Festival Kimono', free: false, shopId: 'outfit_kimono' },
+      { id: 'tuxedo', label: 'Gala Tuxedo', free: false, shopId: 'outfit_tuxedo' },
+      { id: 'pirate', label: 'Pirate Captain', free: false, shopId: 'outfit_pirate' },
+      { id: 'wizard_robe', label: 'Arcane Robe', free: false, shopId: 'outfit_wizard_robe' },
+      { id: 'knight', label: 'Pixel Knight', free: false, shopId: 'outfit_knight' },
+      { id: 'samurai', label: 'Shogun Armor', free: false, shopId: 'outfit_samurai' },
+      { id: 'mecha', label: 'Mecha Exosuit', free: false, shopId: 'outfit_mecha' }
     ],
     accessories: [
       { id: 'none', label: 'None', free: true },
@@ -68,13 +88,43 @@
       { id: 'coffee_hat', label: 'Coffee Headband', free: false, shopId: 'acc_coffee_hat' },
       { id: 'wizard_hat', label: 'Starry Wizard Hat', free: false, shopId: 'acc_wizard_hat' },
       { id: 'crown', label: 'Golden Crown', free: false, shopId: 'acc_crown' },
-      { id: 'halo', label: 'Floating Halo', free: false, shopId: 'acc_halo' }
+      { id: 'halo', label: 'Floating Halo', free: false, shopId: 'acc_halo' },
+      { id: 'bandaid', label: 'Cheek Band-Aid', free: false, shopId: 'acc_bandaid' },
+      { id: 'blush_stickers', label: 'Star Stickers', free: false, shopId: 'acc_blush_stickers' },
+      { id: 'headband', label: 'Focus Headband', free: false, shopId: 'acc_headband' },
+      { id: 'bucket_hat', label: 'Bucket Hat', free: false, shopId: 'acc_bucket_hat' },
+      { id: 'monocle', label: 'Gold Monocle', free: false, shopId: 'acc_monocle' },
+      { id: 'glasses_3d', label: 'Retro 3D Glasses', free: false, shopId: 'acc_glasses_3d' },
+      { id: 'pixel_shades', label: '8-Bit Shades', free: false, shopId: 'acc_pixel_shades' },
+      { id: 'chef_hat', label: 'Chef Toque', free: false, shopId: 'acc_chef_hat' },
+      { id: 'bunny_ears', label: 'Bunny Ears', free: false, shopId: 'acc_bunny_ears' },
+      { id: 'cowboy_hat', label: 'Cowboy Hat', free: false, shopId: 'acc_cowboy_hat' },
+      { id: 'shiba_ears', label: 'Shiba Ears', free: false, shopId: 'acc_shiba_ears' },
+      { id: 'grad_cap', label: 'Mortarboard Cap', free: false, shopId: 'acc_grad_cap' },
+      { id: 'santa_hat', label: 'Festive Hat', free: false, shopId: 'acc_santa_hat' },
+      { id: 'frog_hood', label: 'Frog Hat', free: false, shopId: 'acc_frog_hood' },
+      { id: 'top_hat', label: 'Gentleman Top Hat', free: false, shopId: 'acc_top_hat' },
+      { id: 'duck_hat', label: 'Head Duck', free: false, shopId: 'acc_duck_hat' },
+      { id: 'pirate_hat', label: 'Captain Tricorne', free: false, shopId: 'acc_pirate_hat' },
+      { id: 'viking_helm', label: 'Viking Helmet', free: false, shopId: 'acc_viking_helm' },
+      { id: 'vr_headset', label: 'VR Visor', free: false, shopId: 'acc_vr_headset' },
+      { id: 'devil_horns', label: 'Devil Horns', free: false, shopId: 'acc_devil_horns' },
+      { id: 'astro_helmet', label: 'Space Bubble Helmet', free: false, shopId: 'acc_astro_helmet' },
+      { id: 'orbit_planet', label: 'Mini Orbit Planet', free: false, shopId: 'acc_orbit_planet' }
     ],
     trails: [
       { id: 'none', label: 'None', free: true },
       { id: 'sparkles', label: 'Sparkle Trail', free: false, shopId: 'trail_sparkles' },
       { id: 'hearts', label: 'Heart Trail', free: false, shopId: 'trail_hearts' },
-      { id: 'rainbow', label: 'Rainbow Trail', free: false, shopId: 'trail_rainbow' }
+      { id: 'rainbow', label: 'Rainbow Trail', free: false, shopId: 'trail_rainbow' },
+      { id: 'bubbles', label: 'Soap Bubbles', free: false, shopId: 'trail_bubbles' },
+      { id: 'leaves', label: 'Autumn Leaves', free: false, shopId: 'trail_leaves' },
+      { id: 'pawprints', label: 'Mochi Pawprints', free: false, shopId: 'trail_pawprints' },
+      { id: 'petals', label: 'Sakura Petals', free: false, shopId: 'trail_petals' },
+      { id: 'snow', label: 'Winter Snowflakes', free: false, shopId: 'trail_snow' },
+      { id: 'notes', label: 'Music Notes', free: false, shopId: 'trail_notes' },
+      { id: 'glitch', label: 'Cyber Glitch', free: false, shopId: 'trail_glitch' },
+      { id: 'flames', label: 'Rocket Flames', free: false, shopId: 'trail_flames' }
     ]
   };
 
@@ -527,6 +577,1112 @@
   }
 
   // ---- Pure Procedural 16-Bit Pixel Avatar Renderer ----
+  // ---- Modular Procedural 16-Bit Avatar Helpers (29 Outfits, 35 Accessories) ----
+  function getOutfitPalette(outfitStyle, shirt, shirtDark, shirtLight, skin) {
+    let pants = '#384152';
+    let pantsDark = '#262d3a';
+    let shoe = '#241b17';
+    let armCol = shirt;
+    let armDark = shirtDark;
+    let armLight = shirtLight;
+    let handCol = skin;
+    let cuffCol = null;
+    let sleeveStripe = null;
+
+    switch (outfitStyle) {
+      case 'overalls':
+      case 'denim':
+        pants = '#36558f';
+        pantsDark = '#263d69';
+        if (outfitStyle === 'denim') {
+          armCol = '#3b5998';
+          armDark = '#294073';
+          armLight = '#5072b8';
+        }
+        break;
+      case 'astronaut':
+        pants = '#d8e0ea';
+        pantsDark = '#aeb9c9';
+        shoe = '#475569';
+        armCol = '#edf2f7';
+        armDark = '#cbd5e1';
+        armLight = '#ffffff';
+        handCol = '#cbd5e1';
+        break;
+      case 'cyber_jacket':
+        pants = '#1d2433';
+        pantsDark = '#121824';
+        armCol = '#242c40';
+        armDark = '#181e2d';
+        armLight = '#334155';
+        cuffCol = '#22d3ee';
+        break;
+      case 'flannel':
+        armCol = shirt;
+        armDark = shirtDark;
+        armLight = shirtLight;
+        cuffCol = '#1e2430';
+        break;
+      case 'vest':
+        armCol = '#f8fafc';
+        armDark = '#cbd5e1';
+        armLight = '#ffffff';
+        break;
+      case 'chef':
+        pants = '#1e293b';
+        pantsDark = '#0f172a';
+        armCol = '#f8fafc';
+        armDark = '#cbd5e1';
+        armLight = '#ffffff';
+        break;
+      case 'tracksuit':
+        pants = shirtDark;
+        pantsDark = shadeColor(shirt, 0.6);
+        shoe = '#f8fafc';
+        sleeveStripe = '#ffffff';
+        break;
+      case 'labcoat':
+        armCol = '#f8fafc';
+        armDark = '#cbd5e1';
+        armLight = '#ffffff';
+        break;
+      case 'pajamas':
+        pants = '#1e2952';
+        pantsDark = '#141c3a';
+        shoe = '#93c5fd';
+        armCol = '#1e2952';
+        armDark = '#141c3a';
+        armLight = '#2c3d75';
+        cuffCol = '#93c5fd';
+        break;
+      case 'trench':
+        pants = '#473c33';
+        pantsDark = '#302720';
+        armCol = '#c6a477';
+        armDark = '#a68459';
+        armLight = '#d8bc94';
+        break;
+      case 'varsity':
+        armCol = '#f5efe6';
+        armDark = '#d8ccb8';
+        armLight = '#ffffff';
+        cuffCol = shirtDark;
+        break;
+      case 'dino_onesie':
+        pants = '#4ade80';
+        pantsDark = '#22c55e';
+        shoe = '#16a34a';
+        armCol = '#4ade80';
+        armDark = '#22c55e';
+        armLight = '#86efac';
+        break;
+      case 'panda_onesie':
+        pants = '#1e222a';
+        pantsDark = '#11141a';
+        shoe = '#11141a';
+        armCol = '#1e222a';
+        armDark = '#11141a';
+        armLight = '#333a47';
+        break;
+      case 'kimono':
+        pants = shirtDark;
+        pantsDark = shadeColor(shirt, 0.62);
+        shoe = '#7c5334';
+        cuffCol = '#f5b942';
+        break;
+      case 'tuxedo':
+        pants = '#171a21';
+        pantsDark = '#0d0f14';
+        shoe = '#090a0e';
+        armCol = '#171a21';
+        armDark = '#0d0f14';
+        armLight = '#2c3342';
+        cuffCol = '#f8fafc';
+        break;
+      case 'pirate':
+        pants = '#26232a';
+        pantsDark = '#161419';
+        shoe = '#45281a';
+        armCol = '#b91c1c';
+        armDark = '#7f1d1d';
+        armLight = '#dc2626';
+        cuffCol = '#f5b942';
+        break;
+      case 'wizard_robe':
+        pants = '#1d1348';
+        pantsDark = '#120b30';
+        shoe = '#312e81';
+        armCol = '#2e1f6b';
+        armDark = '#1d1348';
+        armLight = '#4338ca';
+        cuffCol = '#facc15';
+        break;
+      case 'knight':
+        pants = '#94a3b8';
+        pantsDark = '#64748b';
+        shoe = '#475569';
+        armCol = '#cbd5e1';
+        armDark = '#94a3b8';
+        armLight = '#f1f5f9';
+        handCol = '#94a3b8';
+        break;
+      case 'samurai':
+        pants = '#1e222b';
+        pantsDark = '#12151c';
+        shoe = '#45281a';
+        armCol = '#b91c1c';
+        armDark = '#7f1d1d';
+        armLight = '#dc2626';
+        cuffCol = '#f5b942';
+        break;
+      case 'mecha':
+        pants = '#334155';
+        pantsDark = '#1e293b';
+        shoe = '#0f172a';
+        armCol = '#eef2f7';
+        armDark = '#94a3b8';
+        armLight = '#ffffff';
+        handCol = '#334155';
+        cuffCol = '#22d3ee';
+        break;
+      default:
+        break;
+    }
+
+    return { pants, pantsDark, shoe, armCol, armDark, armLight, handCol, cuffCol, sleeveStripe };
+  }
+
+  function drawOutfit(px, outfitStyle, dir, torsoY, shirt, shirtDark, shirtLight, time) {
+    const isSide = dir === 'left' || dir === 'right';
+    const tx = isSide ? -4 : -5;
+    const tw = isSide ? 8 : 10;
+
+    if (outfitStyle === 'astronaut') {
+      if (dir === 'left') px(3.2, torsoY + 0.4, 2.4, 4.8, '#cbd5e1');
+      else if (dir === 'right') px(-5.6, torsoY + 0.4, 2.4, 4.8, '#cbd5e1');
+      px(tx, torsoY, tw, 6, '#eef2f7');
+      px(tx, torsoY + 4.4, tw, 1.6, '#cbd5e1');
+      px(tx + 1, torsoY - 0.6, tw - 2, 1.2, '#f5b942');
+      px(tx, torsoY + 4.2, tw, 1, shirt);
+      if (dir === 'down') {
+        px(-2.4, torsoY + 1.2, 4.8, 2.6, '#334155');
+        px(-1.6, torsoY + 1.8, 1.2, 1.2, '#38bdf8');
+        px(0, torsoY + 1.8, 1, 1.2, '#4ade80');
+        px(1.2, torsoY + 1.8, 0.8, 1.2, '#fb7185');
+      } else if (dir === 'up') {
+        px(-3.5, torsoY + 0.8, 7, 4.4, '#cbd5e1');
+        px(-2.6, torsoY + 1.4, 5.2, 2.6, '#94a3b8');
+        px(-1.8, torsoY + 2, 3.6, 1, shirt);
+      } else {
+        px(dir === 'right' ? 1.2 : -2.6, torsoY + 1.4, 1.6, 2.2, '#334155');
+        px(dir === 'right' ? 1.5 : -2.3, torsoY + 1.8, 1, 1, '#38bdf8');
+      }
+    } else if (outfitStyle === 'cyber_jacket') {
+      px(tx, torsoY, tw, 6, '#1e2436');
+      px(tx, torsoY + 4.5, tw, 1.5, '#131724');
+      px(tx + 0.5, torsoY - 0.5, tw - 1, 1.3, '#22d3ee');
+      px(tx, torsoY + 1, tw, 0.9, shirt);
+      if (dir === 'down') {
+        px(-0.6, torsoY + 0.8, 1.2, 4.8, '#22d3ee');
+        px(-4.2, torsoY + 2.4, 2.4, 1, '#f472b6');
+        px(1.8, torsoY + 2.4, 2.4, 1, '#f472b6');
+      } else if (dir === 'up') {
+        px(-2.4, torsoY + 1.8, 4.8, 1, '#22d3ee');
+        px(-1.4, torsoY + 3.1, 2.8, 1, '#f472b6');
+      } else {
+        px(dir === 'right' ? 1.2 : -3.2, torsoY + 2.2, 2, 1.2, '#f472b6');
+        px(tx, torsoY + 4, tw, 0.8, '#22d3ee');
+      }
+    } else if (outfitStyle === 'hoodie') {
+      px(tx, torsoY, tw, 6, shirt);
+      px(tx, torsoY + 4.5, tw, 1.5, shirtDark);
+      if (dir === 'down') {
+        px(-3.6, torsoY - 0.5, 7.2, 1.5, shirtDark);
+        px(-2.4, torsoY, 4.8, 1.1, shirtLight);
+        px(-1.6, torsoY + 1, 0.8, 2.3, '#f8fafc');
+        px(0.8, torsoY + 1, 0.8, 2.3, '#f8fafc');
+        px(-3.2, torsoY + 3.3, 6.4, 1.9, shirtDark);
+        px(-2.6, torsoY + 3.7, 5.2, 1.1, shirt);
+      } else if (dir === 'up') {
+        px(-3.8, torsoY - 0.4, 7.6, 2.8, shirtDark);
+        px(-3, torsoY + 0.1, 6, 1.8, shirtLight);
+      } else {
+        px(dir === 'right' ? -4.2 : 1.2, torsoY - 0.4, 3, 2, shirtDark);
+        px(dir === 'right' ? 1 : -3.5, torsoY + 3.4, 2.5, 1.6, shirtDark);
+      }
+    } else if (outfitStyle === 'shirt') {
+      px(tx, torsoY, tw, 6, shirt);
+      px(tx, torsoY + 4.6, tw, 1.4, shirtDark);
+      if (dir === 'down') {
+        px(-3.4, torsoY - 0.3, 2.4, 1.4, '#f8fafc');
+        px(1, torsoY - 0.3, 2.4, 1.4, '#f8fafc');
+        px(-0.8, torsoY + 0.6, 1.6, 4.2, '#1e293b');
+        px(-0.6, torsoY + 1.6, 1.2, 0.8, '#38bdf8');
+        px(1.8, torsoY + 2.5, 1.8, 1.5, '#f8fafc');
+      } else if (dir === 'up') {
+        px(-3.5, torsoY - 0.3, 7, 1.2, '#f8fafc');
+        px(-4, torsoY + 1.8, 8, 0.8, shirtDark);
+      } else {
+        px(tx + 1, torsoY - 0.3, tw - 2, 1.1, '#f8fafc');
+        px(dir === 'right' ? 1.5 : -2.6, torsoY + 1, 1.1, 3.6, '#1e293b');
+      }
+    } else if (outfitStyle === 'sweater') {
+      px(tx, torsoY, tw, 6, shirt);
+      px(tx, torsoY + 1.4, tw, 1.2, '#f7f0e6');
+      px(tx, torsoY + 3.2, tw, 1.1, shirtDark);
+      px(tx, torsoY + 4.8, tw, 1.2, '#f7f0e6');
+      px(tx + 1.5, torsoY - 0.3, tw - 3, 1.1, shirtDark);
+    } else if (outfitStyle === 'blazer') {
+      px(tx, torsoY, tw, 6, shirt);
+      px(tx, torsoY + 4.7, tw, 1.3, shirtDark);
+      if (dir === 'down') {
+        px(-1.8, torsoY, 3.6, 3.6, '#f8fafc');
+        px(-3.2, torsoY + 0.2, 1.6, 3.4, shirtDark);
+        px(1.6, torsoY + 0.2, 1.6, 3.4, shirtDark);
+        px(2.1, torsoY + 2.2, 1.6, 1.1, '#fde68a');
+        px(-0.5, torsoY + 4, 1, 1, '#1e293b');
+      } else if (dir === 'up') {
+        px(-4.4, torsoY + 0.2, 8.8, 1, shirtDark);
+        px(-0.4, torsoY + 3.6, 0.8, 2.2, shirtDark);
+      } else {
+        px(dir === 'right' ? 1.6 : -3.4, torsoY + 0.3, 1.8, 3, shirtDark);
+        px(dir === 'right' ? 0.6 : -2.2, torsoY + 2.2, 1.4, 1, '#fde68a');
+      }
+    } else if (outfitStyle === 'overalls') {
+      const denim = '#3b5998';
+      const denimDark = '#294073';
+      px(tx, torsoY, tw, 6, shirt);
+      px(tx, torsoY + 3.2, tw, 2.8, denim);
+      px(tx, torsoY + 4.8, tw, 1.2, denimDark);
+      if (dir === 'down') {
+        px(-3.2, torsoY + 1.2, 6.4, 2.4, denim);
+        px(-3.2, torsoY, 1.5, 1.8, denim);
+        px(1.7, torsoY, 1.5, 1.8, denim);
+        px(-3.1, torsoY + 1.2, 1.3, 1.1, '#f5b942');
+        px(1.8, torsoY + 1.2, 1.3, 1.1, '#f5b942');
+        px(-1.6, torsoY + 2.3, 3.2, 1.6, denimDark);
+      } else if (dir === 'up') {
+        px(-3.2, torsoY, 1.5, 3.4, denim);
+        px(1.7, torsoY, 1.5, 3.4, denim);
+        px(-2, torsoY + 1.4, 4, 1.2, denimDark);
+      } else {
+        px(-1.4, torsoY, 2.8, 3.4, denim);
+        px(-0.7, torsoY + 1.2, 1.4, 1.1, '#f5b942');
+      }
+    } else if (outfitStyle === 'cardigan') {
+      px(tx, torsoY, tw, 6, shirt);
+      px(tx, torsoY + 4.7, tw, 1.3, shirtDark);
+      if (dir === 'down') {
+        px(-1.9, torsoY, 3.8, 5.6, '#f8f4ec');
+        px(-3.4, torsoY, 1.6, 5.8, shirtDark);
+        px(1.8, torsoY, 1.6, 5.8, shirtDark);
+        px(-4.8, torsoY + 3.4, 1.6, 1.2, shirtLight);
+        px(3.2, torsoY + 3.4, 1.6, 1.2, shirtLight);
+      } else if (dir === 'up') {
+        px(-5, torsoY + 0.5, 10, 1.2, shirtLight);
+        px(-5, torsoY + 4.8, 10, 1.2, shirtDark);
+      } else {
+        px(dir === 'right' ? 2 : -4, torsoY, 2, 5.4, '#f8f4ec');
+        px(dir === 'right' ? 0.5 : -2.2, torsoY, 1.6, 5.8, shirtDark);
+      }
+    } else if (outfitStyle === 'flannel') {
+      // Checkered plaid flannel worn open over crisp white tee
+      px(tx, torsoY, tw, 6, shirt);
+      px(tx, torsoY + 1.6, tw, 1, shirtDark);
+      px(tx, torsoY + 4.1, tw, 1, '#1e2430');
+      px(tx + 1.4, torsoY, 1.2, 6, shirtDark);
+      px(tx + tw - 2.6, torsoY, 1.2, 6, shirtDark);
+      px(tx + 1.4, torsoY + 1.6, 1.2, 1, '#1e2430');
+      px(tx + tw - 2.6, torsoY + 4.1, 1.2, 1, shirtLight);
+      if (dir === 'down') {
+        px(-1.6, torsoY, 3.2, 5.8, '#f8fafc');
+        px(-2.2, torsoY, 0.8, 5.8, '#1e2430');
+        px(1.4, torsoY, 0.8, 5.8, '#1e2430');
+      } else if (dir === 'up') {
+        px(-0.6, torsoY, 1.2, 6, '#1e2430');
+      } else {
+        px(dir === 'right' ? 2.4 : -4, torsoY, 1.6, 5.6, '#f8fafc');
+      }
+    } else if (outfitStyle === 'apron') {
+      // Forest-green cafe barista apron over shirt with pocket & order pad
+      px(tx, torsoY, tw, 6, shirt);
+      px(tx, torsoY + 4.6, tw, 1.4, shirtDark);
+      if (dir === 'down') {
+        px(-3.4, torsoY + 1.2, 6.8, 4.8, '#1f6f4a');
+        px(-2.6, torsoY, 1.1, 1.6, '#165236');
+        px(1.5, torsoY, 1.1, 1.6, '#165236');
+        px(-3.4, torsoY + 4.8, 6.8, 1.2, '#165236');
+        // Order pad & pocket
+        px(-2.2, torsoY + 3, 4.4, 1.7, '#165236');
+        px(0.5, torsoY + 2.2, 1.7, 1.6, '#fef3c7');
+        px(0.8, torsoY + 1.8, 0.5, 1.2, '#1e293b');
+      } else if (dir === 'up') {
+        px(-4.5, torsoY + 3.2, 9, 1, '#1f6f4a');
+        px(-1.4, torsoY + 3, 2.8, 1.8, '#165236');
+        px(-1.8, torsoY + 4.4, 1, 1.5, '#1f6f4a');
+        px(0.8, torsoY + 4.4, 1, 1.5, '#1f6f4a');
+      } else {
+        px(dir === 'right' ? 0.5 : -3.8, torsoY + 1.2, 3.3, 4.8, '#1f6f4a');
+        px(tx, torsoY + 3.3, tw, 1, '#165236');
+      }
+    } else if (outfitStyle === 'vest') {
+      // Preppy knit diamond-pattern sweater vest over collared white shirt
+      px(tx, torsoY, tw, 6, shirt);
+      px(tx, torsoY + 4.7, tw, 1.3, shirtDark);
+      if (dir === 'down') {
+        px(-2.6, torsoY - 0.3, 5.2, 1.6, '#f8fafc');
+        px(-1.3, torsoY + 0.6, 2.6, 1.1, '#f8fafc');
+        // Argyle diamond pattern
+        px(-2.8, torsoY + 2.4, 1.6, 1.4, '#f5efe6');
+        px(1.2, torsoY + 2.4, 1.6, 1.4, '#f5efe6');
+        px(-0.8, torsoY + 2, 1.6, 2, shirtDark);
+        px(-0.4, torsoY + 2.6, 0.8, 0.8, '#f5b942');
+      } else if (dir === 'up') {
+        px(-3.2, torsoY - 0.3, 6.4, 1.1, '#f8fafc');
+        px(-2, torsoY + 2.2, 4, 1.4, shirtDark);
+      } else {
+        px(tx + 1, torsoY - 0.3, tw - 2, 1.1, '#f8fafc');
+        px(-1.2, torsoY + 2.3, 2.4, 1.4, '#f5efe6');
+      }
+    } else if (outfitStyle === 'windbreaker') {
+      // Two-tone zip shell jacket with contrast shoulder panels
+      px(tx, torsoY, tw, 6, shirt);
+      px(tx, torsoY, tw, 2.1, '#1e293b');
+      px(tx, torsoY + 2.1, tw, 0.8, '#e2e8f0');
+      px(tx, torsoY + 4.8, tw, 1.2, shirtDark);
+      if (dir === 'down') {
+        px(-0.5, torsoY, 1, 5.8, '#f8fafc');
+        px(-4, torsoY + 3.4, 2.2, 1, shirtLight);
+        px(1.8, torsoY + 3.4, 2.2, 1, shirtLight);
+      } else if (dir === 'up') {
+        px(-3.5, torsoY + 0.6, 7, 0.9, '#38bdf8');
+      }
+    } else if (outfitStyle === 'chef') {
+      // Double-breasted white chef coat with twin button rows & crimson neckerchief
+      px(tx, torsoY, tw, 6, '#f8fafc');
+      px(tx, torsoY + 4.7, tw, 1.3, '#cbd5e1');
+      if (dir === 'down') {
+        px(-2.2, torsoY - 0.3, 4.4, 1.3, '#dc2626');
+        px(-0.8, torsoY + 0.8, 1.6, 1.1, '#ef4444');
+        // Twin button columns
+        px(-2.1, torsoY + 2.1, 0.9, 0.9, '#1e293b');
+        px(1.2, torsoY + 2.1, 0.9, 0.9, '#1e293b');
+        px(-2.1, torsoY + 3.6, 0.9, 0.9, '#1e293b');
+        px(1.2, torsoY + 3.6, 0.9, 0.9, '#1e293b');
+        px(0, torsoY + 1.4, 0.8, 4.4, '#e2e8f0');
+      } else if (dir === 'up') {
+        px(-2.6, torsoY - 0.3, 5.2, 1.1, '#dc2626');
+      } else {
+        px(tx + 1, torsoY - 0.3, tw - 2, 1.1, '#dc2626');
+        px(dir === 'right' ? 1.5 : -2.5, torsoY + 2.2, 1, 1, '#1e293b');
+        px(dir === 'right' ? 1.5 : -2.5, torsoY + 3.8, 1, 1, '#1e293b');
+      }
+    } else if (outfitStyle === 'tracksuit') {
+      // Athletic zip jacket with stand collar & crisp white racing stripes
+      px(tx, torsoY, tw, 6, shirt);
+      px(tx, torsoY + 4.8, tw, 1.2, '#ffffff');
+      px(tx + 1, torsoY - 0.5, tw - 2, 1.2, shirtDark);
+      px(tx, torsoY + 0.8, tw, 0.9, '#ffffff');
+      if (dir === 'down') {
+        px(-0.5, torsoY + 0.2, 1, 5.6, '#ffffff');
+        px(-4.4, torsoY + 2.4, 2, 1.2, shirtLight);
+        px(2.4, torsoY + 2.4, 2, 1.2, shirtLight);
+      } else if (dir === 'up') {
+        px(-3.6, torsoY + 2.2, 7.2, 0.9, '#ffffff');
+      } else {
+        px(-0.6, torsoY + 0.6, 1.2, 4.6, '#ffffff');
+      }
+    } else if (outfitStyle === 'denim') {
+      // Indigo jean jacket with pocket flaps & metallic buttons
+      px(tx, torsoY, tw, 6, '#3b5998');
+      px(tx, torsoY + 4.7, tw, 1.3, '#294073');
+      if (dir === 'down') {
+        px(-1.4, torsoY, 2.8, 5.6, shirt);
+        px(-4.5, torsoY + 1.6, 2.6, 1.8, '#294073');
+        px(1.9, torsoY + 1.6, 2.6, 1.8, '#294073');
+        px(-3.6, torsoY + 2, 0.9, 0.8, '#cbd5e1');
+        px(2.7, torsoY + 2, 0.9, 0.8, '#cbd5e1');
+        px(-1.9, torsoY + 1.2, 0.8, 0.8, '#e2e8f0');
+        px(-1.9, torsoY + 3.3, 0.8, 0.8, '#e2e8f0');
+      } else if (dir === 'up') {
+        px(-4.2, torsoY + 1.4, 8.4, 0.8, '#294073');
+        px(-2.6, torsoY + 1.4, 0.9, 4, '#294073');
+        px(1.7, torsoY + 1.4, 0.9, 4, '#294073');
+      } else {
+        px(-1.6, torsoY + 1.8, 3.2, 1.6, '#294073');
+        px(-0.4, torsoY + 2.1, 0.9, 0.8, '#cbd5e1');
+      }
+    } else if (outfitStyle === 'labcoat') {
+      // Clean white researcher coat worn open over colored shirt with pocket pens
+      px(tx, torsoY, tw, 6, '#f8fafc');
+      px(tx, torsoY + 4.8, tw, 1.2, '#cbd5e1');
+      if (dir === 'down') {
+        px(-2, torsoY, 4, 5.6, shirt);
+        px(-3.2, torsoY + 0.2, 1.4, 3.2, '#e2e8f0');
+        px(1.8, torsoY + 0.2, 1.4, 3.2, '#e2e8f0');
+        // Pocket pens
+        px(2.2, torsoY + 2.4, 2, 1.4, '#cbd5e1');
+        px(2.4, torsoY + 1.7, 0.6, 1.2, '#38bdf8');
+        px(3.3, torsoY + 1.7, 0.6, 1.2, '#ef4444');
+      } else if (dir === 'up') {
+        px(-4, torsoY + 3.2, 8, 0.9, '#cbd5e1');
+      } else {
+        px(dir === 'right' ? 2.2 : -3.8, torsoY, 1.6, 5.6, shirt);
+        px(dir === 'right' ? -0.5 : -1.4, torsoY + 2.2, 1.8, 1.4, '#cbd5e1');
+      }
+    } else if (outfitStyle === 'pajamas') {
+      // Cozy midnight sleepwear patterned with tiny golden pixel stars
+      px(tx, torsoY, tw, 6, '#1e2952');
+      px(tx, torsoY + 4.7, tw, 1.3, '#141c3a');
+      px(tx + 1, torsoY - 0.2, tw - 2, 1, '#93c5fd');
+      // Twinkling golden stars
+      px(tx + 1.2, torsoY + 1.5, 1.1, 1.1, '#fde047');
+      px(tx + tw - 2.6, torsoY + 2.8, 1.1, 1.1, '#fef08a');
+      px(tx + 3.5, torsoY + 3.9, 1, 1, '#fde047');
+      if (dir === 'down') {
+        px(-0.5, torsoY + 0.6, 1, 4.8, '#93c5fd');
+      }
+    } else if (outfitStyle === 'trench') {
+      // Warm khaki double-breasted detective trench coat with waist belt
+      px(tx, torsoY, tw, 6, '#c6a477');
+      px(tx, torsoY + 4.8, tw, 1.2, '#a68459');
+      px(tx, torsoY + 3.5, tw, 1.1, '#5c3d28'); // Belt
+      if (dir === 'down') {
+        px(-1.6, torsoY, 3.2, 2, '#f8fafc');
+        px(-3.4, torsoY + 0.2, 2, 2.8, '#a68459');
+        px(1.4, torsoY + 0.2, 2, 2.8, '#a68459');
+        px(-1, torsoY + 3.4, 2, 1.3, '#f5b942'); // Brass buckle
+        px(-2, torsoY + 2.1, 0.8, 0.8, '#473c33');
+        px(1.2, torsoY + 2.1, 0.8, 0.8, '#473c33');
+      } else if (dir === 'up') {
+        px(-4.4, torsoY + 0.5, 8.8, 1.8, '#a68459'); // Storm flap
+      } else {
+        px(dir === 'right' ? 1.4 : -3.4, torsoY + 0.3, 2, 2.4, '#a68459');
+        px(dir === 'right' ? 1.2 : -2.6, torsoY + 3.4, 1.5, 1.2, '#f5b942');
+      }
+    } else if (outfitStyle === 'varsity') {
+      // Classic letterman jacket with striped collar/waist and chest patch
+      px(tx, torsoY, tw, 6, shirt);
+      px(tx, torsoY + 4.7, tw, 1.3, '#f5efe6');
+      px(tx, torsoY + 5.1, tw, 0.5, shirtDark);
+      px(tx + 1, torsoY - 0.3, tw - 2, 1.1, '#f5efe6');
+      if (dir === 'down') {
+        px(-0.5, torsoY + 0.8, 1, 4.2, '#f5efe6');
+        // Letterman chest patch
+        px(1.5, torsoY + 1.4, 2.3, 2.3, '#f5efe6');
+        px(2, torsoY + 1.9, 1.3, 1.3, '#f5b942');
+      } else if (dir === 'up') {
+        px(-2.6, torsoY + 1.6, 5.2, 2, '#f5efe6');
+      }
+    } else if (outfitStyle === 'dino_onesie') {
+      // Mint-green dinosaur kigurumi with pale yellow belly & tiny back spines
+      px(tx, torsoY, tw, 6, '#4ade80');
+      px(tx, torsoY + 4.6, tw, 1.4, '#22c55e');
+      if (dir === 'down') {
+        px(-3.2, torsoY + 1, 6.4, 4.4, '#fef08a');
+        px(-2.4, torsoY + 2.2, 4.8, 0.7, '#fde047');
+        px(-2.4, torsoY + 3.8, 4.8, 0.7, '#fde047');
+      } else if (dir === 'up') {
+        // Cute dorsal spine plates down the back
+        px(-1.1, torsoY + 0.4, 2.2, 1.3, '#fef08a');
+        px(-1.1, torsoY + 2.3, 2.2, 1.3, '#fef08a');
+        px(-1.1, torsoY + 4.2, 2.2, 1.3, '#fef08a');
+      } else {
+        // Side profile belly + protruding back spines
+        const spineX = dir === 'right' ? -5.5 : 3.9;
+        px(spineX, torsoY + 0.8, 1.6, 1.3, '#fef08a');
+        px(spineX, torsoY + 2.8, 1.6, 1.3, '#fef08a');
+        px(dir === 'right' ? 1.8 : -3.8, torsoY + 1.2, 2, 4, '#fef08a');
+      }
+    } else if (outfitStyle === 'panda_onesie') {
+      // Plush black-and-white panda romper
+      px(tx, torsoY, tw, 6, '#f8fafc');
+      px(tx, torsoY, tw, 1.9, '#1e222a');
+      px(tx, torsoY + 4.8, tw, 1.2, '#cbd5e1');
+      if (dir === 'up') {
+        // Cute little round panda tail nub
+        px(-1.3, torsoY + 4.2, 2.6, 1.8, '#1e222a');
+      } else if (dir === 'left' || dir === 'right') {
+        px(dir === 'right' ? -5.1 : 3.7, torsoY + 4.1, 1.5, 1.6, '#1e222a');
+      }
+    } else if (outfitStyle === 'kimono') {
+      // Wrapped festival robe cinched with a golden pixel obi sash
+      px(tx, torsoY, tw, 6, shirt);
+      px(tx, torsoY + 3.2, tw, 1.8, '#f5b942'); // Golden obi sash
+      px(tx, torsoY + 3.8, tw, 0.7, '#dc2626'); // Obijime cord
+      if (dir === 'down') {
+        // Classic Y-shaped folded kimono collar
+        px(-2.4, torsoY, 4.8, 1.3, '#f8fafc');
+        px(-3, torsoY + 0.4, 2.6, 2.2, shirtLight);
+        px(0.2, torsoY + 0.8, 2.6, 2, shirtDark);
+      } else if (dir === 'up') {
+        // Sculpted obi bow knot on back
+        px(-3, torsoY + 2.6, 6, 2.6, '#f5b942');
+        px(-1, torsoY + 3, 2, 1.8, '#dc2626');
+      } else {
+        px(dir === 'right' ? -5 : 3.5, torsoY + 2.8, 1.6, 2.4, '#f5b942');
+      }
+    } else if (outfitStyle === 'tuxedo') {
+      // Sharp black evening tuxedo with white dress front & red bow tie
+      px(tx, torsoY, tw, 6, '#171a21');
+      px(tx, torsoY + 4.8, tw, 1.2, '#0d0f14');
+      if (dir === 'down') {
+        px(-2, torsoY, 4, 4.2, '#f8fafc');
+        px(-3.3, torsoY + 0.3, 1.5, 3.6, '#2c3342');
+        px(1.8, torsoY + 0.3, 1.5, 3.6, '#2c3342');
+        // Crisp red bow tie
+        px(-1.7, torsoY + 0.6, 1.3, 1.3, '#ef4444');
+        px(0.4, torsoY + 0.6, 1.3, 1.3, '#ef4444');
+        px(-0.5, torsoY + 0.8, 1, 0.9, '#b91c1c');
+        px(-0.4, torsoY + 2.6, 0.8, 0.8, '#171a21');
+      } else if (dir === 'up') {
+        px(-0.4, torsoY + 3.4, 0.8, 2.4, '#2c3342');
+      } else {
+        px(dir === 'right' ? 2.1 : -3.8, torsoY + 0.4, 1.7, 3.2, '#f8fafc');
+        px(dir === 'right' ? 2.4 : -3.6, torsoY + 0.7, 1.2, 1.1, '#ef4444');
+      }
+    } else if (outfitStyle === 'pirate') {
+      // Crimson captain coat with gold cuffs & diagonal leather baldric belt
+      px(tx, torsoY, tw, 6, '#b91c1c');
+      px(tx, torsoY + 4.7, tw, 1.3, '#7f1d1d');
+      px(tx, torsoY + 4.5, tw, 0.7, '#f5b942');
+      if (dir === 'down') {
+        px(-1.6, torsoY, 3.2, 2.6, '#fef3c7'); // Ruffled shirt
+        // Diagonal baldric belt + gold buckle
+        px(-4.4, torsoY + 0.6, 2.2, 1.4, '#45281a');
+        px(-2.2, torsoY + 1.8, 2.4, 1.4, '#45281a');
+        px(0.2, torsoY + 3, 2.6, 1.4, '#45281a');
+        px(2.4, torsoY + 4, 2.2, 1.3, '#45281a');
+        px(-0.9, torsoY + 2.1, 1.5, 1.3, '#f5b942');
+      } else if (dir === 'up') {
+        px(-4, torsoY + 3.6, 8, 1, '#45281a');
+        px(-4.5, torsoY + 0.3, 9, 0.8, '#f5b942');
+      } else {
+        px(tx, torsoY + 3.2, tw, 1.1, '#45281a');
+        px(-0.8, torsoY + 3, 1.6, 1.4, '#f5b942');
+      }
+    } else if (outfitStyle === 'wizard_robe') {
+      // Deep indigo mage robe trimmed with glowing golden runes
+      px(tx, torsoY, tw, 6, '#2e1f6b');
+      px(tx, torsoY + 4.8, tw, 1.2, '#1d1348');
+      px(tx, torsoY + 4.4, tw, 0.8, '#facc15');
+      if (dir === 'down') {
+        px(-1.2, torsoY, 2.4, 5.8, '#1d1348');
+        px(-1.7, torsoY, 0.7, 5.8, '#facc15');
+        px(1, torsoY, 0.7, 5.8, '#facc15');
+        const glow = Math.floor(time / 350) % 2 === 0 ? '#fef08a' : '#38bdf8';
+        px(-0.5, torsoY + 1.4, 1, 1, glow);
+        px(-0.5, torsoY + 3.2, 1, 1, glow);
+      } else if (dir === 'up') {
+        px(-3.6, torsoY + 0.4, 7.2, 1.2, '#facc15');
+        px(-1.1, torsoY + 2.2, 2.2, 1.4, '#fde047');
+      } else {
+        px(-0.6, torsoY + 1.2, 1.2, 3.6, '#facc15');
+      }
+    } else if (outfitStyle === 'knight') {
+      // Brushed steel breastplate, pauldrons & crimson capelet
+      if (dir === 'up') {
+        px(-5.4, torsoY + 0.2, 10.8, 5.8, '#dc2626');
+        px(-4.8, torsoY + 4.6, 9.6, 1.4, '#991b1b');
+        px(-4.4, torsoY - 0.2, 8.8, 1.2, '#cbd5e1');
+      } else {
+        if (dir === 'left') px(3, torsoY + 0.4, 2.4, 5.4, '#dc2626');
+        else if (dir === 'right') px(-5.4, torsoY + 0.4, 2.4, 5.4, '#dc2626');
+        px(tx, torsoY, tw, 6, '#cbd5e1');
+        px(tx, torsoY + 4.6, tw, 1.4, '#64748b');
+        px(tx, torsoY + 3.8, tw, 1, '#334155');
+        // Steel specular shine & crimson shoulder clasp
+        px(tx + 1.2, torsoY + 0.8, 2.2, 2.2, '#f8fafc');
+        if (dir === 'down') {
+          px(-5, torsoY - 0.3, 2.4, 1.4, '#94a3b8');
+          px(2.6, torsoY - 0.3, 2.4, 1.4, '#94a3b8');
+          px(-0.8, torsoY + 1.2, 1.6, 2.2, '#dc2626');
+        }
+      }
+    } else if (outfitStyle === 'samurai') {
+      // Lacquered crimson-and-gold layered armor plates with dark sash
+      px(tx, torsoY, tw, 6, '#1e222b');
+      px(tx, torsoY + 0.3, tw, 1.3, '#b91c1c');
+      px(tx, torsoY + 1.9, tw, 1.2, '#b91c1c');
+      px(tx, torsoY + 3.5, tw, 1.1, '#11141a'); // Dark sash
+      px(tx, torsoY + 4.8, tw, 1.2, '#991b1b');
+      // Gold lacing highlights
+      px(tx + 0.8, torsoY + 1.5, tw - 1.6, 0.6, '#f5b942');
+      px(tx + 0.8, torsoY + 3.1, tw - 1.6, 0.6, '#f5b942');
+      if (dir === 'down') {
+        px(-1.1, torsoY + 0.6, 2.2, 1.4, '#f5b942'); // Gold crest
+      } else if (dir === 'up') {
+        px(-1.6, torsoY + 1.4, 3.2, 1.4, '#f5b942');
+      }
+    } else if (outfitStyle === 'mecha') {
+      // White & slate armored exosuit with animated pulsing cyan chest reactor
+      const pulse = 0.55 + 0.45 * Math.sin(time * 0.009);
+      const reactorCol = pulse > 0.78 ? '#a5f3fc' : '#22d3ee';
+      px(tx, torsoY, tw, 6, '#eef2f7');
+      px(tx, torsoY + 3.6, tw, 2.4, '#334155');
+      // High armored shoulder pauldrons
+      px(tx - 0.6, torsoY - 0.6, 2.8, 2, '#cbd5e1');
+      px(tx + tw - 2.2, torsoY - 0.6, 2.8, 2, '#cbd5e1');
+      px(tx - 0.3, torsoY - 0.4, 2.2, 0.7, '#22d3ee');
+      px(tx + tw - 1.9, torsoY - 0.4, 2.2, 0.7, '#22d3ee');
+      if (dir === 'down') {
+        px(-2.2, torsoY + 0.9, 4.4, 2.6, '#0f172a');
+        px(-1.5, torsoY + 1.3, 3, 1.8, reactorCol);
+        px(-0.7, torsoY + 1.7, 1.4, 1, '#ffffff');
+      } else if (dir === 'up') {
+        // Glowing twin back thruster vents
+        px(-3.2, torsoY + 1, 2.4, 2.8, '#1e293b');
+        px(0.8, torsoY + 1, 2.4, 2.8, '#1e293b');
+        px(-2.6, torsoY + 1.6, 1.2, 1.6, reactorCol);
+        px(1.4, torsoY + 1.6, 1.2, 1.6, reactorCol);
+      } else {
+        px(dir === 'right' ? 1.4 : -3.4, torsoY + 1.1, 2, 2.2, '#0f172a');
+        px(dir === 'right' ? 1.8 : -3, torsoY + 1.5, 1.2, 1.4, reactorCol);
+      }
+    } else {
+      // Classic Crew Tee (default)
+      if (isSide) {
+        px(-4, torsoY, 8, 6, shirt);
+        px(-4, torsoY + 4, 8, 2, shirtDark);
+        px(-2, torsoY, 4, 1.5, shirtLight);
+      } else {
+        px(-5, torsoY, 10, 6, shirt);
+        px(-5, torsoY + 4.5, 10, 1.5, shirtDark);
+        if (dir === 'down') {
+          px(-2, torsoY, 4, 1.2, '#f5efe6');
+          px(-1, torsoY + 1, 2, 1, shirtLight);
+        }
+      }
+    }
+  }
+
+  // Back accessory layer drawn behind head (orbit_planet back arc & headband tails on down view)
+  function drawAccessoryBack(px, acc, dir, headY, time) {
+    if (acc === 'orbit_planet') {
+      const ang = time * 0.0032;
+      if (Math.sin(ang) < 0) {
+        const ox = Math.cos(ang) * 9.5;
+        const oy = headY + 1.8 + Math.sin(ang) * 3.4;
+        px(ox - 2.6, oy - 0.5, 5.2, 1, '#fde047');
+        px(ox - 1.5, oy - 1.5, 3, 3, '#38bdf8');
+        px(ox - 1, oy - 1, 1.2, 1, '#bae6fd');
+      }
+    } else if (acc === 'headband' && dir === 'down') {
+      const fl = Math.sin(time * 0.01) * 0.7;
+      px(5, headY + 1.8, 2.4, 1.2, '#b91c1c');
+      px(6.2 + fl, headY + 2.8, 1.8, 2, '#dc2626');
+    }
+  }
+
+  // Front accessory layer (12 existing + 22 new = 34 non-'none' accessories)
+  function drawAccessory(px, acc, dir, headY, time) {
+    if (!acc || acc === 'none') return;
+
+    if (acc === 'glasses') {
+      if (dir === 'down') {
+        px(-4.2, headY + 3.4, 3.6, 3.2, '#222630');
+        px(0.6, headY + 3.4, 3.6, 3.2, '#222630');
+        px(-0.8, headY + 4.4, 1.6, 1, '#222630');
+        px(-3.5, headY + 4, 2.2, 2, 'rgba(180, 232, 255, 0.55)');
+        px(1.3, headY + 4, 2.2, 2, 'rgba(180, 232, 255, 0.55)');
+        px(-3.3, headY + 4.1, 0.9, 0.8, '#ffffff');
+        px(1.5, headY + 4.1, 0.9, 0.8, '#ffffff');
+      } else if (dir === 'left') {
+        px(-5, headY + 3.5, 3.4, 3, '#222630');
+        px(-4.3, headY + 4.1, 2, 1.8, 'rgba(180, 232, 255, 0.55)');
+        px(-1.6, headY + 4.3, 3, 0.9, '#222630');
+      } else if (dir === 'right') {
+        px(1.6, headY + 3.5, 3.4, 3, '#222630');
+        px(2.3, headY + 4.1, 2, 1.8, 'rgba(180, 232, 255, 0.55)');
+        px(-1.4, headY + 4.3, 3, 0.9, '#222630');
+      }
+    } else if (acc === 'sunglasses') {
+      if (dir === 'down') {
+        px(-4.6, headY + 3.4, 4.1, 3.1, '#0f172a');
+        px(0.5, headY + 3.4, 4.1, 3.1, '#0f172a');
+        px(-0.6, headY + 4.1, 1.2, 1, '#0f172a');
+        px(-3.9, headY + 3.9, 1.4, 0.8, '#38bdf8');
+        px(-3.1, headY + 4.7, 0.9, 0.7, '#ffffff');
+        px(1.2, headY + 3.9, 1.4, 0.8, '#38bdf8');
+        px(2, headY + 4.7, 0.9, 0.7, '#ffffff');
+      } else if (dir === 'left') {
+        px(-5.2, headY + 3.4, 3.8, 3, '#0f172a');
+        px(-4.5, headY + 4, 1.3, 0.9, '#38bdf8');
+        px(-1.4, headY + 4.1, 3.2, 1, '#0f172a');
+      } else if (dir === 'right') {
+        px(1.4, headY + 3.4, 3.8, 3, '#0f172a');
+        px(2.3, headY + 4, 1.3, 0.9, '#38bdf8');
+        px(-1.8, headY + 4.1, 3.2, 1, '#0f172a');
+      }
+    } else if (acc === 'headphones') {
+      px(-6, headY - 2.6, 12, 1.6, '#2d3748');
+      px(-4.5, headY - 3.2, 9, 1.2, '#4a5568');
+      if (dir === 'down' || dir === 'up') {
+        px(-6.8, headY + 2, 2, 4.5, '#2d3748');
+        px(4.8, headY + 2, 2, 4.5, '#2d3748');
+        px(-6.5, headY + 3, 1.2, 2.5, '#38d9a9');
+        px(5.3, headY + 3, 1.2, 2.5, '#38d9a9');
+      } else {
+        px(-1.5, headY + 2, 3.2, 4.4, '#2d3748');
+        px(-0.8, headY + 2.8, 1.8, 2.8, '#38d9a9');
+      }
+    } else if (acc === 'cat_ears') {
+      px(-5, headY - 2, 10, 1, '#26232a');
+      px(-5.5, headY - 4.8, 3.2, 3, '#26232a');
+      px(-4.8, headY - 5.6, 1.8, 1.2, '#26232a');
+      px(-4.7, headY - 4, 1.6, 1.8, '#f79cb4');
+      px(2.3, headY - 4.8, 3.2, 3, '#26232a');
+      px(3, headY - 5.6, 1.8, 1.2, '#26232a');
+      px(3.1, headY - 4, 1.6, 1.8, '#f79cb4');
+    } else if (acc === 'cap') {
+      const capColor = '#d94848';
+      const capDark = '#a62c2c';
+      px(-5.8, headY - 2.8, 11.6, 3.6, capColor);
+      px(-4, headY - 3.4, 8, 1.2, '#f06565');
+      if (dir === 'down') {
+        px(-6.5, headY + 0.4, 13, 1.8, capDark);
+        px(-1.5, headY - 1.8, 3, 1.6, '#fff3bf');
+      } else if (dir === 'up') {
+        px(-5.8, headY + 0.2, 11.6, 1.6, capDark);
+        px(-1.5, headY + 0.3, 3, 1.2, '#e9ecef');
+      } else if (dir === 'left') {
+        px(-8.4, headY + 0.4, 7, 1.6, capDark);
+      } else {
+        px(1.4, headY + 0.4, 7, 1.6, capDark);
+      }
+    } else if (acc === 'flower') {
+      const sway = Math.sin(time * 0.008) * 0.5;
+      px(-0.6, headY - 5.2, 1.2, 3.6, '#22c55e');
+      px(-2.8 + sway * 0.4, headY - 4.2, 2.4, 1.2, '#4ade80');
+      px(0.5 + sway * 0.4, headY - 4.2, 2.4, 1.2, '#16a34a');
+      px(-2.2 + sway, headY - 7.6, 4.4, 2.4, '#fef08a');
+      px(-1.1 + sway, headY - 8.4, 2.2, 4, '#fef08a');
+      px(-0.9 + sway, headY - 7, 1.8, 1.6, '#f97316');
+    } else if (acc === 'beanie') {
+      px(-5.8, headY - 3.6, 11.6, 3.8, '#e06c4b');
+      px(-4.5, headY - 4.6, 9, 1.6, '#ef8566');
+      px(-6.2, headY - 0.5, 12.4, 2, '#f5efe6');
+      px(-4.2, headY - 0.5, 1.1, 2, '#d8ccb8');
+      px(-1, headY - 0.5, 1.1, 2, '#d8ccb8');
+      px(2.4, headY - 0.5, 1.1, 2, '#d8ccb8');
+      px(-1.8, headY - 6.8, 3.6, 2.4, '#f8fafc');
+      px(-1.1, headY - 7.3, 2.2, 1, '#e2e8f0');
+    } else if (acc === 'beret') {
+      const tilt = dir === 'left' ? -1.2 : 1.2;
+      px(-6.4 + tilt * 0.5, headY - 3.4, 12.8, 2.6, '#7c3aed');
+      px(-5 + tilt, headY - 4.6, 10, 2, '#8b5cf6');
+      px(-2.6 + tilt, headY - 4.2, 4.6, 1, '#c4b5fd');
+      px(-5.4, headY - 1.1, 10.8, 1.3, '#5b21b6');
+      px(-0.5 + tilt, headY - 5.6, 1.2, 1.3, '#5b21b6');
+    } else if (acc === 'coffee_hat') {
+      px(-5.6, headY - 1.8, 11.2, 1.1, '#334155');
+      px(-2.6, headY - 6.2, 5.2, 4.6, '#fff7ed');
+      px(-2.2, headY - 5.6, 4.4, 1.1, '#6f4225');
+      px(-2.6, headY - 2.6, 5.2, 1, '#e2e8f0');
+      px(2.5, headY - 5.2, 1.4, 2.6, '#fff7ed');
+      px(2.7, headY - 4.7, 0.7, 1.6, '#334155');
+      const stOff = (time * 0.008) % 3.4;
+      px(-0.8 + Math.sin(time * 0.01) * 0.6, headY - 7.4 - stOff, 1.3, 1.3, 'rgba(255,255,255,0.85)');
+    } else if (acc === 'wizard_hat') {
+      px(-7.4, headY - 1.4, 14.8, 2, '#1e1b4b');
+      px(-5.6, headY - 2.5, 11.2, 1.4, '#f5b942');
+      px(-4.6, headY - 5.2, 9.2, 3, '#312e81');
+      px(-3.2, headY - 7.6, 6.4, 2.8, '#312e81');
+      px(-1.8, headY - 9.6, 4.2, 2.4, '#1e1b4b');
+      px(0.8, headY - 10.6, 2.6, 1.6, '#312e81');
+      px(-2.4, headY - 4.6, 1.3, 1.3, '#fde047');
+      px(1.5, headY - 6.4, 1.2, 1.2, '#fef08a');
+      if (Math.floor(time / 400) % 2 === 0) {
+        px(-0.6, headY - 8.2, 1.1, 1.1, '#fde047');
+      }
+    } else if (acc === 'crown') {
+      px(-4.8, headY - 3.2, 9.6, 2.2, '#eab308');
+      px(-4.8, headY - 5.4, 2.1, 2.6, '#facc15');
+      px(-1.2, headY - 6.2, 2.4, 3.4, '#fef08a');
+      px(2.7, headY - 5.4, 2.1, 2.6, '#facc15');
+      px(-4.8, headY - 1.8, 9.6, 1, '#ca8a04');
+      px(-0.8, headY - 3.6, 1.6, 1.6, '#ef4444');
+      px(-3.6, headY - 3.3, 1.1, 1.1, '#38bdf8');
+      px(2.5, headY - 3.3, 1.1, 1.1, '#38bdf8');
+    } else if (acc === 'halo') {
+      const hBob = Math.sin(time * 0.006) * 0.9;
+      px(-5.2, headY - 6.8 + hBob, 10.4, 2.4, 'rgba(253, 224, 71, 0.32)');
+      px(-4.4, headY - 6.4 + hBob, 8.8, 1.6, '#facc15');
+      px(-3.2, headY - 6.2 + hBob, 6.4, 1, '#fffbeb');
+      px(-2.4, headY - 5.7 + hBob, 4.8, 0.7, 'rgba(30, 27, 41, 0.45)');
+    } else if (acc === 'bandaid') {
+      // Cute pixel bandage stuck neatly on cheek
+      if (dir === 'down') {
+        px(1.6, headY + 5.7, 3.1, 1.5, '#e8b482');
+        px(2.6, headY + 5.9, 1.1, 1.1, '#fef3c7');
+      } else if (dir === 'left') {
+        px(-4.4, headY + 5.7, 2.8, 1.5, '#e8b482');
+        px(-3.5, headY + 5.9, 1, 1.1, '#fef3c7');
+      } else if (dir === 'right') {
+        px(1.6, headY + 5.7, 2.8, 1.5, '#e8b482');
+        px(2.5, headY + 5.9, 1, 1.1, '#fef3c7');
+      }
+    } else if (acc === 'blush_stickers') {
+      // Tiny golden pixel star stickers sparkling on cheeks
+      const col = Math.floor(time / 350) % 2 === 0 ? '#facc15' : '#fef08a';
+      if (dir === 'down') {
+        px(-4.4, headY + 5.5, 1.8, 1.8, col);
+        px(-3.9, headY + 5.1, 0.8, 2.6, col);
+        px(2.6, headY + 5.5, 1.8, 1.8, col);
+        px(3.1, headY + 5.1, 0.8, 2.6, col);
+      } else if (dir === 'left') {
+        px(-4.4, headY + 5.5, 1.8, 1.8, col);
+        px(-3.9, headY + 5.1, 0.8, 2.6, col);
+      } else if (dir === 'right') {
+        px(2.6, headY + 5.5, 1.8, 1.8, col);
+        px(3.1, headY + 5.1, 0.8, 2.6, col);
+      }
+    } else if (acc === 'headband') {
+      // Crimson focus headband tied around forehead with fluttering tails
+      const fl = Math.sin(time * 0.01) * 0.8;
+      px(-5.5, headY + 1.1, 11, 1.6, '#dc2626');
+      px(-4, headY + 1.3, 8, 0.7, '#f87171');
+      if (dir === 'up') {
+        px(-1.3, headY + 0.9, 2.6, 2, '#991b1b');
+        px(-3 + fl * 0.5, headY + 2.6, 1.6, 3.2, '#dc2626');
+        px(1.4 + fl * 0.5, headY + 2.6, 1.6, 3.6, '#b91c1c');
+      } else if (dir === 'left') {
+        px(4.8, headY + 1.1, 2.4, 1.5, '#b91c1c');
+        px(6.6, headY + 1.8 + fl, 2.2, 1.4, '#dc2626');
+      } else if (dir === 'right') {
+        px(-7.2, headY + 1.1, 2.4, 1.5, '#b91c1c');
+        px(-8.8, headY + 1.8 + fl, 2.2, 1.4, '#dc2626');
+      }
+    } else if (acc === 'bucket_hat') {
+      // Relaxed cream-sage canvas bucket hat with sloped brim
+      px(-5.2, headY - 3.6, 10.4, 3.2, '#8fa888');
+      px(-4.6, headY - 4.2, 9.2, 1.2, '#a8bf9f');
+      px(-5.4, headY - 1.2, 10.8, 1, '#f5efe6');
+      px(-7.4, headY - 0.3, 14.8, 1.9, '#748f6e');
+      px(-6.8, headY + 0.8, 13.6, 0.9, '#5e7659');
+    } else if (acc === 'monocle') {
+      // Polished golden single eyepiece with delicate pixel chain
+      if (dir === 'down') {
+        px(0.6, headY + 3.2, 3.6, 3.4, '#f5b942');
+        px(1.3, headY + 3.9, 2.2, 2, 'rgba(186, 230, 253, 0.5)');
+        px(1.5, headY + 4, 0.8, 0.8, '#ffffff');
+        // Hanging gold chain
+        px(4.2, headY + 5.6, 0.8, 1.6, '#f5b942');
+        px(4.6, headY + 7, 0.8, 1.6, '#eab308');
+      } else if (dir === 'right') {
+        px(1.6, headY + 3.2, 3.4, 3.2, '#f5b942');
+        px(2.2, headY + 3.8, 2.1, 2, 'rgba(186, 230, 253, 0.5)');
+        px(1.4, headY + 6, 0.8, 2.2, '#f5b942');
+      } else if (dir === 'left') {
+        px(-5, headY + 3.2, 3.4, 3.2, '#f5b942');
+        px(-4.3, headY + 3.8, 2.1, 2, 'rgba(186, 230, 253, 0.5)');
+        px(-2.2, headY + 6, 0.8, 2.2, '#f5b942');
+      }
+    } else if (acc === 'glasses_3d') {
+      // Classic white frames with red left & cyan right lenses
+      if (dir === 'down') {
+        px(-4.8, headY + 3.2, 9.6, 3.3, '#f8fafc');
+        px(-4.1, headY + 3.8, 3.3, 2.1, '#ef4444');
+        px(0.8, headY + 3.8, 3.3, 2.1, '#06b6d4');
+        px(-0.8, headY + 5, 1.6, 1.5, 'rgba(0,0,0,0)');
+      } else if (dir === 'left') {
+        px(-5.2, headY + 3.2, 4, 3.2, '#f8fafc');
+        px(-4.6, headY + 3.8, 2.8, 2, '#ef4444');
+        px(-1.2, headY + 4, 3.6, 1.1, '#f8fafc');
+      } else if (dir === 'right') {
+        px(1.2, headY + 3.2, 4, 3.2, '#f8fafc');
+        px(1.8, headY + 3.8, 2.8, 2, '#06b6d4');
+        px(-2.4, headY + 4, 3.6, 1.1, '#f8fafc');
+      }
+    } else if (acc === 'pixel_shades') {
+      // Bold stepped blocky 8-bit black shades with white specular pixels
+      if (dir === 'down') {
+        px(-5.2, headY + 3.2, 10.4, 1.3, '#090b10');
+        px(-4.6, headY + 4.3, 3.8, 1.8, '#090b10');
+        px(0.8, headY + 4.3, 3.8, 1.8, '#090b10');
+        px(-3.6, headY + 5.7, 2.2, 0.9, '#090b10');
+        px(1.4, headY + 5.7, 2.2, 0.9, '#090b10');
+        // Stepped white specular pixels
+        px(-3.9, headY + 3.8, 1.1, 1.1, '#ffffff');
+        px(-2.8, headY + 4.8, 1.1, 1.1, '#ffffff');
+        px(1.5, headY + 3.8, 1.1, 1.1, '#ffffff');
+        px(2.6, headY + 4.8, 1.1, 1.1, '#ffffff');
+      } else if (dir === 'left') {
+        px(-5.4, headY + 3.2, 4.4, 2.8, '#090b10');
+        px(-4.6, headY + 3.8, 1.1, 1.1, '#ffffff');
+        px(-1, headY + 3.7, 3.4, 1.1, '#090b10');
+      } else if (dir === 'right') {
+        px(1, headY + 3.2, 4.4, 2.8, '#090b10');
+        px(3.5, headY + 3.8, 1.1, 1.1, '#ffffff');
+        px(-2.4, headY + 3.7, 3.4, 1.1, '#090b10');
+      }
+    } else if (acc === 'chef_hat') {
+      // Tall pleated puffy white pixel chef toque
+      px(-5.4, headY - 2.6, 10.8, 2.6, '#e2e8f0');
+      px(-6.4, headY - 6.6, 12.8, 4.4, '#ffffff');
+      px(-5.2, headY - 8.2, 10.4, 2.4, '#ffffff');
+      px(-3.2, headY - 9, 6.4, 1.4, '#f8fafc');
+      // Subtle vertical pleat lines
+      px(-2.8, headY - 6.4, 0.9, 3.4, '#cbd5e1');
+      px(0, headY - 7.2, 0.9, 4.2, '#cbd5e1');
+      px(2.4, headY - 6.4, 0.9, 3.4, '#cbd5e1');
+    } else if (acc === 'bunny_ears') {
+      // Tall white rabbit ears with pink inner pixels & gentle sway
+      const sway = Math.sin(time * 0.007) * 0.7;
+      px(-4.8, headY - 2, 9.6, 1, '#e2e8f0');
+      // Left ear (upright)
+      px(-4.5 + sway * 0.4, headY - 9.2, 2.8, 7.6, '#f8fafc');
+      px(-3.8 + sway * 0.4, headY - 8.2, 1.4, 5.4, '#fda4af');
+      // Right ear (playfully tipped)
+      px(1.7 - sway * 0.4, headY - 8.8, 2.8, 7.2, '#f8fafc');
+      px(2.4 - sway * 0.4, headY - 7.8, 1.4, 5, '#fda4af');
+      px(3.2 - sway * 0.6, headY - 9.2, 2.1, 2, '#f8fafc');
+    } else if (acc === 'cowboy_hat') {
+      // Warm saddle-leather wide-brim hat accented with gold band
+      px(-8.2, headY - 1.3, 16.4, 1.8, '#6f3f1d');
+      px(-8.4, headY - 2.1, 2.2, 1.2, '#92582c');
+      px(6.2, headY - 2.1, 2.2, 1.2, '#92582c');
+      px(-5.2, headY - 4.8, 10.4, 3.6, '#92582c');
+      px(-4.2, headY - 5.6, 3.2, 1.4, '#a66838');
+      px(1, headY - 5.6, 3.2, 1.4, '#a66838');
+      px(-5.2, headY - 2.2, 10.4, 1.1, '#f5b942'); // Gold band
+    } else if (acc === 'shiba_ears') {
+      // Fluffy golden-tan Shiba Inu dog ears with cream inner fur
+      px(-5.8, headY - 4.8, 3.6, 3.4, '#d98a3c');
+      px(-5, headY - 5.8, 2, 1.4, '#b96b24');
+      px(-4.8, headY - 4, 1.8, 2, '#fef3c7');
+      px(2.2, headY - 4.8, 3.6, 3.4, '#d98a3c');
+      px(3, headY - 5.8, 2, 1.4, '#b96b24');
+      px(3, headY - 4, 1.8, 2, '#fef3c7');
+    } else if (acc === 'grad_cap') {
+      // Flat academic mortarboard cap with dangling golden tassel
+      const sw = Math.sin(time * 0.008) * 0.6;
+      px(-5, headY - 2.4, 10, 2.2, '#1e2430');
+      px(-7.4, headY - 4.2, 14.8, 2, '#0f172a');
+      px(-5.6, headY - 4.8, 11.2, 1.1, '#334155');
+      px(-0.8, headY - 4.5, 1.6, 1, '#facc15'); // Center button
+      // Dangling tassel
+      px(4.8, headY - 3.6, 1.1, 3.2, '#facc15');
+      px(4.6 + sw, headY - 0.8, 1.5, 2.4, '#eab308');
+    } else if (acc === 'santa_hat') {
+      // Crimson winter hat with fluffy white trim & hanging pom-pom
+      const side = dir === 'left' ? 1 : -1;
+      px(-6.2, headY - 1.6, 12.4, 2.3, '#f8fafc');
+      px(-5.4, headY - 4.6, 10.8, 3.2, '#dc2626');
+      px(-3.6, headY - 6.8, 7.6, 2.6, '#dc2626');
+      px(side * -1 - 1.4, headY - 7.8, 5, 2.2, '#b91c1c');
+      // Drooping tip + pom-pom
+      px(side < 0 ? 3.2 : -6.4, headY - 5.8, 3.2, 2.6, '#dc2626');
+      px(side < 0 ? 4.8 : -7.6, headY - 4.2, 2.8, 2.8, '#ffffff');
+    } else if (acc === 'frog_hood') {
+      // Cute bright green frog hat with twin white pixel eyes on top
+      px(-6, headY - 3.2, 12, 3.4, '#22c55e');
+      px(-4.8, headY - 4, 9.6, 1.6, '#4ade80');
+      // Twin raised frog eye domes
+      px(-4.8, headY - 6.4, 3.4, 3, '#22c55e');
+      px(1.4, headY - 6.4, 3.4, 3, '#22c55e');
+      if (dir !== 'up') {
+        px(-4.2, headY - 5.8, 2.2, 2, '#ffffff');
+        px(2, headY - 5.8, 2.2, 2, '#ffffff');
+        px(-3.4, headY - 5.2, 1.1, 1.1, '#0f172a');
+        px(2.4, headY - 5.2, 1.1, 1.1, '#0f172a');
+        px(-5.2, headY - 2, 1.4, 1, '#fda4af');
+        px(3.8, headY - 2, 1.4, 1, '#fda4af');
+      }
+    } else if (acc === 'top_hat') {
+      // Tall sleek charcoal gentleman top hat with crimson ribbon band
+      px(-7.4, headY - 1.3, 14.8, 1.8, '#1e2430');
+      px(-4.8, headY - 8.2, 9.6, 7.2, '#1e2430');
+      px(-3.6, headY - 7.8, 2, 6, '#334155'); // Silk sheen
+      px(-4.8, headY - 2.8, 9.6, 1.6, '#dc2626'); // Crimson band
+    } else if (acc === 'duck_hat') {
+      // Tiny yellow pixel rubber duck perched atop the head
+      const flip = dir === 'left' ? -1 : 1;
+      px(-3.2, headY - 4.4, 6.4, 3, '#facc15'); // Duck body
+      px(-2.2, headY - 3.8, 4.4, 1.6, '#eab308'); // Wing shading
+      px(flip > 0 ? 0 : -3.4, headY - 7.2, 3.4, 3.2, '#facc15'); // Duck head
+      // Orange bill
+      px(flip > 0 ? 3.2 : -5, headY - 5.9, 1.8, 1.3, '#f97316');
+      if (dir !== 'up') {
+        px(flip > 0 ? 1.8 : -2.6, headY - 6.3, 0.9, 0.9, '#0f172a');
+      }
+    } else if (acc === 'pirate_hat') {
+      // Dark curved Captain Tricorne with gold trim & white pixel emblem
+      px(-7.6, headY - 2.6, 15.2, 2.8, '#1e1b24');
+      px(-5.8, headY - 5.4, 11.6, 3.2, '#1e1b24');
+      px(-4.2, headY - 6.4, 8.4, 1.4, '#2d2938');
+      // Gold edging
+      px(-7.6, headY - 3, 15.2, 0.9, '#f5b942');
+      px(-4.2, headY - 6.4, 8.4, 0.8, '#f5b942');
+      if (dir !== 'up') {
+        // White pixel skull emblem
+        px(-1.3, headY - 4.8, 2.6, 2, '#f8fafc');
+        px(-0.8, headY - 4.2, 0.6, 0.6, '#1e1b24');
+        px(0.2, headY - 4.2, 0.6, 0.6, '#1e1b24');
+      }
+    } else if (acc === 'viking_helm') {
+      // Iron dome helmet fitted with twin curved ivory horns
+      px(-5.6, headY - 4.2, 11.2, 4.4, '#94a3b8');
+      px(-4.4, headY - 5.4, 8.8, 1.8, '#cbd5e1');
+      px(-6, headY - 0.6, 12, 1.5, '#64748b');
+      px(-0.8, headY - 5.2, 1.6, 5.8, '#64748b');
+      // Curved ivory horns
+      px(-7.8, headY - 3.4, 2.4, 2, '#f8f4e3');
+      px(-9, headY - 5.8, 2.2, 3, '#f8f4e3');
+      px(-8.2, headY - 7.4, 1.8, 2, '#e2dac2');
+      px(5.4, headY - 3.4, 2.4, 2, '#f8f4e3');
+      px(6.8, headY - 5.8, 2.2, 3, '#f8f4e3');
+      px(6.4, headY - 7.4, 1.8, 2, '#e2dac2');
+    } else if (acc === 'vr_headset') {
+      // Sleek charcoal VR visor with animated glowing cyan light bar
+      const scan = Math.sin(time * 0.008) * 2.2;
+      px(-5.8, headY + 3.1, 11.6, 2.6, '#334155');
+      if (dir === 'down') {
+        px(-5.4, headY + 2.6, 10.8, 4.2, '#1e293b');
+        px(-4.6, headY + 3.2, 9.2, 3, '#0f172a');
+        px(-4.2, headY + 4.2, 8.4, 1.1, '#0891b2');
+        px(-1.4 + scan, headY + 4, 2.8, 1.4, '#67e8f9');
+      } else if (dir === 'left') {
+        px(-6.4, headY + 2.6, 4.8, 4.2, '#1e293b');
+        px(-6.2, headY + 4, 2.2, 1.4, '#22d3ee');
+      } else if (dir === 'right') {
+        px(1.6, headY + 2.6, 4.8, 4.2, '#1e293b');
+        px(4, headY + 4, 2.2, 1.4, '#22d3ee');
+      }
+    } else if (acc === 'devil_horns') {
+      // Curved crimson pixel horns with bright highlight tips
+      px(-5.4, headY - 4.4, 2.4, 2.6, '#b91c1c');
+      px(-6.2, headY - 6.4, 2.2, 2.4, '#dc2626');
+      px(-5.2, headY - 7.4, 1.6, 1.4, '#fb7185');
+      px(3, headY - 4.4, 2.4, 2.6, '#b91c1c');
+      px(4, headY - 6.4, 2.2, 2.4, '#dc2626');
+      px(3.6, headY - 7.4, 1.6, 1.4, '#fb7185');
+    } else if (acc === 'astro_helmet') {
+      // Translucent glass bubble dome with sky-blue reflective visor arc & gold collar
+      px(-6.8, headY - 2.6, 13.6, 12, 'rgba(186, 230, 253, 0.22)');
+      px(-5.6, headY - 3.6, 11.2, 1.4, 'rgba(224, 242, 254, 0.62)');
+      px(-7.2, headY - 1.8, 1.2, 10.6, 'rgba(224, 242, 254, 0.56)');
+      px(6, headY - 1.8, 1.2, 10.6, 'rgba(224, 242, 254, 0.56)');
+      // Specular glass curved arc highlight
+      px(-4.8, headY - 1.8, 3.6, 1.2, 'rgba(255, 255, 255, 0.72)');
+      px(-5.4, headY - 0.6, 1.4, 2.8, 'rgba(186, 230, 253, 0.65)');
+      // Gold collar seal
+      px(-5.8, headY + 8.6, 11.6, 1.5, '#f5b942');
+    } else if (acc === 'orbit_planet') {
+      // Front half of smooth elliptical planetary orbit around avatar head
+      const ang = time * 0.0032;
+      if (Math.sin(ang) >= 0) {
+        const ox = Math.cos(ang) * 9.5;
+        const oy = headY + 1.8 + Math.sin(ang) * 3.4;
+        px(ox - 3.1, oy - 0.4, 6.2, 1.1, '#fde047');
+        px(ox - 1.7, oy - 1.7, 3.4, 3.4, '#38bdf8');
+        px(ox - 1, oy - 1.1, 1.3, 1.1, '#e0f2fe');
+        px(ox - 2.4, oy + 0.2, 4.8, 0.9, '#facc15');
+      }
+    }
+  }
+
+  // ---- Pure Procedural 16-Bit Pixel Avatar Renderer ----
   // Draws centered around foot anchor (cx, cy) at pixel unit scale `s` (default 2 = crisp 2px blocks)
   function drawAvatarSprite(ctx, avatar, cx, cy, opts = {}) {
     const s = opts.scale || 2;
@@ -548,44 +1704,8 @@
     const hairDark = shadeColor(hair, 0.74);
     const hairLight = shadeColor(hair, 1.22);
     const outfitStyle = avatar.outfitStyle || 'tee';
-    const pants =
-      outfitStyle === 'overalls'
-        ? '#36558f'
-        : outfitStyle === 'astronaut'
-          ? '#d8e0ea'
-          : outfitStyle === 'cyber_jacket'
-            ? '#1d2433'
-            : '#384152';
-    const pantsDark =
-      outfitStyle === 'overalls'
-        ? '#263d69'
-        : outfitStyle === 'astronaut'
-          ? '#aeb9c9'
-          : outfitStyle === 'cyber_jacket'
-            ? '#121824'
-            : '#262d3a';
-    const shoe = outfitStyle === 'astronaut' ? '#475569' : '#241b17';
     const outline = '#1b1615';
-
-    // Sleeve palette aligned with chosen outfit
-    const armCol =
-      outfitStyle === 'astronaut'
-        ? '#edf2f7'
-        : outfitStyle === 'cyber_jacket'
-          ? '#242c40'
-          : shirt;
-    const armDark =
-      outfitStyle === 'astronaut'
-        ? '#cbd5e1'
-        : outfitStyle === 'cyber_jacket'
-          ? '#181e2d'
-          : shirtDark;
-    const armLight =
-      outfitStyle === 'astronaut'
-        ? '#ffffff'
-        : outfitStyle === 'cyber_jacket'
-          ? '#334155'
-          : shirtLight;
+    const pal = getOutfitPalette(outfitStyle, shirt, shirtDark, shirtLight, skin);
 
     // Animation offsets
     const walkPhase = isMoving ? Math.sin(time * 0.015) : 0;
@@ -619,20 +1739,20 @@
     // 1. Legs & Shoes (shortened/tucked if sitting at desk)
     if (!isWorking) {
       if (dir === 'left' || dir === 'right') {
-        px(-2 + leftLegOff, -4, 4, 3, pantsDark);
-        px(-2 + leftLegOff, -1, 4, 1.5, shoe);
-        px(-2 + rightLegOff, -4, 4, 3, pants);
-        px(-2 + rightLegOff, -1, 4, 1.5, shoe);
+        px(-2 + leftLegOff, -4, 4, 3, pal.pantsDark);
+        px(-2 + leftLegOff, -1, 4, 1.5, pal.shoe);
+        px(-2 + rightLegOff, -4, 4, 3, pal.pants);
+        px(-2 + rightLegOff, -1, 4, 1.5, pal.shoe);
       } else {
-        px(-4, -4 + Math.min(0, leftLegOff), 3.5, 3, pants);
-        px(-4, -1 + Math.min(0, leftLegOff), 3.5, 1.5, shoe);
-        px(0.5, -4 + Math.min(0, rightLegOff), 3.5, 3, pantsDark);
-        px(0.5, -1 + Math.min(0, rightLegOff), 3.5, 1.5, shoe);
+        px(-4, -4 + Math.min(0, leftLegOff), 3.5, 3, pal.pants);
+        px(-4, -1 + Math.min(0, leftLegOff), 3.5, 1.5, pal.shoe);
+        px(0.5, -4 + Math.min(0, rightLegOff), 3.5, 3, pal.pantsDark);
+        px(0.5, -1 + Math.min(0, rightLegOff), 3.5, 1.5, pal.shoe);
       }
     } else {
       // Seated knees
-      px(-4, -3, 3.5, 2.5, pants);
-      px(0.5, -3, 3.5, 2.5, pantsDark);
+      px(-4, -3, 3.5, 2.5, pal.pants);
+      px(0.5, -3, 3.5, 2.5, pal.pantsDark);
     }
 
     // 2. Back hair layer for long styles (ponytail / bob / curly behind torso when facing down)
@@ -648,224 +1768,50 @@
       }
     }
 
-    // 3. Torso / Procedural Outfit Styles (9 distinct 16-bit designs)
+    // 3. Torso / Procedural Outfit Style (29 designs)
     const torsoY = isWorking ? -9 : -10;
-    const isSide = dir === 'left' || dir === 'right';
-    const tx = isSide ? -4 : -5;
-    const tw = isSide ? 8 : 10;
-
-    if (outfitStyle === 'astronaut') {
-      // Lunar white orbital space suit with backpack & chest telemetry panel
-      if (dir === 'left') px(3.2, torsoY + 0.4, 2.4, 4.8, '#cbd5e1');
-      else if (dir === 'right') px(-5.6, torsoY + 0.4, 2.4, 4.8, '#cbd5e1');
-      px(tx, torsoY, tw, 6, '#eef2f7');
-      px(tx, torsoY + 4.4, tw, 1.6, '#cbd5e1');
-      // Gold visor/helmet collar ring
-      px(tx + 1, torsoY - 0.6, tw - 2, 1.2, '#f5b942');
-      // Accent waist band
-      px(tx, torsoY + 4.2, tw, 1, shirt);
-      if (dir === 'down') {
-        // Chest life-support telemetry module
-        px(-2.4, torsoY + 1.2, 4.8, 2.6, '#334155');
-        px(-1.6, torsoY + 1.8, 1.2, 1.2, '#38bdf8');
-        px(0, torsoY + 1.8, 1, 1.2, '#4ade80');
-        px(1.2, torsoY + 1.8, 0.8, 1.2, '#fb7185');
-      } else if (dir === 'up') {
-        // Back thruster pack
-        px(-3.5, torsoY + 0.8, 7, 4.4, '#cbd5e1');
-        px(-2.6, torsoY + 1.4, 5.2, 2.6, '#94a3b8');
-        px(-1.8, torsoY + 2, 3.6, 1, shirt);
-      } else {
-        px(dir === 'right' ? 1.2 : -2.6, torsoY + 1.4, 1.6, 2.2, '#334155');
-        px(dir === 'right' ? 1.5 : -2.3, torsoY + 1.8, 1, 1, '#38bdf8');
-      }
-    } else if (outfitStyle === 'cyber_jacket') {
-      // High-collar dark cyber bomber with neon cyan & magenta trim
-      px(tx, torsoY, tw, 6, '#1e2436');
-      px(tx, torsoY + 4.5, tw, 1.5, '#131724');
-      // High neon cyan collar & shoulder accents
-      px(tx + 0.5, torsoY - 0.5, tw - 1, 1.3, '#22d3ee');
-      px(tx, torsoY + 1, tw, 0.9, shirt);
-      if (dir === 'down') {
-        // Zipper & magenta cyber trim
-        px(-0.6, torsoY + 0.8, 1.2, 4.8, '#22d3ee');
-        px(-4.2, torsoY + 2.4, 2.4, 1, '#f472b6');
-        px(1.8, torsoY + 2.4, 2.4, 1, '#f472b6');
-      } else if (dir === 'up') {
-        // Neon cyber emblem on jacket back
-        px(-2.4, torsoY + 1.8, 4.8, 1, '#22d3ee');
-        px(-1.4, torsoY + 3.1, 2.8, 1, '#f472b6');
-      } else {
-        px(dir === 'right' ? 1.2 : -3.2, torsoY + 2.2, 2, 1.2, '#f472b6');
-        px(tx, torsoY + 4, tw, 0.8, '#22d3ee');
-      }
-    } else if (outfitStyle === 'hoodie') {
-      // Cozy hoodie with hood fold, white drawstrings & front kangaroo pocket
-      px(tx, torsoY, tw, 6, shirt);
-      px(tx, torsoY + 4.5, tw, 1.5, shirtDark);
-      if (dir === 'down') {
-        // Hood rim around collar
-        px(-3.6, torsoY - 0.5, 7.2, 1.5, shirtDark);
-        px(-2.4, torsoY, 4.8, 1.1, shirtLight);
-        // Twin drawstrings
-        px(-1.6, torsoY + 1, 0.8, 2.3, '#f8fafc');
-        px(0.8, torsoY + 1, 0.8, 2.3, '#f8fafc');
-        // Front kangaroo pocket
-        px(-3.2, torsoY + 3.3, 6.4, 1.9, shirtDark);
-        px(-2.6, torsoY + 3.7, 5.2, 1.1, shirt);
-      } else if (dir === 'up') {
-        // Back folded hood drape
-        px(-3.8, torsoY - 0.4, 7.6, 2.8, shirtDark);
-        px(-3, torsoY + 0.1, 6, 1.8, shirtLight);
-      } else {
-        // Side hood hump & pocket edge
-        px(dir === 'right' ? -4.2 : 1.2, torsoY - 0.4, 3, 2, shirtDark);
-        px(dir === 'right' ? 1 : -3.5, torsoY + 3.4, 2.5, 1.6, shirtDark);
-      }
-    } else if (outfitStyle === 'shirt') {
-      // Button-up collared office shirt with subtle tie / badge lanyard
-      px(tx, torsoY, tw, 6, shirt);
-      px(tx, torsoY + 4.6, tw, 1.4, shirtDark);
-      if (dir === 'down') {
-        // Crisp white collar wings
-        px(-3.4, torsoY - 0.3, 2.4, 1.4, '#f8fafc');
-        px(1, torsoY - 0.3, 2.4, 1.4, '#f8fafc');
-        // Tie & subtle office badge
-        px(-0.8, torsoY + 0.6, 1.6, 4.2, '#1e293b');
-        px(-0.6, torsoY + 1.6, 1.2, 0.8, '#38bdf8');
-        px(1.8, torsoY + 2.5, 1.8, 1.5, '#f8fafc');
-      } else if (dir === 'up') {
-        px(-3.5, torsoY - 0.3, 7, 1.2, '#f8fafc');
-        px(-4, torsoY + 1.8, 8, 0.8, shirtDark);
-      } else {
-        px(tx + 1, torsoY - 0.3, tw - 2, 1.1, '#f8fafc');
-        px(dir === 'right' ? 1.5 : -2.6, torsoY + 1, 1.1, 3.6, '#1e293b');
-      }
-    } else if (outfitStyle === 'sweater') {
-      // Cozy horizontal striped knit sweater
-      px(tx, torsoY, tw, 6, shirt);
-      px(tx, torsoY + 1.4, tw, 1.2, '#f7f0e6');
-      px(tx, torsoY + 3.2, tw, 1.1, shirtDark);
-      px(tx, torsoY + 4.8, tw, 1.2, '#f7f0e6');
-      // Knit collar rib
-      px(tx + 1.5, torsoY - 0.3, tw - 3, 1.1, shirtDark);
-    } else if (outfitStyle === 'blazer') {
-      // Tailored executive blazer with lapel & pocket square
-      px(tx, torsoY, tw, 6, shirt);
-      px(tx, torsoY + 4.7, tw, 1.3, shirtDark);
-      if (dir === 'down') {
-        // Crisp white inner shirt V-neck
-        px(-1.8, torsoY, 3.6, 3.6, '#f8fafc');
-        // Folded blazer lapels
-        px(-3.2, torsoY + 0.2, 1.6, 3.4, shirtDark);
-        px(1.6, torsoY + 0.2, 1.6, 3.4, shirtDark);
-        // Gold pocket square & button
-        px(2.1, torsoY + 2.2, 1.6, 1.1, '#fde68a');
-        px(-0.5, torsoY + 4, 1, 1, '#1e293b');
-      } else if (dir === 'up') {
-        px(-4.4, torsoY + 0.2, 8.8, 1, shirtDark);
-        px(-0.4, torsoY + 3.6, 0.8, 2.2, shirtDark);
-      } else {
-        px(dir === 'right' ? 1.6 : -3.4, torsoY + 0.3, 1.8, 3, shirtDark);
-        px(dir === 'right' ? 0.6 : -2.2, torsoY + 2.2, 1.4, 1, '#fde68a');
-      }
-    } else if (outfitStyle === 'overalls') {
-      // Studio denim overalls over shirt with brass clasps
-      const denim = '#3b5998';
-      const denimDark = '#294073';
-      px(tx, torsoY, tw, 6, shirt);
-      px(tx, torsoY + 3.2, tw, 2.8, denim);
-      px(tx, torsoY + 4.8, tw, 1.2, denimDark);
-      if (dir === 'down') {
-        // Denim bib + straps + twin brass clasps
-        px(-3.2, torsoY + 1.2, 6.4, 2.4, denim);
-        px(-3.2, torsoY, 1.5, 1.8, denim);
-        px(1.7, torsoY, 1.5, 1.8, denim);
-        px(-3.1, torsoY + 1.2, 1.3, 1.1, '#f5b942');
-        px(1.8, torsoY + 1.2, 1.3, 1.1, '#f5b942');
-        // Front tool pocket
-        px(-1.6, torsoY + 2.3, 3.2, 1.6, denimDark);
-      } else if (dir === 'up') {
-        px(-3.2, torsoY, 1.5, 3.4, denim);
-        px(1.7, torsoY, 1.5, 3.4, denim);
-        px(-2, torsoY + 1.4, 4, 1.2, denimDark);
-      } else {
-        px(-1.4, torsoY, 2.8, 3.4, denim);
-        px(-0.7, torsoY + 1.2, 1.4, 1.1, '#f5b942');
-      }
-    } else if (outfitStyle === 'cardigan') {
-      // Open layered cardigan / haori over warm inner tee
-      px(tx, torsoY, tw, 6, shirt);
-      px(tx, torsoY + 4.7, tw, 1.3, shirtDark);
-      if (dir === 'down') {
-        // Warm cream inner shirt revealed down center
-        px(-1.9, torsoY, 3.8, 5.6, '#f8f4ec');
-        // Draped open cardigan edges
-        px(-3.4, torsoY, 1.6, 5.8, shirtDark);
-        px(1.8, torsoY, 1.6, 5.8, shirtDark);
-        px(-4.8, torsoY + 3.4, 1.6, 1.2, shirtLight);
-        px(3.2, torsoY + 3.4, 1.6, 1.2, shirtLight);
-      } else if (dir === 'up') {
-        px(-5, torsoY + 0.5, 10, 1.2, shirtLight);
-        px(-5, torsoY + 4.8, 10, 1.2, shirtDark);
-      } else {
-        px(dir === 'right' ? 2 : -4, torsoY, 2, 5.4, '#f8f4ec');
-        px(dir === 'right' ? 0.5 : -2.2, torsoY, 1.6, 5.8, shirtDark);
-      }
-    } else {
-      // Classic Crew Tee (default)
-      if (isSide) {
-        px(-4, torsoY, 8, 6, shirt);
-        px(-4, torsoY + 4, 8, 2, shirtDark);
-        px(-2, torsoY, 4, 1.5, shirtLight);
-      } else {
-        px(-5, torsoY, 10, 6, shirt);
-        px(-5, torsoY + 4.5, 10, 1.5, shirtDark);
-        if (dir === 'down') {
-          px(-2, torsoY, 4, 1.2, '#f5efe6');
-          px(-1, torsoY + 1, 2, 1, shirtLight);
-        }
-      }
-    }
+    drawOutfit(px, outfitStyle, dir, torsoY, shirt, shirtDark, shirtLight, time);
 
     // 4. Arms (idle, walking swing, rapid typing, waving, or holding coffee)
     const typeL = isWorking ? (Math.floor(time / 95) % 2 === 0 ? -1 : 0) : 0;
     const typeR = isWorking ? (Math.floor(time / 95) % 2 === 1 ? -1 : 0) : 0;
-    const handCol = outfitStyle === 'astronaut' ? '#cbd5e1' : skin;
 
     if (dir === 'down' || dir === 'up') {
       // Left arm
       if (isWorking) {
-        px(-6.5, torsoY + 1, 2, 4, armDark);
-        px(-5.5, torsoY + 4 + typeL, 2.2, 2, handCol);
+        px(-6.5, torsoY + 1, 2, 4, pal.armDark);
+        if (pal.sleeveStripe) px(-6.1, torsoY + 1.2, 0.7, 3.4, pal.sleeveStripe);
+        px(-5.5, torsoY + 4 + typeL, 2.2, 2, pal.handCol);
       } else {
         const armSwingL = isMoving ? Math.round(-walkPhase * 1.2) : 0;
-        px(-6.5, torsoY + 0.5 + armSwingL, 2, 4.5, armDark);
-        if (outfitStyle === 'cyber_jacket') px(-6.5, torsoY + 3.6 + armSwingL, 2, 0.9, '#22d3ee');
-        px(-6.5, torsoY + 4.5 + armSwingL, 2, 1.5, handCol);
+        px(-6.5, torsoY + 0.5 + armSwingL, 2, 4.5, pal.armDark);
+        if (pal.sleeveStripe) px(-6.1, torsoY + 0.8 + armSwingL, 0.7, 3.6, pal.sleeveStripe);
+        if (pal.cuffCol) px(-6.5, torsoY + 3.6 + armSwingL, 2, 0.9, pal.cuffCol);
+        px(-6.5, torsoY + 4.5 + armSwingL, 2, 1.5, pal.handCol);
       }
 
       // Right arm
       if (isWaving) {
         const waveOff = Math.sin(time * 0.025) * 1.4;
-        px(4.5, torsoY - 3, 2, 4.5, armCol);
-        px(4.5 + waveOff * 0.5, torsoY - 5, 2.2, 2.2, handCol);
+        px(4.5, torsoY - 3, 2, 4.5, pal.armCol);
+        px(4.5 + waveOff * 0.5, torsoY - 5, 2.2, 2.2, pal.handCol);
       } else if (isCoffee && dir === 'down') {
         const sip = Math.sin(time * 0.006) > 0.45 ? -1.5 : 0;
-        px(4.5, torsoY + 0.5, 2, 4, armCol);
-        px(3.5, torsoY + 2 + sip, 2.5, 2, handCol);
-        // Pixel Coffee Mug in hand!
+        px(4.5, torsoY + 0.5, 2, 4, pal.armCol);
+        px(3.5, torsoY + 2 + sip, 2.5, 2, pal.handCol);
         px(4.2, torsoY + 0.8 + sip, 3, 3, '#fff7ed');
         px(4.7, torsoY + 1.1 + sip, 2, 0.9, '#6f4225');
         px(7.0, torsoY + 1.5 + sip, 1, 1.6, '#fff7ed');
       } else if (isWorking) {
-        px(4.5, torsoY + 1, 2, 4, armCol);
-        px(3.3, torsoY + 4 + typeR, 2.2, 2, handCol);
+        px(4.5, torsoY + 1, 2, 4, pal.armCol);
+        if (pal.sleeveStripe) px(5.3, torsoY + 1.2, 0.7, 3.4, pal.sleeveStripe);
+        px(3.3, torsoY + 4 + typeR, 2.2, 2, pal.handCol);
       } else {
         const armSwingR = isMoving ? Math.round(walkPhase * 1.2) : 0;
-        px(4.5, torsoY + 0.5 + armSwingR, 2, 4.5, armCol);
-        if (outfitStyle === 'cyber_jacket') px(4.5, torsoY + 3.6 + armSwingR, 2, 0.9, '#22d3ee');
-        px(4.5, torsoY + 4.5 + armSwingR, 2, 1.5, handCol);
+        px(4.5, torsoY + 0.5 + armSwingR, 2, 4.5, pal.armCol);
+        if (pal.sleeveStripe) px(5.3, torsoY + 0.8 + armSwingR, 0.7, 3.6, pal.sleeveStripe);
+        if (pal.cuffCol) px(4.5, torsoY + 3.6 + armSwingR, 2, 0.9, pal.cuffCol);
+        px(4.5, torsoY + 4.5 + armSwingR, 2, 1.5, pal.handCol);
       }
     } else {
       // Side arm
@@ -873,26 +1819,30 @@
       const ax = dir === 'right' ? -1 + swing : -1 - swing;
       if (isWaving) {
         const waveOff = Math.sin(time * 0.025) * 1.4;
-        px(dir === 'right' ? 2 : -4, torsoY - 3, 2, 4, armLight);
-        px((dir === 'right' ? 2.5 : -4.5) + waveOff * 0.4, torsoY - 5, 2, 2, handCol);
+        px(dir === 'right' ? 2 : -4, torsoY - 3, 2, 4, pal.armLight);
+        px((dir === 'right' ? 2.5 : -4.5) + waveOff * 0.4, torsoY - 5, 2, 2, pal.handCol);
       } else if (isCoffee) {
         const fx = dir === 'right' ? 3 : -6;
-        px(fx, torsoY + 1, 3, 2, handCol);
+        px(fx, torsoY + 1, 3, 2, pal.handCol);
         px(dir === 'right' ? 4.8 : -7.6, torsoY - 0.2, 3, 3, '#fff7ed');
         px(dir === 'right' ? 5.2 : -7.2, torsoY + 0.2, 2, 0.9, '#6f4225');
       } else if (isWorking) {
         const fx = dir === 'right' ? 2.6 : -5.1;
-        px(fx, torsoY + 1.2, 2.5, 3.2, armLight);
-        px(dir === 'right' ? 4.2 : -6.2, torsoY + 3.2 + typeL, 2, 1.8, handCol);
+        px(fx, torsoY + 1.2, 2.5, 3.2, pal.armLight);
+        px(dir === 'right' ? 4.2 : -6.2, torsoY + 3.2 + typeL, 2, 1.8, pal.handCol);
       } else {
-        px(ax, torsoY + 1, 2.5, 4, armLight);
-        if (outfitStyle === 'cyber_jacket') px(ax, torsoY + 3.8, 2.5, 0.8, '#22d3ee');
-        px(ax, torsoY + 4.5, 2.5, 1.5, handCol);
+        px(ax, torsoY + 1, 2.5, 4, pal.armLight);
+        if (pal.sleeveStripe) px(ax + 0.9, torsoY + 1.2, 0.7, 3.4, pal.sleeveStripe);
+        if (pal.cuffCol) px(ax, torsoY + 3.8, 2.5, 0.8, pal.cuffCol);
+        px(ax, torsoY + 4.5, 2.5, 1.5, pal.handCol);
       }
     }
 
-    // 5. Head
+    // 5. Head (+ back accessory layer for 3D orbital effects)
     const headY = torsoY - 9;
+    const acc = avatar.accessory || 'none';
+    drawAccessoryBack(px, acc, dir, headY, time);
+
     px(-5, headY, 10, 9, skin);
     px(-5, headY + 7.8, 10, 1.2, skinDark); // chin shading
 
@@ -905,11 +1855,9 @@
       } else {
         px(-3, headY + 4, 1.6, 2.1, outline);
         px(1.4, headY + 4, 1.6, 2.1, outline);
-        // Eye highlights
         px(-3, headY + 4, 0.7, 0.7, '#ffffff');
         px(1.4, headY + 4, 0.7, 0.7, '#ffffff');
       }
-      // Subtle warm cheeks
       px(-4.4, headY + 6, 1.5, 1, 'rgba(235, 120, 120, 0.42)');
       px(2.9, headY + 6, 1.5, 1, 'rgba(235, 120, 120, 0.42)');
     } else if (dir === 'left') {
@@ -950,7 +1898,6 @@
       }
     } else if (hairStyle === 'spiky') {
       px(-5.5, headY - 1.5, 11, 3.8, hair);
-      // Energetic top spikes
       px(-5, headY - 3.5, 2.5, 2.5, hair);
       px(-1.5, headY - 4.3, 3, 3.2, hair);
       px(2.5, headY - 3.3, 2.5, 2.3, hair);
@@ -993,7 +1940,6 @@
       px(-3.5, headY - 1, 6, 1.2, hairLight);
       if (dir === 'up') {
         px(-5.5, headY + 1, 11, 7, hair);
-        // Cute hair tie + hanging ponytail on back
         px(-1.5, headY + 2, 3, 1.3, '#f26d7d');
         px(-2 + sway * 0.5, headY + 3.2, 4, 6.5, hairDark);
         px(-1.2 + sway * 0.5, headY + 3.5, 2.4, 5, hair);
@@ -1011,7 +1957,6 @@
         px(-9, headY + 1.2 + sway * 0.3, 3, 6.5, hair);
       }
     } else if (hairStyle === 'curly') {
-      // Voluminous cozy curls
       px(-6.5, headY - 2.5, 13, 5, hair);
       px(-5, headY - 3.5, 10, 2, hair);
       px(-4, headY - 2.5, 3, 1.5, hairLight);
@@ -1029,161 +1974,83 @@
       }
     }
 
-    // 8. Accessories (5 free + 8 shop unlockables)
-    const acc = avatar.accessory || 'none';
-    if (acc === 'glasses') {
-      if (dir === 'down') {
-        px(-4.2, headY + 3.4, 3.6, 3.2, '#222630');
-        px(0.6, headY + 3.4, 3.6, 3.2, '#222630');
-        px(-0.8, headY + 4.4, 1.6, 1, '#222630');
-        px(-3.5, headY + 4, 2.2, 2, 'rgba(180, 232, 255, 0.55)');
-        px(1.3, headY + 4, 2.2, 2, 'rgba(180, 232, 255, 0.55)');
-        px(-3.3, headY + 4.1, 0.9, 0.8, '#ffffff');
-        px(1.5, headY + 4.1, 0.9, 0.8, '#ffffff');
-      } else if (dir === 'left') {
-        px(-5, headY + 3.5, 3.4, 3, '#222630');
-        px(-4.3, headY + 4.1, 2, 1.8, 'rgba(180, 232, 255, 0.55)');
-        px(-1.6, headY + 4.3, 3, 0.9, '#222630');
-      } else if (dir === 'right') {
-        px(1.6, headY + 3.5, 3.4, 3, '#222630');
-        px(2.3, headY + 4.1, 2, 1.8, 'rgba(180, 232, 255, 0.55)');
-        px(-1.4, headY + 4.3, 3, 0.9, '#222630');
+    // 8. Front Accessory Layer (34 distinct designs)
+    drawAccessory(px, acc, dir, headY, time);
+  }
+
+  // Shared 16-bit particle glyph renderer (used by both live OfficeRenderer & Shop Try-On Preview)
+  function drawStyledParticle(ctx, kind, x, y, size, color, lifeRatio = 0) {
+    const px = Math.round(x);
+    const py = Math.round(y);
+    if (kind === 'heart') {
+      ctx.fillStyle = color;
+      ctx.fillRect(px - 3, py - 2, 3, 3);
+      ctx.fillRect(px + 1, py - 2, 3, 3);
+      ctx.fillRect(px - 2, py, 5, 3);
+      ctx.fillRect(px - 1, py + 2, 3, 2);
+    } else if (kind === 'bubble') {
+      const r = Math.max(3, Math.round(size));
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.25)';
+      ctx.fillRect(px - r + 1, py - r + 1, r * 2 - 2, r * 2 - 2);
+      ctx.fillStyle = color;
+      ctx.fillRect(px - r + 1, py - r, r * 2 - 2, 1);
+      ctx.fillRect(px - r + 1, py + r - 1, r * 2 - 2, 1);
+      ctx.fillRect(px - r, py - r + 1, 1, r * 2 - 2);
+      ctx.fillRect(px + r - 1, py - r + 1, 1, r * 2 - 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(px - r + 2, py - r + 2, 2, 2);
+    } else if (kind === 'leaf') {
+      ctx.fillStyle = color;
+      ctx.fillRect(px - 3, py - 1, 6, 3);
+      ctx.fillRect(px - 2, py - 2, 4, 5);
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(px - 4, py, 2, 1);
+    } else if (kind === 'paw') {
+      ctx.fillStyle = color;
+      ctx.fillRect(px - 2, py, 4, 3);
+      ctx.fillRect(px - 3, py - 3, 2, 2);
+      ctx.fillRect(px - 1, py - 4, 2, 2);
+      ctx.fillRect(px + 1, py - 3, 2, 2);
+    } else if (kind === 'petal') {
+      ctx.fillStyle = color;
+      ctx.fillRect(px - 2, py - 1, 5, 3);
+      ctx.fillRect(px - 1, py - 2, 3, 2);
+      ctx.fillStyle = '#fff1f2';
+      ctx.fillRect(px - 1, py - 1, 2, 1);
+    } else if (kind === 'snow') {
+      ctx.fillStyle = color;
+      ctx.fillRect(px - 3, py, 7, 1);
+      ctx.fillRect(px, py - 3, 1, 7);
+      ctx.fillStyle = '#bae6fd';
+      ctx.fillRect(px - 1, py - 1, 3, 3);
+    } else if (kind === 'note') {
+      ctx.fillStyle = color;
+      ctx.fillRect(px - 2, py + 1, 3, 3);
+      ctx.fillRect(px, py - 4, 1, 6);
+      ctx.fillRect(px + 1, py - 4, 3, 2);
+    } else if (kind === 'glitch') {
+      const w = Math.max(8, Math.round(size * 2.6));
+      ctx.fillStyle = color;
+      ctx.fillRect(px - Math.round(w / 2), py, w, 2);
+      ctx.fillStyle = color === '#22d3ee' ? '#f472b6' : '#22d3ee';
+      ctx.fillRect(px - Math.round(w / 2) + 3, py + 2, Math.max(4, w - 4), 1);
+    } else if (kind === 'flame') {
+      const fc =
+        lifeRatio < 0.25 ? '#fef9c3' : lifeRatio < 0.55 ? '#facc15' : lifeRatio < 0.8 ? '#fb923c' : '#ef4444';
+      const sz = Math.max(2, Math.round(size * (1.15 - lifeRatio * 0.55)));
+      ctx.fillStyle = fc;
+      ctx.fillRect(px - Math.round(sz / 2), py - Math.round(sz / 2), sz, sz);
+      if (lifeRatio < 0.45) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(px - 1, py - 1, 2, 2);
       }
-    } else if (acc === 'sunglasses') {
-      // Retro dark pixel shades with crisp diagonal lens glint
-      if (dir === 'down') {
-        px(-4.6, headY + 3.4, 4.1, 3.1, '#0f172a');
-        px(0.5, headY + 3.4, 4.1, 3.1, '#0f172a');
-        px(-0.6, headY + 4.1, 1.2, 1, '#0f172a');
-        px(-3.9, headY + 3.9, 1.4, 0.8, '#38bdf8');
-        px(-3.1, headY + 4.7, 0.9, 0.7, '#ffffff');
-        px(1.2, headY + 3.9, 1.4, 0.8, '#38bdf8');
-        px(2, headY + 4.7, 0.9, 0.7, '#ffffff');
-      } else if (dir === 'left') {
-        px(-5.2, headY + 3.4, 3.8, 3, '#0f172a');
-        px(-4.5, headY + 4, 1.3, 0.9, '#38bdf8');
-        px(-1.4, headY + 4.1, 3.2, 1, '#0f172a');
-      } else if (dir === 'right') {
-        px(1.4, headY + 3.4, 3.8, 3, '#0f172a');
-        px(2.3, headY + 4, 1.3, 0.9, '#38bdf8');
-        px(-1.8, headY + 4.1, 3.2, 1, '#0f172a');
-      }
-    } else if (acc === 'headphones') {
-      // Studio over-ear band + teal/slate earcups
-      px(-6, headY - 2.6, 12, 1.6, '#2d3748');
-      px(-4.5, headY - 3.2, 9, 1.2, '#4a5568');
-      if (dir === 'down' || dir === 'up') {
-        px(-6.8, headY + 2, 2, 4.5, '#2d3748');
-        px(4.8, headY + 2, 2, 4.5, '#2d3748');
-        px(-6.5, headY + 3, 1.2, 2.5, '#38d9a9');
-        px(5.3, headY + 3, 1.2, 2.5, '#38d9a9');
-      } else {
-        px(-1.5, headY + 2, 3.2, 4.4, '#2d3748');
-        px(-0.8, headY + 2.8, 1.8, 2.8, '#38d9a9');
-      }
-    } else if (acc === 'cat_ears') {
-      // Cute pixel cat-ear headband
-      px(-5, headY - 2, 10, 1, '#26232a');
-      // Left ear
-      px(-5.5, headY - 4.8, 3.2, 3, '#26232a');
-      px(-4.8, headY - 5.6, 1.8, 1.2, '#26232a');
-      px(-4.7, headY - 4, 1.6, 1.8, '#f79cb4');
-      // Right ear
-      px(2.3, headY - 4.8, 3.2, 3, '#26232a');
-      px(3, headY - 5.6, 1.8, 1.2, '#26232a');
-      px(3.1, headY - 4, 1.6, 1.8, '#f79cb4');
-    } else if (acc === 'cap') {
-      const capColor = '#d94848';
-      const capDark = '#a62c2c';
-      px(-5.8, headY - 2.8, 11.6, 3.6, capColor);
-      px(-4, headY - 3.4, 8, 1.2, '#f06565');
-      if (dir === 'down') {
-        px(-6.5, headY + 0.4, 13, 1.8, capDark);
-        px(-1.5, headY - 1.8, 3, 1.6, '#fff3bf');
-      } else if (dir === 'up') {
-        px(-5.8, headY + 0.2, 11.6, 1.6, capDark);
-        px(-1.5, headY + 0.3, 3, 1.2, '#e9ecef');
-      } else if (dir === 'left') {
-        px(-8.4, headY + 0.4, 7, 1.6, capDark);
-      } else {
-        px(1.4, headY + 0.4, 7, 1.6, capDark);
-      }
-    } else if (acc === 'flower') {
-      // Cute pixel sprout & sunlit blossom atop head
-      const sway = Math.sin(time * 0.008) * 0.5;
-      px(-0.6, headY - 5.2, 1.2, 3.6, '#22c55e');
-      px(-2.8 + sway * 0.4, headY - 4.2, 2.4, 1.2, '#4ade80');
-      px(0.5 + sway * 0.4, headY - 4.2, 2.4, 1.2, '#16a34a');
-      // Petals + center
-      px(-2.2 + sway, headY - 7.6, 4.4, 2.4, '#fef08a');
-      px(-1.1 + sway, headY - 8.4, 2.2, 4, '#fef08a');
-      px(-0.9 + sway, headY - 7, 1.8, 1.6, '#f97316');
-    } else if (acc === 'beanie') {
-      // Knitted ribbed cuff beanie with soft pom-pom
-      px(-5.8, headY - 3.6, 11.6, 3.8, '#e06c4b');
-      px(-4.5, headY - 4.6, 9, 1.6, '#ef8566');
-      // Ribbed cream cuff
-      px(-6.2, headY - 0.5, 12.4, 2, '#f5efe6');
-      px(-4.2, headY - 0.5, 1.1, 2, '#d8ccb8');
-      px(-1, headY - 0.5, 1.1, 2, '#d8ccb8');
-      px(2.4, headY - 0.5, 1.1, 2, '#d8ccb8');
-      // Fluffy pom-pom
-      px(-1.8, headY - 6.8, 3.6, 2.4, '#f8fafc');
-      px(-1.1, headY - 7.3, 2.2, 1, '#e2e8f0');
-    } else if (acc === 'beret') {
-      // Angled studio artist beret
-      const tilt = dir === 'left' ? -1.2 : 1.2;
-      px(-6.4 + tilt * 0.5, headY - 3.4, 12.8, 2.6, '#7c3aed');
-      px(-5 + tilt, headY - 4.6, 10, 2, '#8b5cf6');
-      px(-2.6 + tilt, headY - 4.2, 4.6, 1, '#c4b5fd');
-      px(-5.4, headY - 1.1, 10.8, 1.3, '#5b21b6');
-      // Tiny top beret stem
-      px(-0.5 + tilt, headY - 5.6, 1.2, 1.3, '#5b21b6');
-    } else if (acc === 'coffee_hat') {
-      // Mini steaming espresso mug balanced on headband
-      px(-5.6, headY - 1.8, 11.2, 1.1, '#334155');
-      // Mini ceramic mug
-      px(-2.6, headY - 6.2, 5.2, 4.6, '#fff7ed');
-      px(-2.2, headY - 5.6, 4.4, 1.1, '#6f4225');
-      px(-2.6, headY - 2.6, 5.2, 1, '#e2e8f0');
-      // Mug handle
-      px(2.5, headY - 5.2, 1.4, 2.6, '#fff7ed');
-      px(2.7, headY - 4.7, 0.7, 1.6, '#334155');
-      // Animated rising mini steam pixel
-      const stOff = (time * 0.008) % 3.4;
-      px(-0.8 + Math.sin(time * 0.01) * 0.6, headY - 7.4 - stOff, 1.3, 1.3, 'rgba(255,255,255,0.85)');
-    } else if (acc === 'wizard_hat') {
-      // Starry midnight pixel wizard hat
-      px(-7.4, headY - 1.4, 14.8, 2, '#1e1b4b');
-      px(-5.6, headY - 2.5, 11.2, 1.4, '#f5b942'); // Gold band
-      px(-4.6, headY - 5.2, 9.2, 3, '#312e81');
-      px(-3.2, headY - 7.6, 6.4, 2.8, '#312e81');
-      px(-1.8, headY - 9.6, 4.2, 2.4, '#1e1b4b');
-      px(0.8, headY - 10.6, 2.6, 1.6, '#312e81'); // Curled tip
-      // Twinkling golden stars
-      px(-2.4, headY - 4.6, 1.3, 1.3, '#fde047');
-      px(1.5, headY - 6.4, 1.2, 1.2, '#fef08a');
-      if (Math.floor(time / 400) % 2 === 0) {
-        px(-0.6, headY - 8.2, 1.1, 1.1, '#fde047');
-      }
-    } else if (acc === 'crown') {
-      // Golden pixel crown with bright ruby centerpiece
-      px(-4.8, headY - 3.2, 9.6, 2.2, '#eab308');
-      px(-4.8, headY - 5.4, 2.1, 2.6, '#facc15');
-      px(-1.2, headY - 6.2, 2.4, 3.4, '#fef08a');
-      px(2.7, headY - 5.4, 2.1, 2.6, '#facc15');
-      // Base trim & inlaid gems
-      px(-4.8, headY - 1.8, 9.6, 1, '#ca8a04');
-      px(-0.8, headY - 3.6, 1.6, 1.6, '#ef4444'); // Ruby
-      px(-3.6, headY - 3.3, 1.1, 1.1, '#38bdf8'); // Left sapphire
-      px(2.5, headY - 3.3, 1.1, 1.1, '#38bdf8'); // Right sapphire
-    } else if (acc === 'halo') {
-      // Floating golden glowing halo bobbing above head
-      const hBob = Math.sin(time * 0.006) * 0.9;
-      px(-5.2, headY - 6.8 + hBob, 10.4, 2.4, 'rgba(253, 224, 71, 0.32)');
-      px(-4.4, headY - 6.4 + hBob, 8.8, 1.6, '#facc15');
-      px(-3.2, headY - 6.2 + hBob, 6.4, 1, '#fffbeb');
-      px(-2.4, headY - 5.7 + hBob, 4.8, 0.7, 'rgba(30, 27, 41, 0.45)');
+    } else if (kind === 'steam') {
+      ctx.fillStyle = color;
+      const sz = Math.round(size * (0.7 + lifeRatio * 0.8));
+      ctx.fillRect(Math.round(px - sz / 2), Math.round(py - sz / 2), sz, sz);
+    } else {
+      ctx.fillStyle = color;
+      ctx.fillRect(px, py, size, size);
     }
   }
 
@@ -1210,32 +2077,44 @@
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    // Animated walking trail preview behind avatar when previewing a trail!
+    // Animated walking trail preview behind avatar (supports all 11 paid walking trails!)
     const trail = avatar && avatar.trail ? avatar.trail : 'none';
     if (trail !== 'none') {
-      const rainbow = ['#f87171', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#c084fc'];
-      for (let i = 0; i < 6; i++) {
-        const phase = ((time * 0.002 + i * 0.18) % 1);
-        const tx = w / 2 - 22 - phase * 34 + Math.sin(time * 0.005 + i) * 5;
-        const ty = h * 0.72 - i * 4 - phase * 18;
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, 1 - phase);
-        if (trail === 'sparkles') {
-          ctx.fillStyle = i % 2 === 0 ? '#fef08a' : '#38bdf8';
-          ctx.fillRect(Math.round(tx), Math.round(ty), 5, 5);
-        } else if (trail === 'hearts') {
-          ctx.fillStyle = i % 2 === 0 ? '#fb7185' : '#fda4af';
-          const hx = Math.round(tx);
-          const hy = Math.round(ty);
-          ctx.fillRect(hx - 3, hy - 2, 3, 3);
-          ctx.fillRect(hx + 1, hy - 2, 3, 3);
-          ctx.fillRect(hx - 2, hy, 5, 3);
-          ctx.fillRect(hx - 1, hy + 2, 3, 2);
-        } else if (trail === 'rainbow') {
-          ctx.fillStyle = rainbow[i % rainbow.length];
-          ctx.fillRect(Math.round(tx), Math.round(ty), 8, 6);
+      const palettes = {
+        sparkles: { kind: 'sparkle', cols: ['#fef08a', '#38bdf8', '#ffffff', '#f5b942'], size: 5 },
+        hearts: { kind: 'heart', cols: ['#fb7185', '#fda4af'], size: 6 },
+        rainbow: { kind: 'sparkle', cols: ['#f87171', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#c084fc'], size: 7 },
+        bubbles: { kind: 'bubble', cols: ['#bae6fd', '#67e8f9', '#e0f2fe'], size: 5 },
+        leaves: { kind: 'leaf', cols: ['#f59e0b', '#ea580c', '#b45309', '#facc15'], size: 6 },
+        pawprints: { kind: 'paw', cols: ['#eb8934', '#d97706'], size: 5 },
+        petals: { kind: 'petal', cols: ['#fbcfe8', '#f9a8d4', '#f472b6'], size: 5 },
+        snow: { kind: 'snow', cols: ['#ffffff', '#e0f2fe'], size: 5 },
+        notes: { kind: 'note', cols: ['#38bdf8', '#f472b6', '#a78bfa', '#4ade80'], size: 5 },
+        glitch: { kind: 'glitch', cols: ['#22d3ee', '#f472b6'], size: 6 },
+        flames: { kind: 'flame', cols: ['#facc15', '#fb923c', '#ef4444'], size: 7 }
+      };
+      const cfg = palettes[trail];
+      if (cfg) {
+        for (let i = 0; i < 6; i++) {
+          const phase = (time * 0.0018 + i * 0.17) % 1;
+          const isGround = trail === 'pawprints';
+          const tx = w / 2 - 18 - phase * 42 + (isGround ? 0 : Math.sin(time * 0.005 + i) * 6);
+          const ty = isGround
+            ? h * 0.77 + (i % 2 === 0 ? -4 : 4)
+            : h * 0.73 - i * 4 - phase * 26;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, 1 - phase);
+          drawStyledParticle(
+            ctx,
+            cfg.kind,
+            tx,
+            ty,
+            cfg.size,
+            cfg.cols[i % cfg.cols.length],
+            phase
+          );
+          ctx.restore();
         }
-        ctx.restore();
       }
     }
 
@@ -2769,6 +3648,116 @@
           life: 0,
           maxLife: 0.62
         });
+      } else if (trail === 'bubbles') {
+        const cols = ['#bae6fd', '#67e8f9', '#e0f2fe'];
+        this.particles.push({
+          kind: 'bubble',
+          x: x + (Math.random() - 0.5) * 12,
+          y: y - 2,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -22 - Math.random() * 14,
+          gravity: 0,
+          size: 3 + (Math.random() < 0.45 ? 1 : 0),
+          color: cols[Math.floor(Math.random() * cols.length)],
+          life: 0,
+          maxLife: 0.85
+        });
+      } else if (trail === 'leaves') {
+        const cols = ['#f59e0b', '#ea580c', '#b45309', '#facc15'];
+        this.particles.push({
+          kind: 'leaf',
+          x: x + (Math.random() - 0.5) * 12,
+          y: y - 6,
+          vx: (Math.random() - 0.5) * 26,
+          vy: -12 + Math.random() * 10,
+          gravity: 28,
+          size: 5,
+          color: cols[Math.floor(Math.random() * cols.length)],
+          life: 0,
+          maxLife: 0.82
+        });
+      } else if (trail === 'pawprints') {
+        // Mochi orange tabby paw prints lingering neatly along floor
+        this.particles.push({
+          kind: 'paw',
+          x: x + (Math.random() - 0.5) * 8,
+          y: y + 1 + (Math.random() - 0.5) * 4,
+          vx: 0,
+          vy: 0,
+          gravity: 0,
+          size: 5,
+          color: Math.random() < 0.5 ? '#eb8934' : '#d97706',
+          life: 0,
+          maxLife: 1.05
+        });
+      } else if (trail === 'petals') {
+        const cols = ['#fbcfe8', '#f9a8d4', '#f472b6'];
+        this.particles.push({
+          kind: 'petal',
+          x: x + (Math.random() - 0.5) * 14,
+          y: y - 8,
+          vx: 10 + (Math.random() - 0.5) * 20,
+          vy: -16 + Math.random() * 8,
+          gravity: 16,
+          size: 5,
+          color: cols[Math.floor(Math.random() * cols.length)],
+          life: 0,
+          maxLife: 0.92
+        });
+      } else if (trail === 'snow') {
+        const cols = ['#ffffff', '#e0f2fe'];
+        this.particles.push({
+          kind: 'snow',
+          x: x + (Math.random() - 0.5) * 16,
+          y: y - 10 + (Math.random() - 0.5) * 6,
+          vx: (Math.random() - 0.5) * 14,
+          vy: 10 + Math.random() * 12,
+          gravity: 0,
+          size: 5,
+          color: cols[Math.floor(Math.random() * cols.length)],
+          life: 0,
+          maxLife: 0.9
+        });
+      } else if (trail === 'notes') {
+        const cols = ['#38bdf8', '#f472b6', '#a78bfa', '#4ade80'];
+        this.particles.push({
+          kind: 'note',
+          x: x + (Math.random() - 0.5) * 12,
+          y: y - 6,
+          vx: (Math.random() - 0.5) * 12,
+          vy: -26 - Math.random() * 10,
+          gravity: 0,
+          size: 5,
+          color: cols[Math.floor(Math.random() * cols.length)],
+          life: 0,
+          maxLife: 0.8
+        });
+      } else if (trail === 'glitch') {
+        this.particles.push({
+          kind: 'glitch',
+          x: x + (Math.random() - 0.5) * 16,
+          y: y - 4 + (Math.random() - 0.5) * 10,
+          vx: (Math.random() - 0.5) * 32,
+          vy: (Math.random() - 0.5) * 8,
+          gravity: 0,
+          size: 4 + Math.random() * 3,
+          color: Math.random() < 0.5 ? '#22d3ee' : '#f472b6',
+          life: 0,
+          maxLife: 0.36
+        });
+      } else if (trail === 'flames') {
+        this.particles.push({
+          kind: 'flame',
+          x: x + (Math.random() - 0.5) * 10,
+          y: y - 1,
+          vx: (Math.random() - 0.5) * 20,
+          vy: -24 - Math.random() * 18,
+          gravity: 0,
+          size: 6,
+          color: '#facc15',
+          life: 0,
+          maxLife: 0.48
+        });
       }
     }
 
@@ -2805,25 +3794,11 @@
         pt.x += pt.vx * dt;
         pt.y += pt.vy * dt;
 
-        const alpha = 1 - pt.life / pt.maxLife;
+        const lifeRatio = pt.life / pt.maxLife;
+        const alpha = 1 - lifeRatio;
         ctx.save();
         ctx.globalAlpha = alpha;
-        if (pt.kind === 'heart') {
-          ctx.fillStyle = pt.color;
-          const hx = Math.round(pt.x);
-          const hy = Math.round(pt.y);
-          ctx.fillRect(hx - 3, hy - 2, 3, 3);
-          ctx.fillRect(hx + 1, hy - 2, 3, 3);
-          ctx.fillRect(hx - 2, hy, 5, 3);
-          ctx.fillRect(hx - 1, hy + 2, 3, 2);
-        } else if (pt.kind === 'steam') {
-          ctx.fillStyle = pt.color;
-          const sz = Math.round(pt.size * (0.7 + (pt.life / pt.maxLife) * 0.8));
-          ctx.fillRect(Math.round(pt.x - sz / 2), Math.round(pt.y - sz / 2), sz, sz);
-        } else {
-          ctx.fillStyle = pt.color;
-          ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
-        }
+        drawStyledParticle(ctx, pt.kind, pt.x, pt.y, pt.size, pt.color, lifeRatio);
         ctx.restore();
       }
     }
