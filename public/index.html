@@ -106,15 +106,646 @@
 
     #coinsPill {
       border-color: rgba(250, 204, 21, 0.42);
-      background: rgba(45, 34, 12, 0.8);
+      background: rgba(45, 34, 12, 0.84);
       color: #fef08a;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-weight: 800;
       display: none;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    #coinsPill:hover {
+      border-color: #facc15;
+      background: rgba(66, 48, 14, 0.92);
+      transform: translateY(-1px);
     }
 
     #coinsPill.show {
       display: inline-flex;
+    }
+
+    .icon {
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .hud-btn.build-on {
+      border-color: #f5b942;
+      background: rgba(146, 84, 12, 0.56);
+      color: #fef3c7;
+    }
+
+    /* ---------------- Pixel Shop Modal (Zero-Emoji Minimal SVG Style) ---------------- */
+    #shopBackdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(8, 11, 18, 0.8);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    #shopBackdrop.open {
+      display: flex;
+    }
+
+    .shop-card {
+      width: min(820px, 100%);
+      max-height: calc(100vh - 28px);
+      display: flex;
+      flex-direction: column;
+      background: #121826;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+      overflow: hidden;
+    }
+
+    .shop-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(10, 14, 24, 0.72);
+    }
+
+    .shop-head-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .shop-icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(245, 185, 66, 0.14);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      color: #f5b942;
+    }
+
+    .shop-title {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 17px;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
+    }
+
+    .shop-sub {
+      font-size: 12px;
+      color: #8b9bb4;
+    }
+
+    .shop-head-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .shop-coin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      background: rgba(245, 185, 66, 0.12);
+      border: 1px solid rgba(245, 185, 66, 0.38);
+      color: #fef08a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .checkin-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(52, 211, 153, 0.48);
+      background: rgba(16, 185, 129, 0.22);
+      color: #a7f3d0;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .checkin-btn:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.36);
+      transform: translateY(-1px);
+    }
+
+    .checkin-btn.claimed,
+    .checkin-btn:disabled {
+      border-color: rgba(255, 255, 255, 0.12);
+      background: rgba(30, 41, 59, 0.55);
+      color: #8b9bb4;
+      cursor: default;
+      transform: none;
+    }
+
+    .icon-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(30, 41, 59, 0.65);
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-close-btn:hover {
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+    }
+
+    .shop-body {
+      display: grid;
+      grid-template-columns: 224px 1fr;
+      min-height: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    @media (max-width: 700px) {
+      .shop-body {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+      }
+    }
+
+    .shop-preview-col {
+      padding: 18px;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(10, 14, 24, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    @media (max-width: 700px) {
+      .shop-preview-col {
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    #shopPreviewCanvas {
+      width: 156px;
+      height: 174px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .tryon-tag {
+      width: 100%;
+      text-align: center;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #bae6fd;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .shop-tip {
+      font-size: 11px;
+      line-height: 1.45;
+      color: #8b9bb4;
+      text-align: center;
+      margin-top: auto;
+    }
+
+    .shop-catalog-col {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 14px 18px 18px;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .shop-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 4px;
+      border-radius: 10px;
+      background: rgba(10, 14, 24, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      flex-shrink: 0;
+    }
+
+    .shop-tab {
+      border: none;
+      border-radius: 7px;
+      padding: 8px 6px;
+      background: transparent;
+      color: #8b9bb4;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .shop-tab.active {
+      background: rgba(56, 189, 248, 0.2);
+      color: #f8fafc;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
+    }
+
+    #shopStatusMsg {
+      display: none;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    #shopStatusMsg.ok {
+      display: block;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: #a7f3d0;
+    }
+
+    #shopStatusMsg.err {
+      display: block;
+      background: rgba(190, 18, 60, 0.22);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+    }
+
+    #shopGrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .shop-item {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 11px;
+      background: rgba(16, 22, 35, 0.9);
+      border: 1.5px solid rgba(255, 255, 255, 0.09);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .shop-item:hover {
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+
+    .shop-item.previewing {
+      border-color: #38bdf8;
+      background: rgba(14, 42, 68, 0.52);
+    }
+
+    .shop-item.equipped-card {
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+
+    .shop-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .shop-item-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #f1f5f9;
+      line-height: 1.25;
+    }
+
+    .shop-item-price {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      color: #f5b942;
+      white-space: nowrap;
+    }
+
+    .shop-item-price.free {
+      color: #94a3b8;
+    }
+
+    .shop-item-desc {
+      font-size: 11px;
+      line-height: 1.4;
+      color: #8b9bb4;
+    }
+
+    .shop-item-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .shop-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .shop-btn.buy {
+      background: rgba(245, 185, 66, 0.18);
+      border-color: rgba(245, 185, 66, 0.5);
+      color: #fef08a;
+    }
+
+    .shop-btn.buy:hover {
+      background: rgba(245, 185, 66, 0.3);
+    }
+
+    .shop-btn.buy.cant-afford {
+      opacity: 0.55;
+    }
+
+    .shop-btn.equip {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+    }
+
+    .shop-btn.equip:hover {
+      background: rgba(56, 189, 248, 0.34);
+    }
+
+    .shop-btn.equipped {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.42);
+      color: #a7f3d0;
+      cursor: default;
+    }
+
+    #ledgerList {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .ledger-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: rgba(16, 22, 35, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+    }
+
+    .ledger-reason {
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .ledger-meta {
+      font-size: 11px;
+      color: #8b9bb4;
+      margin-top: 2px;
+    }
+
+    .ledger-amt {
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .ledger-amt.pos { color: #34d399; }
+    .ledger-amt.neg { color: #fb7185; }
+
+    .ledger-bal {
+      font-size: 10px;
+      color: #8b9bb4;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      text-align: right;
+    }
+
+    /* ---------------- Collaborative Build Mode Dock & Inspector ---------------- */
+    #buildDock {
+      position: fixed;
+      left: 50%;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: min(820px, calc(100vw - 24px));
+      pointer-events: none;
+      z-index: 35;
+    }
+
+    body.build-mode #buildDock {
+      display: flex;
+    }
+
+    body.build-mode #bottomDock,
+    body.build-mode #touchControls {
+      display: none !important;
+    }
+
+    body.build-mode #officeCanvas {
+      cursor: crosshair;
+    }
+
+    body.build-mode.tool-select #officeCanvas {
+      cursor: grab;
+    }
+
+    body.build-mode.dragging-item #officeCanvas {
+      cursor: grabbing;
+    }
+
+    .build-bar {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 8px 11px;
+      background: rgba(12, 17, 29, 0.92);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 13px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.56);
+    }
+
+    #buildInspector {
+      display: none;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    #buildInspector.show {
+      display: flex;
+    }
+
+    #buildSubOptions {
+      display: none;
+      padding: 6px 10px;
+      border-color: rgba(245, 185, 66, 0.35);
+    }
+
+    #buildSubOptions.show {
+      display: flex;
+    }
+
+    .build-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #38bdf8;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .build-input {
+      width: 158px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: #0b101b;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .build-input:focus {
+      border-color: #38bdf8;
+    }
+
+    .build-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      background: rgba(24, 33, 52, 0.85);
+      color: #cbd5e1;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .build-tool-btn:hover {
+      border-color: rgba(56, 189, 248, 0.6);
+      color: #ffffff;
+    }
+
+    .build-tool-btn.active {
+      border-color: #38bdf8;
+      background: rgba(14, 116, 144, 0.55);
+      color: #ffffff;
+    }
+
+    .build-tool-btn.danger {
+      border-color: rgba(251, 113, 133, 0.42);
+      background: rgba(136, 19, 55, 0.42);
+      color: #fecdd3;
+    }
+
+    .build-tool-btn.danger:hover {
+      border-color: #fb7185;
+      background: rgba(190, 18, 60, 0.58);
+    }
+
+    .build-tool-btn.done-btn {
+      border-color: rgba(52, 211, 153, 0.55);
+      background: rgba(16, 185, 129, 0.25);
+      color: #a7f3d0;
+    }
+
+    .build-tool-btn.done-btn:hover {
+      background: rgba(16, 185, 129, 0.4);
+      color: #ffffff;
+    }
+
+    .build-pill {
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(22, 31, 48, 0.85);
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .build-pill.active {
+      border-color: #f5b942;
+      background: rgba(245, 185, 66, 0.2);
+      color: #fef3c7;
+    }
+
+    .build-divider {
+      width: 1px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.14);
     }
 
     .hud-btn {
@@ -801,15 +1432,23 @@
         <span id="connDot" class="dot"></span>
         <span id="onlineBadge">0 Online</span>
       </div>
-      <div id="coinsPill" class="hud-pill" title="Your office coin balance">
-        <span>🪙</span>
+      <button id="coinsPill" class="hud-pill" type="button" title="Open Pixel Shop & Daily Check-In">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5c0-1 1.1-1.5 2.5-1.5s2.5.5 2.5 1.5-1.1 1.5-2.5 1.5-2.5.5-2.5 1.5 1.1 1.5 2.5 1.5 2.5-.5 2.5-1.5"/></svg>
         <span id="coinsBadge">100</span>
-      </div>
+      </button>
       <div class="hud-pill">
         <span id="zoneBadge">Entrance Elevator</span>
       </div>
     </div>
     <div class="hud-group">
+      <button id="shopBtn" class="hud-btn" type="button" title="Open Pixel Shop">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        Shop
+      </button>
+      <button id="buildToggleBtn" class="hud-btn" type="button" title="Renovate office floorplan (Build Mode)">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Build
+      </button>
       <button id="cameraToggleBtn" class="hud-btn active" type="button" title="Switch camera view">
         🔍 Follow Me
       </button>
@@ -858,6 +1497,95 @@
       <button class="act-btn" data-action="coffee" type="button">☕ Coffee</button>
       <button class="act-btn" data-action="pet_cat" type="button">🐱 Call Cat</button>
       <button class="act-btn" data-action="throw_plane" type="button">✈️ Throw Plane</button>
+    </div>
+  </div>
+
+  <!-- Collaborative Office Architect (Build Mode) Dock -->
+  <div id="buildDock" aria-label="Office Architect Build Mode">
+    <div id="buildInspector" class="build-bar"></div>
+    <div id="buildSubOptions" class="build-bar"></div>
+    <div id="buildPalette" class="build-bar">
+      <button class="build-tool-btn active" data-tool="select" type="button">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 3 14 9-6 1.5L10 20 5 3Z"/></svg>
+        Select / Move
+      </button>
+      <button class="build-tool-btn" data-tool="add_desk" type="button">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="10" rx="2"/><path d="M5 14v6M19 14v6M9 18h6"/></svg>
+        + Desk
+      </button>
+      <button class="build-tool-btn" data-tool="add_plant" type="button">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v-9"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7Z"/><path d="M12 14c0-3.5-2.5-6-6-6 0 3.5 2.5 6 6 6Z"/><path d="M8 20h8"/></svg>
+        + Plant
+      </button>
+      <button class="build-tool-btn" data-tool="add_rug" type="button">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="7" y="9" width="10" height="6" rx="1"/></svg>
+        + Rug
+      </button>
+      <button class="build-tool-btn" data-tool="add_note" type="button">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v10H4z"/><path d="M8 12h8"/></svg>
+        + Sign
+      </button>
+      <span class="build-divider" aria-hidden="true"></span>
+      <button id="buildDoneBtn" class="build-tool-btn done-btn" type="button">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        Done
+      </button>
+    </div>
+  </div>
+
+  <!-- Pixel Shop Modal -->
+  <div id="shopBackdrop" role="dialog" aria-modal="true" aria-labelledby="shopModalTitle">
+    <div class="shop-card">
+      <div class="shop-head">
+        <div class="shop-head-left">
+          <div class="shop-icon-box" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </div>
+          <div>
+            <div id="shopModalTitle" class="shop-title">Pixel Shop</div>
+            <div class="shop-sub">Click any item to try it on live before buying</div>
+          </div>
+        </div>
+        <div class="shop-head-right">
+          <div class="shop-coin-badge" title="Current office coin balance">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5c0-1 1.1-1.5 2.5-1.5s2.5.5 2.5 1.5-1.1 1.5-2.5 1.5-2.5.5-2.5 1.5 1.1 1.5 2.5 1.5 2.5-.5 2.5-1.5"/></svg>
+            <span id="shopCoinsVal">100</span>
+          </div>
+          <button id="checkinBtn" class="checkin-btn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+            <span id="checkinLabel">Daily Check-In (+30)</span>
+          </button>
+          <button id="shopCloseBtn" class="icon-close-btn" type="button" aria-label="Close Pixel Shop">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="shop-body">
+        <div class="shop-preview-col">
+          <canvas id="shopPreviewCanvas" width="156" height="174"></canvas>
+          <div id="tryOnTag" class="tryon-tag">Current Look</div>
+          <div class="preview-controls">
+            <button id="shopTurnBtn" class="mini-btn" type="button">Turn</button>
+            <button id="shopResetPreviewBtn" class="mini-btn" type="button">Reset</button>
+          </div>
+          <div class="shop-tip">
+            Earn +30 coins daily with Check-In and +5 coins every 3 min while working at a desk (up to 60/day).
+          </div>
+        </div>
+
+        <div class="shop-catalog-col">
+          <div id="shopTabs" class="shop-tabs" role="tablist">
+            <button class="shop-tab active" data-tab="outfit" type="button">Outfits</button>
+            <button class="shop-tab" data-tab="accessory" type="button">Accessories</button>
+            <button class="shop-tab" data-tab="trail" type="button">Trails</button>
+            <button class="shop-tab" data-tab="ledger" type="button">Ledger</button>
+          </div>
+          <div id="shopStatusMsg"></div>
+          <div id="shopGrid"></div>
+          <div id="ledgerList"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -953,7 +1681,13 @@
       <div id="editOnlyView" style="display:none; flex-direction:column; gap:14px;">
         <div id="editStudioSlot"></div>
         <div class="studio-footer">
-          <button id="cancelEditBtn" class="secondary-cta" type="button">Cancel</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="cancelEditBtn" class="secondary-cta" type="button">Cancel</button>
+            <button id="editOpenShopBtn" class="secondary-cta" type="button" style="display:inline-flex;align-items:center;gap:6px;">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              Pixel Shop
+            </button>
+          </div>
           <button id="saveAvatarBtn" class="primary-cta" type="button">💾 Save Avatar ✓</button>
         </div>
       </div>
@@ -985,6 +1719,11 @@
           </div>
 
           <div>
+            <span class="field-label">Outfit Style</span>
+            <div id="outfitStyleRow" class="chip-row"></div>
+          </div>
+
+          <div>
             <span class="field-label">Outfit Color</span>
             <div id="shirtColorRow" class="swatch-row"></div>
           </div>
@@ -997,6 +1736,11 @@
           <div>
             <span class="field-label">Accessory</span>
             <div id="accessoryRow" class="chip-row"></div>
+          </div>
+
+          <div>
+            <span class="field-label">Walk Trail</span>
+            <div id="trailRow" class="chip-row"></div>
           </div>
         </div>
       </div>
@@ -1064,17 +1808,22 @@
       const nameInput = document.getElementById('nameInput');
       const hairStyleRow = document.getElementById('hairStyleRow');
       const hairColorRow = document.getElementById('hairColorRow');
+      const outfitStyleRow = document.getElementById('outfitStyleRow');
       const shirtColorRow = document.getElementById('shirtColorRow');
       const skinColorRow = document.getElementById('skinColorRow');
       const accessoryRow = document.getElementById('accessoryRow');
+      const trailRow = document.getElementById('trailRow');
       const turnLeftBtn = document.getElementById('turnLeftBtn');
       const randomBtn = document.getElementById('randomBtn');
+      const editOpenShopBtn = document.getElementById('editOpenShopBtn');
 
       const connDot = document.getElementById('connDot');
       const onlineBadge = document.getElementById('onlineBadge');
       const coinsPill = document.getElementById('coinsPill');
       const coinsBadge = document.getElementById('coinsBadge');
       const zoneBadge = document.getElementById('zoneBadge');
+      const shopBtn = document.getElementById('shopBtn');
+      const buildToggleBtn = document.getElementById('buildToggleBtn');
       const cameraToggleBtn = document.getElementById('cameraToggleBtn');
       const editAvatarBtn = document.getElementById('editAvatarBtn');
       const leaveOfficeBtn = document.getElementById('leaveOfficeBtn');
@@ -1085,6 +1834,28 @@
       const pickerCloseBtn = document.getElementById('pickerCloseBtn');
       const targetList = document.getElementById('targetList');
       const toastEl = document.getElementById('toast');
+
+      // Pixel Shop DOM
+      const shopBackdrop = document.getElementById('shopBackdrop');
+      const shopCloseBtn = document.getElementById('shopCloseBtn');
+      const shopCoinsVal = document.getElementById('shopCoinsVal');
+      const checkinBtn = document.getElementById('checkinBtn');
+      const checkinLabel = document.getElementById('checkinLabel');
+      const shopPreviewCanvas = document.getElementById('shopPreviewCanvas');
+      const shopPreviewCtx = shopPreviewCanvas.getContext('2d');
+      const tryOnTag = document.getElementById('tryOnTag');
+      const shopTurnBtn = document.getElementById('shopTurnBtn');
+      const shopResetPreviewBtn = document.getElementById('shopResetPreviewBtn');
+      const shopTabs = document.getElementById('shopTabs');
+      const shopStatusMsg = document.getElementById('shopStatusMsg');
+      const shopGrid = document.getElementById('shopGrid');
+      const ledgerList = document.getElementById('ledgerList');
+
+      // Collaborative Build Mode DOM
+      const buildInspector = document.getElementById('buildInspector');
+      const buildSubOptions = document.getElementById('buildSubOptions');
+      const buildPalette = document.getElementById('buildPalette');
+      const buildDoneBtn = document.getElementById('buildDoneBtn');
 
       const renderer = new OfficeWorld.OfficeRenderer(canvas);
 
@@ -1136,14 +1907,28 @@
         return arr[Math.floor(Math.random() * arr.length)];
       }
 
+      function getOwnedShopIds() {
+        const set = new Set();
+        if (currentAccount && Array.isArray(currentAccount.inventory)) {
+          for (const item of currentAccount.inventory) {
+            if (item && item.itemId) set.add(item.itemId);
+          }
+        }
+        return set;
+      }
+
       function defaultAvatar() {
+        const freeOutfits = opts.outfitStyles.filter((o) => o.free);
+        const freeAccs = opts.accessories.filter((a) => a.free);
         return {
           name: '',
           hairStyle: randomItem(opts.hairStyles).id,
           hairColor: randomItem(opts.hairColors).hex,
           shirtColor: randomItem(opts.shirtColors).hex,
           skinColor: opts.skinColors[1].hex,
-          accessory: randomItem(opts.accessories).id
+          outfitStyle: randomItem(freeOutfits).id,
+          accessory: randomItem(freeAccs).id,
+          trail: 'none'
         };
       }
 
@@ -1170,7 +1955,9 @@
         hairColor: '#2b1d14',
         shirtColor: '#3b7dd8',
         skinColor: '#f4c7a1',
+        outfitStyle: 'tee',
         accessory: 'none',
+        trail: 'none',
         x: 168,
         y: 440,
         dir: 'right',
@@ -1189,6 +1976,7 @@
           coinsBadge.textContent = String(coins);
           coinsPill.classList.add('show');
           wbCoins.textContent = String(coins);
+          shopCoinsVal.textContent = String(coins);
         }
       }
 
@@ -1267,6 +2055,22 @@
           hairColorRow.appendChild(sw);
         }
 
+        const ownedIds = getOwnedShopIds();
+
+        outfitStyleRow.innerHTML = '';
+        for (const ofst of opts.outfitStyles) {
+          if (!ofst.free && !ownedIds.has(ofst.shopId)) continue;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip-btn' + ((avatarDraft.outfitStyle || 'tee') === ofst.id ? ' selected' : '');
+          btn.textContent = ofst.label;
+          btn.addEventListener('click', () => {
+            avatarDraft.outfitStyle = ofst.id;
+            renderStudioControls();
+          });
+          outfitStyleRow.appendChild(btn);
+        }
+
         shirtColorRow.innerHTML = '';
         for (const sc of opts.shirtColors) {
           const sw = document.createElement('button');
@@ -1297,15 +2101,30 @@
 
         accessoryRow.innerHTML = '';
         for (const ac of opts.accessories) {
+          if (!ac.free && !ownedIds.has(ac.shopId)) continue;
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'chip-btn' + (avatarDraft.accessory === ac.id ? ' selected' : '');
+          btn.className = 'chip-btn' + ((avatarDraft.accessory || 'none') === ac.id ? ' selected' : '');
           btn.textContent = ac.label;
           btn.addEventListener('click', () => {
             avatarDraft.accessory = ac.id;
             renderStudioControls();
           });
           accessoryRow.appendChild(btn);
+        }
+
+        trailRow.innerHTML = '';
+        for (const tr of opts.trails) {
+          if (!tr.free && !ownedIds.has(tr.shopId)) continue;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip-btn' + ((avatarDraft.trail || 'none') === tr.id ? ' selected' : '');
+          btn.textContent = tr.label;
+          btn.addEventListener('click', () => {
+            avatarDraft.trail = tr.id;
+            renderStudioControls();
+          });
+          trailRow.appendChild(btn);
         }
       }
 
@@ -1368,10 +2187,14 @@
         wbCoins.textContent = String(currentAccount.coins ?? 100);
         if (currentAccount.position) {
           const pos = currentAccount.position;
-          const place =
-            pos.state === 'working' && pos.deskId >= 0
-              ? `Desk #${pos.deskId + 1}`
-              : getZoneName(pos.x, pos.y);
+          const deskObj = pos.state === 'working' && pos.deskId >= 0
+            ? OfficeWorld.DESKS.find((d) => d.id === pos.deskId)
+            : null;
+          const place = deskObj
+            ? deskObj.label
+              ? `${deskObj.label}'s desk`
+              : `Desk #${deskObj.id + 1}`
+            : getZoneName(pos.x, pos.y);
           wbResumeHint.textContent = `Will resume right at ${place}.`;
           wbEnterBtn.textContent = 'Continue in Office →';
         } else {
@@ -1440,6 +2263,8 @@
       });
 
       function performLogOut(toastMessage = 'Logged out.') {
+        setBuildMode(false);
+        closeShopModal();
         sessionToken = '';
         setStoredToken('');
         currentAccount = null;
@@ -1594,6 +2419,10 @@
 
       // Top HUD buttons
       cameraToggleBtn.addEventListener('click', () => {
+        if (buildMode) {
+          showToast('Exit Build Mode to switch camera view.');
+          return;
+        }
         cameraMode = cameraMode === 'follow' ? 'full' : 'follow';
         cameraToggleBtn.textContent = cameraMode === 'follow' ? '🔍 Follow Me' : '🗺️ Full Office';
         cameraToggleBtn.classList.toggle('active', cameraMode === 'follow');
@@ -1601,6 +2430,8 @@
 
       leaveOfficeBtn.addEventListener('click', () => {
         if (!hasJoined && !wantsJoin) return;
+        setBuildMode(false);
+        closeShopModal();
         sendWs({ type: 'leave' });
         wantsJoin = false;
         hasJoined = false;
@@ -1613,6 +2444,816 @@
           setModalMode('auth');
         }
         showToast('You clocked out of the office.');
+      });
+
+      // ---------------- Pixel Shop Modal (Try-On, Daily Check-In, Buy, Equip, Ledger) ----------------
+      const COIN_SVG_SM =
+        '<svg class="icon" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true">' +
+        '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5c0-1 1.1-1.5 2.5-1.5s2.5.5 2.5 1.5-1.1 1.5-2.5 1.5-2.5.5-2.5 1.5 1.1 1.5 2.5 1.5 2.5-.5 2.5-1.5"/></svg>';
+      const CHECK_SVG_SM =
+        '<svg class="icon" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+      const STARTER_ITEMS_BY_TAB = {
+        outfit: [
+          { id: 'free_outfit_tee', itemType: 'outfit', value: 'tee', name: 'Crew Tee', price: 0, free: true, description: 'Classic everyday crew-neck office shirt.' },
+          { id: 'free_outfit_hoodie', itemType: 'outfit', value: 'hoodie', name: 'Hoodie', price: 0, free: true, description: 'Cozy sweatshirt with drawstrings and front pocket.' },
+          { id: 'free_outfit_shirt', itemType: 'outfit', value: 'shirt', name: 'Office Shirt', price: 0, free: true, description: 'Collared button-up shirt with tie and ID badge.' }
+        ],
+        accessory: [
+          { id: 'free_acc_none', itemType: 'accessory', value: 'none', name: 'None', price: 0, free: true, description: 'Clean natural look without headwear or eyewear.' },
+          { id: 'free_acc_glasses', itemType: 'accessory', value: 'glasses', name: 'Glasses', price: 0, free: true, description: 'Crisp studio frames for long focus blocks.' },
+          { id: 'free_acc_headphones', itemType: 'accessory', value: 'headphones', name: 'Headphones', price: 0, free: true, description: 'Over-ear wireless studio headphones.' },
+          { id: 'free_acc_cat_ears', itemType: 'accessory', value: 'cat_ears', name: 'Cat Ears', price: 0, free: true, description: 'Playful pixel cat-ear headband.' },
+          { id: 'free_acc_cap', itemType: 'accessory', value: 'cap', name: 'Cap', price: 0, free: true, description: 'Classic casual office cap.' }
+        ],
+        trail: [
+          { id: 'free_trail_none', itemType: 'trail', value: 'none', name: 'None', price: 0, free: true, description: 'Standard quiet footsteps.' }
+        ]
+      };
+
+      let shopState = {
+        coins: 100,
+        checkedInToday: false,
+        dailyReward: 30,
+        items: [],
+        ledger: []
+      };
+      let shopActiveTab = 'outfit';
+      let shopPreviewDirIdx = 0;
+      let shopPreviewOverride = null; // { itemType, value, name }
+      let shopBusy = false;
+
+      function getShopPreviewAvatar() {
+        const base = currentAccount && currentAccount.avatar ? { ...currentAccount.avatar } : { ...localPlayer };
+        if (shopPreviewOverride) {
+          if (shopPreviewOverride.itemType === 'outfit') base.outfitStyle = shopPreviewOverride.value;
+          else if (shopPreviewOverride.itemType === 'accessory') base.accessory = shopPreviewOverride.value;
+          else if (shopPreviewOverride.itemType === 'trail') base.trail = shopPreviewOverride.value;
+        }
+        return base;
+      }
+
+      function setShopMessage(text, kind) {
+        shopStatusMsg.className = kind ? kind : '';
+        shopStatusMsg.textContent = text || '';
+      }
+
+      function updateCheckinButtonUI() {
+        const claimed = Boolean(shopState.checkedInToday);
+        checkinBtn.disabled = claimed;
+        checkinBtn.classList.toggle('claimed', claimed);
+        checkinLabel.textContent = claimed
+          ? 'Checked In Today'
+          : `Daily Check-In (+${shopState.dailyReward || 30})`;
+      }
+
+      function formatLedgerReason(reason, metadata) {
+        if (reason === 'starter_bonus') return 'Starter Bonus';
+        if (reason === 'daily_checkin') return 'Daily Check-In';
+        if (reason === 'desk_work') return 'Desk Focus Reward';
+        if (reason === 'shop_purchase') {
+          return metadata && metadata.name ? `Purchased ${metadata.name}` : 'Shop Purchase';
+        }
+        if (reason === 'tip_sent') return metadata && metadata.to ? `Tip sent to @${metadata.to}` : 'Tip Sent';
+        if (reason === 'tip_received') return metadata && metadata.from ? `Tip from @${metadata.from}` : 'Tip Received';
+        return String(reason || 'Adjustment').replace(/_/g, ' ');
+      }
+
+      function isItemCurrentlyEquipped(item) {
+        const av = currentAccount && currentAccount.avatar ? currentAccount.avatar : localPlayer;
+        if (item.itemType === 'outfit') return (av.outfitStyle || 'tee') === item.value;
+        if (item.itemType === 'accessory') return (av.accessory || 'none') === item.value;
+        if (item.itemType === 'trail') return (av.trail || 'none') === item.value;
+        return false;
+      }
+
+      function renderShopContent() {
+        shopCoinsVal.textContent = String(shopState.coins);
+        updateCoinsUI(shopState.coins);
+        updateCheckinButtonUI();
+
+        tryOnTag.textContent = shopPreviewOverride
+          ? `Try On: ${shopPreviewOverride.name}`
+          : 'Current Look';
+
+        const tabBtns = shopTabs.querySelectorAll('.shop-tab');
+        tabBtns.forEach((b) => b.classList.toggle('active', b.dataset.tab === shopActiveTab));
+
+        if (shopActiveTab === 'ledger') {
+          shopGrid.style.display = 'none';
+          ledgerList.style.display = 'flex';
+          ledgerList.innerHTML = '';
+          if (!shopState.ledger || shopState.ledger.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'hint-text';
+            empty.style.padding = '16px 4px';
+            empty.textContent = 'No coin transactions recorded yet.';
+            ledgerList.appendChild(empty);
+            return;
+          }
+          for (const entry of shopState.ledger) {
+            const row = document.createElement('div');
+            row.className = 'ledger-row';
+            const sign = entry.delta >= 0 ? '+' : '';
+            const cls = entry.delta >= 0 ? 'pos' : 'neg';
+            const when = entry.createdAt ? new Date(entry.createdAt).toLocaleString() : '';
+            row.innerHTML =
+              `<div>` +
+              `<div class="ledger-reason">${escapeHtml(formatLedgerReason(entry.reason, entry.metadata))}</div>` +
+              `<div class="ledger-meta">${escapeHtml(when)}</div>` +
+              `</div>` +
+              `<div>` +
+              `<div class="ledger-amt ${cls}">${sign}${entry.delta}</div>` +
+              `<div class="ledger-bal">Bal ${entry.balanceAfter}</div>` +
+              `</div>`;
+            ledgerList.appendChild(row);
+          }
+          return;
+        }
+
+        ledgerList.style.display = 'none';
+        shopGrid.style.display = 'grid';
+        shopGrid.innerHTML = '';
+
+        const starters = (STARTER_ITEMS_BY_TAB[shopActiveTab] || []).map((st) => ({
+          ...st,
+          owned: true,
+          equipped: isItemCurrentlyEquipped(st)
+        }));
+        const paid = (shopState.items || [])
+          .filter((it) => it.itemType === shopActiveTab)
+          .map((it) => ({ ...it, equipped: isItemCurrentlyEquipped(it) }));
+        const combined = [...starters, ...paid];
+
+        for (const item of combined) {
+          const isPreviewing =
+            shopPreviewOverride &&
+            shopPreviewOverride.itemType === item.itemType &&
+            shopPreviewOverride.value === item.value;
+
+          const card = document.createElement('div');
+          card.className =
+            'shop-item' +
+            (isPreviewing ? ' previewing' : '') +
+            (item.equipped ? ' equipped-card' : '');
+
+          const priceHtml = item.free
+            ? `<span class="shop-item-price free">Starter</span>`
+            : `<span class="shop-item-price">${COIN_SVG_SM}${item.price}</span>`;
+
+          let actionBtnHtml = '';
+          if (item.equipped) {
+            actionBtnHtml = `<button class="shop-btn equipped" type="button" disabled>${CHECK_SVG_SM}Equipped</button>`;
+          } else if (item.owned || item.free) {
+            actionBtnHtml = `<button class="shop-btn equip" type="button">Equip</button>`;
+          } else {
+            const cantAfford = shopState.coins < item.price;
+            actionBtnHtml = `<button class="shop-btn buy${cantAfford ? ' cant-afford' : ''}" type="button">Buy for ${item.price}</button>`;
+          }
+
+          card.innerHTML =
+            `<div>` +
+            `<div class="shop-item-top">` +
+            `<div class="shop-item-name">${escapeHtml(item.name)}</div>` +
+            priceHtml +
+            `</div>` +
+            `<div class="shop-item-desc" style="margin-top:5px;">${escapeHtml(item.description || '')}</div>` +
+            `</div>` +
+            `<div class="shop-item-actions">${actionBtnHtml}</div>`;
+
+          // Clicking anywhere on card triggers live Try On preview
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('.shop-btn')) return;
+            shopPreviewOverride = { itemType: item.itemType, value: item.value, name: item.name };
+            renderShopContent();
+          });
+
+          const btn = card.querySelector('.shop-btn');
+          if (btn && !item.equipped) {
+            btn.addEventListener('click', async (e) => {
+              e.stopPropagation();
+              shopPreviewOverride = { itemType: item.itemType, value: item.value, name: item.name };
+              if (item.owned || item.free) {
+                await equipShopItem(item);
+              } else {
+                await buyShopItem(item);
+              }
+            });
+          }
+
+          shopGrid.appendChild(card);
+        }
+      }
+
+      async function loadShopCatalog() {
+        if (!sessionToken) return;
+        try {
+          const res = await fetch('/api/shop/catalog', {
+            headers: { Authorization: `Bearer ${sessionToken}` },
+            cache: 'no-store'
+          });
+          if (!res.ok) return;
+          const data = await res.json();
+          shopState = {
+            coins: data.coins,
+            checkedInToday: Boolean(data.checkedInToday),
+            dailyReward: data.dailyReward || 30,
+            items: Array.isArray(data.items) ? data.items : [],
+            ledger: Array.isArray(data.ledger) ? data.ledger : []
+          };
+          if (currentAccount && data.avatar) {
+            currentAccount.avatar = { ...data.avatar };
+            currentAccount.coins = data.coins;
+          }
+          renderShopContent();
+        } catch {
+          setShopMessage('Could not load shop catalog.', 'err');
+        }
+      }
+
+      async function openShopModal() {
+        if (!sessionToken || !currentAccount) {
+          showToast('Log in first to open the Pixel Shop.');
+          return;
+        }
+        planePicker.classList.remove('open');
+        setBuildMode(false);
+        studioBackdrop.classList.add('hidden');
+        setShopMessage('', '');
+        shopPreviewOverride = null;
+        shopBackdrop.classList.add('open');
+        renderShopContent();
+        await loadShopCatalog();
+      }
+
+      function closeShopModal() {
+        shopBackdrop.classList.remove('open');
+        shopPreviewOverride = null;
+      }
+
+      async function buyShopItem(item) {
+        if (shopBusy || !sessionToken) return;
+        shopBusy = true;
+        setShopMessage('', '');
+        try {
+          const res = await fetch('/api/shop/buy', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${sessionToken}`
+            },
+            body: JSON.stringify({ itemId: item.id })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            setShopMessage(data.error || 'Could not complete purchase.', 'err');
+            return;
+          }
+          if (currentAccount) {
+            currentAccount.coins = data.coins;
+            if (Array.isArray(data.inventory)) currentAccount.inventory = data.inventory;
+          }
+          updateCoinsUI(data.coins);
+          setShopMessage(`Purchased ${item.name}. Click Equip to wear it now.`, 'ok');
+          await loadShopCatalog();
+        } catch {
+          setShopMessage('Network error while purchasing item.', 'err');
+        } finally {
+          shopBusy = false;
+        }
+      }
+
+      async function equipShopItem(item) {
+        if (shopBusy || !sessionToken) return;
+        shopBusy = true;
+        setShopMessage('', '');
+        try {
+          const res = await fetch('/api/shop/equip', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${sessionToken}`
+            },
+            body: JSON.stringify({ itemType: item.itemType, value: item.value })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            setShopMessage(data.error || 'Could not equip item.', 'err');
+            return;
+          }
+          if (data.avatar) {
+            if (currentAccount) currentAccount.avatar = { ...data.avatar };
+            avatarDraft = { ...data.avatar };
+            Object.assign(localPlayer, data.avatar);
+          }
+          if (Array.isArray(data.inventory) && currentAccount) {
+            currentAccount.inventory = data.inventory;
+          }
+          shopPreviewOverride = null;
+          setShopMessage(`Equipped ${item.name}.`, 'ok');
+          renderShopContent();
+        } catch {
+          setShopMessage('Network error while equipping item.', 'err');
+        } finally {
+          shopBusy = false;
+        }
+      }
+
+      checkinBtn.addEventListener('click', async () => {
+        if (shopBusy || !sessionToken || shopState.checkedInToday) return;
+        shopBusy = true;
+        setShopMessage('', '');
+        try {
+          const res = await fetch('/api/coins/checkin', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${sessionToken}` }
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            setShopMessage(data.error || 'Check-in failed.', 'err');
+            return;
+          }
+          shopState.checkedInToday = true;
+          shopState.coins = data.coins;
+          if (currentAccount) currentAccount.coins = data.coins;
+          updateCoinsUI(data.coins);
+          if (data.claimed) {
+            setShopMessage(`Daily check-in claimed: +${data.reward} coins added to your balance.`, 'ok');
+            showToast(`+${data.reward} coins from Daily Check-In`);
+          } else {
+            setShopMessage('Already checked in today.', 'ok');
+          }
+          await loadShopCatalog();
+        } catch {
+          setShopMessage('Network error during daily check-in.', 'err');
+        } finally {
+          shopBusy = false;
+        }
+      });
+
+      shopBtn.addEventListener('click', openShopModal);
+      coinsPill.addEventListener('click', openShopModal);
+      editOpenShopBtn.addEventListener('click', openShopModal);
+      shopCloseBtn.addEventListener('click', closeShopModal);
+      shopBackdrop.addEventListener('click', (e) => {
+        if (e.target === shopBackdrop) closeShopModal();
+      });
+      shopTurnBtn.addEventListener('click', () => {
+        shopPreviewDirIdx = (shopPreviewDirIdx + 1) % previewDirs.length;
+      });
+      shopResetPreviewBtn.addEventListener('click', () => {
+        shopPreviewOverride = null;
+        renderShopContent();
+      });
+      shopTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('.shop-tab');
+        if (!btn) return;
+        shopActiveTab = btn.dataset.tab;
+        setShopMessage('', '');
+        renderShopContent();
+      });
+
+      // ---------------- Collaborative Office Architect (Build Mode) ----------------
+      const DESK_DIRS = ['down', 'right', 'up', 'left'];
+      const PLANT_VARIANTS = [
+        { id: 'tall', label: 'Tall Ficus' },
+        { id: 'round', label: 'Monstera' },
+        { id: 'cactus', label: 'Cactus' }
+      ];
+      const RUG_VARIANTS = [
+        { id: 'sage', label: 'Sage' },
+        { id: 'terracotta', label: 'Terracotta' },
+        { id: 'teal', label: 'Teal' },
+        { id: 'indigo', label: 'Indigo' }
+      ];
+      const NOTE_STYLES = [
+        { id: 'dark', label: 'Dark' },
+        { id: 'amber', label: 'Amber' },
+        { id: 'cyan', label: 'Cyan' }
+      ];
+      const ROTATE_SVG =
+        '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
+      const TRASH_SVG =
+        '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>';
+
+      let buildMode = false;
+      let prevCameraModeBeforeBuild = 'follow';
+      let buildTool = 'select'; // 'select' | 'add_desk' | 'add_plant' | 'add_rug' | 'add_note'
+      let buildOpts = {
+        deskDir: 'down',
+        plantVariant: 'tall',
+        rugVariant: 'sage',
+        rugWide: false,
+        noteText: 'TEAM POD',
+        noteStyle: 'dark'
+      };
+      let selectedItem = null; // { kind: 'desk'|'plant'|'rug'|'note', id }
+      let buildHoverGhost = null;
+      let dragState = null; // { kind, id, offsetX, offsetY, startX, startY, curX, curY, meta }
+
+      function snap20(v) {
+        return Math.round(v / 20) * 20;
+      }
+
+      function findSelectedObject() {
+        if (!selectedItem) return null;
+        if (selectedItem.kind === 'desk') {
+          return OfficeWorld.DESKS.find((d) => d.id === selectedItem.id) || null;
+        }
+        if (selectedItem.kind === 'plant' || selectedItem.kind === 'rug') {
+          return OfficeWorld.LAYOUT_EXTRAS.decor.find(
+            (d) => d.id === selectedItem.id && d.kind === selectedItem.kind
+          ) || null;
+        }
+        if (selectedItem.kind === 'note') {
+          return OfficeWorld.LAYOUT_EXTRAS.notes.find((n) => n.id === selectedItem.id) || null;
+        }
+        return null;
+      }
+
+      function syncBuildOverlay() {
+        if (!buildMode) {
+          renderer.setBuildOverlay(null);
+          return;
+        }
+        renderer.setBuildOverlay({
+          active: true,
+          selected: selectedItem,
+          hoverGhost: buildHoverGhost
+        });
+      }
+
+      async function sendLayoutAction(payload) {
+        if (!sessionToken) return null;
+        try {
+          const res = await fetch('/api/layout/action', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${sessionToken}`
+            },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showToast(data.error || 'Could not update office layout.');
+            return null;
+          }
+          if (data.layout && typeof OfficeWorld.applyLayout === 'function') {
+            OfficeWorld.applyLayout(data.layout);
+          }
+          renderBuildInspector();
+          syncBuildOverlay();
+          return data;
+        } catch {
+          showToast('Network error updating office layout.');
+          return null;
+        }
+      }
+
+      function renderBuildSubOptions() {
+        buildSubOptions.innerHTML = '';
+        if (!buildMode || buildTool === 'select') {
+          buildSubOptions.classList.remove('show');
+          return;
+        }
+        buildSubOptions.classList.add('show');
+
+        if (buildTool === 'add_desk') {
+          const lbl = document.createElement('span');
+          lbl.className = 'build-tag';
+          lbl.textContent = 'Desk Facing (R)';
+          buildSubOptions.appendChild(lbl);
+          for (const dir of DESK_DIRS) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'build-pill' + (buildOpts.deskDir === dir ? ' active' : '');
+            b.textContent = dir.charAt(0).toUpperCase() + dir.slice(1);
+            b.addEventListener('click', () => {
+              buildOpts.deskDir = dir;
+              if (buildHoverGhost && buildHoverGhost.kind === 'desk') buildHoverGhost.sitDir = dir;
+              renderBuildSubOptions();
+              syncBuildOverlay();
+            });
+            buildSubOptions.appendChild(b);
+          }
+        } else if (buildTool === 'add_plant') {
+          const lbl = document.createElement('span');
+          lbl.className = 'build-tag';
+          lbl.textContent = 'Plant Style';
+          buildSubOptions.appendChild(lbl);
+          for (const pv of PLANT_VARIANTS) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'build-pill' + (buildOpts.plantVariant === pv.id ? ' active' : '');
+            b.textContent = pv.label;
+            b.addEventListener('click', () => {
+              buildOpts.plantVariant = pv.id;
+              renderBuildSubOptions();
+            });
+            buildSubOptions.appendChild(b);
+          }
+        } else if (buildTool === 'add_rug') {
+          const lbl = document.createElement('span');
+          lbl.className = 'build-tag';
+          lbl.textContent = 'Rug Color';
+          buildSubOptions.appendChild(lbl);
+          for (const rv of RUG_VARIANTS) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'build-pill' + (buildOpts.rugVariant === rv.id ? ' active' : '');
+            b.textContent = rv.label;
+            b.addEventListener('click', () => {
+              buildOpts.rugVariant = rv.id;
+              renderBuildSubOptions();
+            });
+            buildSubOptions.appendChild(b);
+          }
+          const div = document.createElement('span');
+          div.className = 'build-divider';
+          buildSubOptions.appendChild(div);
+          const szBtn = document.createElement('button');
+          szBtn.type = 'button';
+          szBtn.className = 'build-pill' + (buildOpts.rugWide ? ' active' : '');
+          szBtn.textContent = buildOpts.rugWide ? 'Wide (240x180)' : 'Compact (120x100)';
+          szBtn.addEventListener('click', () => {
+            buildOpts.rugWide = !buildOpts.rugWide;
+            renderBuildSubOptions();
+          });
+          buildSubOptions.appendChild(szBtn);
+        } else if (buildTool === 'add_note') {
+          const lbl = document.createElement('span');
+          lbl.className = 'build-tag';
+          lbl.textContent = 'Sign Text';
+          buildSubOptions.appendChild(lbl);
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.maxLength = 24;
+          inp.className = 'build-input';
+          inp.placeholder = 'e.g. BACKEND TEAM';
+          inp.value = buildOpts.noteText;
+          inp.addEventListener('input', () => {
+            buildOpts.noteText = inp.value;
+          });
+          buildSubOptions.appendChild(inp);
+          for (const st of NOTE_STYLES) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'build-pill' + (buildOpts.noteStyle === st.id ? ' active' : '');
+            b.textContent = st.label;
+            b.addEventListener('click', () => {
+              buildOpts.noteStyle = st.id;
+              renderBuildSubOptions();
+            });
+            buildSubOptions.appendChild(b);
+          }
+        }
+      }
+
+      function renderBuildInspector() {
+        buildInspector.innerHTML = '';
+        if (!buildMode || !selectedItem) {
+          buildInspector.classList.remove('show');
+          return;
+        }
+        const obj = findSelectedObject();
+        if (!obj) {
+          selectedItem = null;
+          buildInspector.classList.remove('show');
+          syncBuildOverlay();
+          return;
+        }
+
+        buildInspector.classList.add('show');
+
+        if (selectedItem.kind === 'desk') {
+          const tag = document.createElement('span');
+          tag.className = 'build-tag';
+          tag.textContent = `Desk #${obj.id + 1}`;
+          buildInspector.appendChild(tag);
+
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.maxLength = 18;
+          inp.className = 'build-input';
+          inp.placeholder = 'Teammate nameplate...';
+          inp.value = obj.label || '';
+          buildInspector.appendChild(inp);
+
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'build-tool-btn active';
+          saveBtn.textContent = 'Save Name';
+          const commitName = () => sendLayoutAction({ action: 'update_desk', id: obj.id, label: inp.value.trim() });
+          saveBtn.addEventListener('click', commitName);
+          inp.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter') {
+              ev.preventDefault();
+              commitName();
+              inp.blur();
+            }
+          });
+          buildInspector.appendChild(saveBtn);
+
+          const rotBtn = document.createElement('button');
+          rotBtn.type = 'button';
+          rotBtn.className = 'build-tool-btn';
+          rotBtn.innerHTML = `${ROTATE_SVG}Rotate (R)`;
+          rotBtn.addEventListener('click', () => rotateSelectedDesk());
+          buildInspector.appendChild(rotBtn);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'build-tool-btn danger';
+          delBtn.innerHTML = `${TRASH_SVG}Delete`;
+          delBtn.addEventListener('click', () => deleteSelectedItem());
+          buildInspector.appendChild(delBtn);
+        } else if (selectedItem.kind === 'plant') {
+          const curVar = PLANT_VARIANTS.find((v) => v.id === obj.variant) || PLANT_VARIANTS[0];
+          const tag = document.createElement('span');
+          tag.className = 'build-tag';
+          tag.textContent = `Plant: ${curVar.label}`;
+          buildInspector.appendChild(tag);
+
+          const cycBtn = document.createElement('button');
+          cycBtn.type = 'button';
+          cycBtn.className = 'build-tool-btn';
+          cycBtn.innerHTML = `${ROTATE_SVG}Cycle Style`;
+          cycBtn.addEventListener('click', () => {
+            const idx = PLANT_VARIANTS.findIndex((v) => v.id === obj.variant);
+            const nextVar = PLANT_VARIANTS[(idx + 1) % PLANT_VARIANTS.length].id;
+            sendLayoutAction({ action: 'move_decor', id: obj.id, variant: nextVar });
+          });
+          buildInspector.appendChild(cycBtn);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'build-tool-btn danger';
+          delBtn.innerHTML = `${TRASH_SVG}Delete`;
+          delBtn.addEventListener('click', () => deleteSelectedItem());
+          buildInspector.appendChild(delBtn);
+        } else if (selectedItem.kind === 'rug') {
+          const isWide = obj.w >= 180;
+          const tag = document.createElement('span');
+          tag.className = 'build-tag';
+          tag.textContent = `Rug: ${obj.variant}`;
+          buildInspector.appendChild(tag);
+
+          const szBtn = document.createElement('button');
+          szBtn.type = 'button';
+          szBtn.className = 'build-tool-btn';
+          szBtn.textContent = isWide ? 'Switch to Compact' : 'Switch to Wide';
+          szBtn.addEventListener('click', () => {
+            const nextW = isWide ? 120 : 240;
+            const nextH = isWide ? 100 : 180;
+            sendLayoutAction({ action: 'move_decor', id: obj.id, w: nextW, h: nextH });
+          });
+          buildInspector.appendChild(szBtn);
+
+          const colBtn = document.createElement('button');
+          colBtn.type = 'button';
+          colBtn.className = 'build-tool-btn';
+          colBtn.innerHTML = `${ROTATE_SVG}Color`;
+          colBtn.addEventListener('click', () => {
+            const idx = RUG_VARIANTS.findIndex((v) => v.id === obj.variant);
+            const nextCol = RUG_VARIANTS[(idx + 1) % RUG_VARIANTS.length].id;
+            sendLayoutAction({ action: 'move_decor', id: obj.id, variant: nextCol });
+          });
+          buildInspector.appendChild(colBtn);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'build-tool-btn danger';
+          delBtn.innerHTML = `${TRASH_SVG}Delete`;
+          delBtn.addEventListener('click', () => deleteSelectedItem());
+          buildInspector.appendChild(delBtn);
+        } else if (selectedItem.kind === 'note') {
+          const tag = document.createElement('span');
+          tag.className = 'build-tag';
+          tag.textContent = 'Team Sign';
+          buildInspector.appendChild(tag);
+
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.maxLength = 24;
+          inp.className = 'build-input';
+          inp.value = obj.text || '';
+          buildInspector.appendChild(inp);
+
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'build-tool-btn active';
+          saveBtn.textContent = 'Save Label';
+          const commitSign = () => sendLayoutAction({ action: 'update_note', id: obj.id, text: inp.value.trim() || 'TEAM ZONE' });
+          saveBtn.addEventListener('click', commitSign);
+          inp.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter') {
+              ev.preventDefault();
+              commitSign();
+              inp.blur();
+            }
+          });
+          buildInspector.appendChild(saveBtn);
+
+          const styleBtn = document.createElement('button');
+          styleBtn.type = 'button';
+          styleBtn.className = 'build-tool-btn';
+          styleBtn.innerHTML = `${ROTATE_SVG}Style`;
+          styleBtn.addEventListener('click', () => {
+            const idx = NOTE_STYLES.findIndex((s) => s.id === obj.style);
+            const nextStyle = NOTE_STYLES[(idx + 1) % NOTE_STYLES.length].id;
+            sendLayoutAction({ action: 'update_note', id: obj.id, style: nextStyle });
+          });
+          buildInspector.appendChild(styleBtn);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'build-tool-btn danger';
+          delBtn.innerHTML = `${TRASH_SVG}Delete`;
+          delBtn.addEventListener('click', () => deleteSelectedItem());
+          buildInspector.appendChild(delBtn);
+        }
+      }
+
+      async function rotateSelectedDesk() {
+        if (!selectedItem || selectedItem.kind !== 'desk') return;
+        const obj = findSelectedObject();
+        if (!obj) return;
+        const idx = DESK_DIRS.indexOf(obj.sitDir || 'down');
+        const nextDir = DESK_DIRS[(idx + 1) % DESK_DIRS.length];
+        await sendLayoutAction({ action: 'update_desk', id: obj.id, sitDir: nextDir });
+      }
+
+      async function deleteSelectedItem() {
+        if (!selectedItem) return;
+        const target = { ...selectedItem };
+        selectedItem = null;
+        buildHoverGhost = null;
+        renderBuildInspector();
+        syncBuildOverlay();
+        if (target.kind === 'desk') {
+          await sendLayoutAction({ action: 'delete_desk', id: target.id });
+        } else if (target.kind === 'plant' || target.kind === 'rug') {
+          await sendLayoutAction({ action: 'delete_decor', id: target.id });
+        } else if (target.kind === 'note') {
+          await sendLayoutAction({ action: 'delete_note', id: target.id });
+        }
+      }
+
+      function setBuildTool(tool) {
+        buildTool = tool;
+        buildHoverGhost = null;
+        dragState = null;
+        if (tool !== 'select') selectedItem = null;
+        document.body.classList.toggle('tool-select', buildMode && buildTool === 'select');
+        buildPalette.querySelectorAll('.build-tool-btn[data-tool]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.tool === buildTool);
+        });
+        renderBuildSubOptions();
+        renderBuildInspector();
+        syncBuildOverlay();
+      }
+
+      function setBuildMode(enabled) {
+        const next = Boolean(enabled);
+        if (next === buildMode) return;
+        if (next && (!sessionToken || !hasJoined)) {
+          showToast('Enter the office first to renovate the floorplan.');
+          return;
+        }
+        buildMode = next;
+        document.body.classList.toggle('build-mode', buildMode);
+        buildToggleBtn.classList.toggle('build-on', buildMode);
+
+        if (buildMode) {
+          closeShopModal();
+          planePicker.classList.remove('open');
+          walkPath = [];
+          prevCameraModeBeforeBuild = cameraMode;
+          cameraMode = 'full';
+          cameraToggleBtn.textContent = '🗺️ Full Office';
+          cameraToggleBtn.classList.remove('active');
+          setBuildTool('select');
+          showToast('Build Mode: click items to drag, rename, rotate (R), or place new ones.');
+        } else {
+          selectedItem = null;
+          buildHoverGhost = null;
+          dragState = null;
+          document.body.classList.remove('tool-select', 'dragging-item');
+          cameraMode = prevCameraModeBeforeBuild;
+          cameraToggleBtn.textContent = cameraMode === 'follow' ? '🔍 Follow Me' : '🗺️ Full Office';
+          cameraToggleBtn.classList.toggle('active', cameraMode === 'follow');
+          renderBuildSubOptions();
+          renderBuildInspector();
+          syncBuildOverlay();
+        }
+      }
+
+      buildToggleBtn.addEventListener('click', () => setBuildMode(!buildMode));
+      buildDoneBtn.addEventListener('click', () => setBuildMode(false));
+      buildPalette.addEventListener('click', (e) => {
+        const btn = e.target.closest('.build-tool-btn[data-tool]');
+        if (!btn) return;
+        setBuildTool(btn.dataset.tool);
       });
 
       // ---------------- WebSocket with Auto-Reconnect ----------------
@@ -1688,6 +3329,9 @@
               updateCoinsUI(msg.coins);
               if (currentAccount) currentAccount.coins = msg.coins;
             }
+            if (Array.isArray(msg.inventory) && currentAccount) {
+              currentAccount.inventory = msg.inventory;
+            }
             const firstSync = !isSynced;
             if (firstSync && msg.player) {
               Object.assign(localPlayer, msg.player);
@@ -1706,12 +3350,44 @@
             }
           } else if (msg.type === 'account_update') {
             if (typeof msg.coins === 'number') {
+              const prevCoins = currentAccount ? currentAccount.coins : null;
               updateCoinsUI(msg.coins);
               if (currentAccount) currentAccount.coins = msg.coins;
+              shopState.coins = msg.coins;
+              if (prevCoins !== null && msg.coins > prevCoins && !shopBackdrop.classList.contains('open')) {
+                showToast(`+${msg.coins - prevCoins} coins earned`);
+              }
+            }
+            if (Array.isArray(msg.inventory) && currentAccount) {
+              currentAccount.inventory = msg.inventory;
             }
             if (msg.avatar) {
               if (currentAccount) currentAccount.avatar = { ...msg.avatar };
               Object.assign(localPlayer, msg.avatar);
+            }
+            if (shopBackdrop.classList.contains('open')) {
+              loadShopCatalog();
+            } else if (!studioBackdrop.classList.contains('hidden') && currentModalMode === 'editOnly') {
+              renderStudioControls();
+            }
+          } else if (msg.type === 'layout_update') {
+            if (msg.layout && typeof OfficeWorld.applyLayout === 'function') {
+              OfficeWorld.applyLayout(msg.layout);
+            }
+            // Stand up local player cleanly if their seated desk was moved or removed
+            if (localPlayer.state === 'working' && localPlayer.deskId >= 0) {
+              const desk = OfficeWorld.DESKS.find((d) => d.id === localPlayer.deskId);
+              if (!desk || Math.hypot(localPlayer.x - desk.chairX, localPlayer.y - desk.chairY) > 20) {
+                localPlayer.deskId = -1;
+                localPlayer.state = 'idle';
+              }
+            }
+            if (buildMode) {
+              renderBuildInspector();
+              syncBuildOverlay();
+            }
+            if (msg.summary && msg.actorName !== localPlayer.name) {
+              showToast(msg.summary);
             }
           } else if (msg.type === 'auth_error') {
             wantsJoin = false;
@@ -1790,12 +3466,65 @@
       let ignoreDeskId = -1;
       let ignoreDeskUntil = 0;
 
+      function isTextInputFocused() {
+        const el = document.activeElement;
+        return Boolean(el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA'));
+      }
+
       function isModalOrTyping() {
-        return !studioBackdrop.classList.contains('hidden') || document.activeElement === chatInput;
+        return (
+          !studioBackdrop.classList.contains('hidden') ||
+          shopBackdrop.classList.contains('open') ||
+          buildMode ||
+          isTextInputFocused()
+        );
       }
 
       window.addEventListener('keydown', (e) => {
+        if (shopBackdrop.classList.contains('open')) {
+          if (e.key === 'Escape') closeShopModal();
+          return;
+        }
         if (!studioBackdrop.classList.contains('hidden')) return;
+
+        if (buildMode) {
+          if (isTextInputFocused()) {
+            if (e.key === 'Escape') document.activeElement.blur();
+            return;
+          }
+          if (e.key === 'Escape') {
+            if (selectedItem) {
+              selectedItem = null;
+              renderBuildInspector();
+              syncBuildOverlay();
+            } else {
+              setBuildMode(false);
+            }
+            return;
+          }
+          const k = e.key.toLowerCase();
+          if (k === 'r') {
+            e.preventDefault();
+            if (selectedItem && selectedItem.kind === 'desk') {
+              rotateSelectedDesk();
+            } else if (buildTool === 'add_desk') {
+              const idx = DESK_DIRS.indexOf(buildOpts.deskDir);
+              buildOpts.deskDir = DESK_DIRS[(idx + 1) % DESK_DIRS.length];
+              if (buildHoverGhost && buildHoverGhost.kind === 'desk') {
+                buildHoverGhost.sitDir = buildOpts.deskDir;
+              }
+              renderBuildSubOptions();
+              syncBuildOverlay();
+            }
+            return;
+          }
+          if ((e.key === 'Delete' || e.key === 'Backspace') && selectedItem) {
+            e.preventDefault();
+            deleteSelectedItem();
+            return;
+          }
+          return;
+        }
 
         if (e.key === 'Escape') {
           planePicker.classList.remove('open');
@@ -1803,13 +3532,13 @@
           return;
         }
 
-        if (e.key === 'Enter' && document.activeElement !== chatInput) {
+        if (e.key === 'Enter' && !isTextInputFocused()) {
           e.preventDefault();
           chatInput.focus();
           return;
         }
 
-        if (document.activeElement === chatInput) return;
+        if (isTextInputFocused()) return;
 
         const k = e.key.toLowerCase();
         if (k === 'w' || e.key === 'ArrowUp') { keys.up = true; e.preventDefault(); }
@@ -1869,15 +3598,153 @@
       dpadEl.addEventListener('pointerup', clearDpad);
       dpadEl.addEventListener('pointercancel', clearDpad);
 
-      // Click / Tap on Floor for A* Click-to-Walk Pathing
-      canvas.addEventListener('pointerdown', (e) => {
-        if (!hasJoined || !isSynced || !studioBackdrop.classList.contains('hidden')) return;
+      function computePlacementGhost(worldPt) {
+        if (buildTool === 'add_desk') {
+          const vertical = buildOpts.deskDir === 'left' || buildOpts.deskDir === 'right';
+          const w = vertical ? 52 : 124;
+          const h = vertical ? 124 : 52;
+          return {
+            kind: 'desk',
+            sitDir: buildOpts.deskDir,
+            x: snap20(worldPt.x - w / 2),
+            y: snap20(worldPt.y - h / 2),
+            w,
+            h
+          };
+        }
+        if (buildTool === 'add_plant') {
+          return {
+            kind: 'plant',
+            variant: buildOpts.plantVariant,
+            x: snap20(worldPt.x),
+            y: snap20(worldPt.y)
+          };
+        }
+        if (buildTool === 'add_rug') {
+          const w = buildOpts.rugWide ? 240 : 120;
+          const h = buildOpts.rugWide ? 180 : 100;
+          return {
+            kind: 'rug',
+            variant: buildOpts.rugVariant,
+            x: snap20(worldPt.x - w / 2),
+            y: snap20(worldPt.y - h / 2),
+            w,
+            h
+          };
+        }
+        if (buildTool === 'add_note') {
+          return {
+            kind: 'note',
+            text: buildOpts.noteText || 'TEAM POD',
+            style: buildOpts.noteStyle,
+            x: snap20(worldPt.x),
+            y: snap20(worldPt.y)
+          };
+        }
+        return null;
+      }
+
+      // Click / Tap on Floor (Build Mode Drag & Place OR A* Click-to-Walk)
+      canvas.addEventListener('pointerdown', async (e) => {
+        if (!hasJoined || !isSynced || !studioBackdrop.classList.contains('hidden') || shopBackdrop.classList.contains('open')) {
+          return;
+        }
         if (e.button !== 0 && e.pointerType === 'mouse') return;
         planePicker.classList.remove('open');
         if (document.activeElement === chatInput) chatInput.blur();
 
         const worldPt = renderer.screenToWorld(e.clientX, e.clientY);
         if (worldPt.x < 24 || worldPt.x > OfficeWorld.WORLD_W - 24 || worldPt.y < 92 || worldPt.y > OfficeWorld.WORLD_H - 24) {
+          return;
+        }
+
+        // Build Mode Interaction (click-to-walk disabled)
+        if (buildMode) {
+          if (buildTool === 'select') {
+            const hit = OfficeWorld.hitTestLayout(worldPt.x, worldPt.y);
+            if (hit) {
+              selectedItem = { kind: hit.kind, id: hit.id };
+              dragState = {
+                kind: hit.kind,
+                id: hit.id,
+                offsetX: worldPt.x - hit.item.x,
+                offsetY: worldPt.y - hit.item.y,
+                startX: hit.item.x,
+                startY: hit.item.y,
+                curX: hit.item.x,
+                curY: hit.item.y,
+                moved: false,
+                meta: { ...hit.item }
+              };
+              document.body.classList.add('dragging-item');
+              try { canvas.setPointerCapture(e.pointerId); } catch {}
+            } else {
+              selectedItem = null;
+              dragState = null;
+            }
+            renderBuildInspector();
+            syncBuildOverlay();
+            return;
+          }
+
+          // Placement tools
+          const ghost = computePlacementGhost(worldPt);
+          if (!ghost) return;
+          if (ghost.kind === 'desk') {
+            const res = await sendLayoutAction({
+              action: 'add_desk',
+              x: ghost.x,
+              y: ghost.y,
+              sitDir: ghost.sitDir,
+              label: ''
+            });
+            if (res && res.item) {
+              selectedItem = { kind: 'desk', id: res.item.id };
+              renderBuildInspector();
+              syncBuildOverlay();
+            }
+          } else if (ghost.kind === 'plant') {
+            const res = await sendLayoutAction({
+              action: 'add_decor',
+              kind: 'plant',
+              variant: ghost.variant,
+              x: ghost.x,
+              y: ghost.y
+            });
+            if (res && res.item) {
+              selectedItem = { kind: 'plant', id: res.item.id };
+              renderBuildInspector();
+              syncBuildOverlay();
+            }
+          } else if (ghost.kind === 'rug') {
+            const res = await sendLayoutAction({
+              action: 'add_decor',
+              kind: 'rug',
+              variant: ghost.variant,
+              x: ghost.x,
+              y: ghost.y,
+              w: ghost.w,
+              h: ghost.h
+            });
+            if (res && res.item) {
+              selectedItem = { kind: 'rug', id: res.item.id };
+              renderBuildInspector();
+              syncBuildOverlay();
+            }
+          } else if (ghost.kind === 'note') {
+            const res = await sendLayoutAction({
+              action: 'add_note',
+              text: (buildOpts.noteText || 'TEAM POD').trim() || 'TEAM POD',
+              style: ghost.style,
+              x: ghost.x,
+              y: ghost.y
+            });
+            if (res && res.item) {
+              selectedItem = { kind: 'note', id: res.item.id };
+              renderBuildInspector();
+              syncBuildOverlay();
+            }
+          }
           return;
         }
 
@@ -1893,6 +3760,67 @@
           walkPath = path;
           const dest = path[path.length - 1];
           renderer.setClickRipple(dest.x, dest.y);
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!buildMode) return;
+        const worldPt = renderer.screenToWorld(e.clientX, e.clientY);
+        if (dragState) {
+          const sx = snap20(worldPt.x - dragState.offsetX);
+          const sy = snap20(worldPt.y - dragState.offsetY);
+          if (sx !== dragState.curX || sy !== dragState.curY) {
+            dragState.curX = sx;
+            dragState.curY = sy;
+            dragState.moved = sx !== dragState.startX || sy !== dragState.startY;
+          }
+          buildHoverGhost = {
+            kind: dragState.kind,
+            x: dragState.curX,
+            y: dragState.curY,
+            w: dragState.meta.w,
+            h: dragState.meta.h,
+            sitDir: dragState.meta.sitDir,
+            variant: dragState.meta.variant,
+            text: dragState.meta.text,
+            style: dragState.meta.style
+          };
+          syncBuildOverlay();
+          return;
+        }
+        if (buildTool !== 'select') {
+          buildHoverGhost = computePlacementGhost(worldPt);
+          syncBuildOverlay();
+        }
+      });
+
+      async function finishBuildDrag(e) {
+        if (!dragState) return;
+        const d = dragState;
+        dragState = null;
+        buildHoverGhost = null;
+        document.body.classList.remove('dragging-item');
+        try {
+          if (e && e.pointerId !== undefined) canvas.releasePointerCapture(e.pointerId);
+        } catch {}
+        syncBuildOverlay();
+
+        if (!d.moved) return;
+        if (d.kind === 'desk') {
+          await sendLayoutAction({ action: 'update_desk', id: d.id, x: d.curX, y: d.curY });
+        } else if (d.kind === 'plant' || d.kind === 'rug') {
+          await sendLayoutAction({ action: 'move_decor', id: d.id, x: d.curX, y: d.curY });
+        } else if (d.kind === 'note') {
+          await sendLayoutAction({ action: 'move_note', id: d.id, x: d.curX, y: d.curY });
+        }
+      }
+
+      canvas.addEventListener('pointerup', finishBuildDrag);
+      canvas.addEventListener('pointercancel', finishBuildDrag);
+      canvas.addEventListener('pointerleave', () => {
+        if (buildMode && !dragState && buildHoverGhost) {
+          buildHoverGhost = null;
+          syncBuildOverlay();
         }
       });
 
@@ -2075,7 +4003,7 @@
           }
         } else if (!moving) {
           if (localPlayer.state === 'working') {
-            const desk = OfficeWorld.DESKS[localPlayer.deskId];
+            const desk = OfficeWorld.DESKS.find((d) => d.id === localPlayer.deskId);
             if (!desk || Math.hypot(localPlayer.x - desk.chairX, localPlayer.y - desk.chairY) > 20) {
               localPlayer.deskId = -1;
               localPlayer.state = 'idle';
@@ -2142,6 +4070,15 @@
           } else if (avatarStudioNode.style.display !== 'none') {
             OfficeWorld.drawAvatarPreview(previewCtx, avatarDraft, now, previewDirs[previewDirIdx]);
           }
+        }
+
+        if (shopBackdrop.classList.contains('open')) {
+          OfficeWorld.drawAvatarPreview(
+            shopPreviewCtx,
+            getShopPreviewAvatar(),
+            now,
+            previewDirs[shopPreviewDirIdx]
+          );
         }
 
         requestAnimationFrame(frameLoop);

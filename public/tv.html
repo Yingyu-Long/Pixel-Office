@@ -1550,7 +1550,14 @@
           }
           if (msg.state) worldState = msg.state;
           updateJoinCard(currentJoinUrl, msg.state ? msg.state.onlineCount : 0, msg.officeName);
-          setTicker(`💾 Office database restored: ${msg.officeName || 'Office Pixel World'}`);
+          setTicker(`Office database restored: ${msg.officeName || 'Office Pixel World'}`);
+        } else if (msg.type === 'layout_update') {
+          if (msg.layout && typeof OfficeWorld.applyLayout === 'function') {
+            OfficeWorld.applyLayout(msg.layout);
+          }
+          if (msg.summary) {
+            setTicker(msg.summary);
+          }
         } else if (msg.type === 'state') {
           worldState = msg;
           onlineText.textContent = `${msg.onlineCount || 0} Online`;

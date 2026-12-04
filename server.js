@@ -22,51 +22,336 @@ const DB_PATH = process.env.DB_PATH
 
 // Allowed avatar options (sanitized server-side)
 const VALID_HAIR_STYLES = new Set(['short', 'spiky', 'bob', 'ponytail', 'curly']);
-const VALID_ACCESSORIES = new Set(['none', 'glasses', 'headphones', 'cat_ears', 'cap']);
+const FREE_OUTFIT_STYLES = new Set(['tee', 'hoodie', 'shirt']);
+const FREE_ACCESSORIES = new Set(['none', 'glasses', 'headphones', 'cat_ears', 'cap']);
+const FREE_TRAILS = new Set(['none']);
 const VALID_DIRS = new Set(['up', 'down', 'left', 'right']);
 const VALID_STATES = new Set(['idle', 'walk', 'working', 'drinking_coffee', 'playing']);
 const VALID_EMOTES = new Set(['wave', 'heart', 'coffee']);
+
+// Coin economy constants
+const DAILY_CHECKIN_REWARD = 30;
+const DESK_WORK_REWARD = 5;
+const DESK_WORK_INTERVAL_MS = parseInt(process.env.DESK_WORK_INTERVAL_MS, 10) || 180000; // 3 minutes
+const DESK_WORK_DAILY_CAP = 60;
+
+// Canonical Server-Authoritative Pixel Shop Catalog
+const SHOP_CATALOG = [
+  // Outfits
+  {
+    id: 'outfit_sweater',
+    itemType: 'outfit',
+    value: 'sweater',
+    name: 'Knit Sweater',
+    price: 50,
+    description: 'Cozy striped knit sweater tinted to your shirt color.'
+  },
+  {
+    id: 'outfit_blazer',
+    itemType: 'outfit',
+    value: 'blazer',
+    name: 'Executive Blazer',
+    price: 65,
+    description: 'Tailored office blazer with crisp lapel and pocket square.'
+  },
+  {
+    id: 'outfit_overalls',
+    itemType: 'outfit',
+    value: 'overalls',
+    name: 'Studio Overalls',
+    price: 75,
+    description: 'Workshop denim overalls finished with brass clasps.'
+  },
+  {
+    id: 'outfit_cardigan',
+    itemType: 'outfit',
+    value: 'cardigan',
+    name: 'Layered Cardigan',
+    price: 85,
+    description: 'Open studio cardigan draped cleanly over a crisp tee.'
+  },
+  {
+    id: 'outfit_cyber_jacket',
+    itemType: 'outfit',
+    value: 'cyber_jacket',
+    name: 'Cyber Bomber',
+    price: 120,
+    description: 'Structured neon bomber jacket with cyan and magenta trim.'
+  },
+  {
+    id: 'outfit_astronaut',
+    itemType: 'outfit',
+    value: 'astronaut',
+    name: 'Astronaut Suit',
+    price: 150,
+    description: 'Pixel orbital suit with chest panel and gold visor trim.'
+  },
+  // Accessories
+  {
+    id: 'acc_flower',
+    itemType: 'accessory',
+    value: 'flower',
+    name: 'Head Sprout',
+    price: 35,
+    description: 'Cute blooming pixel sprout perched atop your head.'
+  },
+  {
+    id: 'acc_sunglasses',
+    itemType: 'accessory',
+    value: 'sunglasses',
+    name: 'Retro Shades',
+    price: 40,
+    description: 'Dark pixel sunglasses with a sharp diagonal glint.'
+  },
+  {
+    id: 'acc_beanie',
+    itemType: 'accessory',
+    value: 'beanie',
+    name: 'Knit Beanie',
+    price: 45,
+    description: 'Ribbed cuff beanie topped with a soft pixel pom-pom.'
+  },
+  {
+    id: 'acc_beret',
+    itemType: 'accessory',
+    value: 'beret',
+    name: 'Artist Beret',
+    price: 55,
+    description: 'Angled studio beret built for whiteboard sessions.'
+  },
+  {
+    id: 'acc_coffee_hat',
+    itemType: 'accessory',
+    value: 'coffee_hat',
+    name: 'Coffee Headband',
+    price: 65,
+    description: 'Mini steaming espresso mug balanced on a headband.'
+  },
+  {
+    id: 'acc_wizard_hat',
+    itemType: 'accessory',
+    value: 'wizard_hat',
+    name: 'Starry Wizard Hat',
+    price: 110,
+    description: 'Midnight pointed hat dusted with golden pixel stars.'
+  },
+  {
+    id: 'acc_crown',
+    itemType: 'accessory',
+    value: 'crown',
+    name: 'Golden Crown',
+    price: 120,
+    description: 'Polished pixel gold crown inlaid with a bright ruby gem.'
+  },
+  {
+    id: 'acc_halo',
+    itemType: 'accessory',
+    value: 'halo',
+    name: 'Floating Halo',
+    price: 140,
+    description: 'Warm glowing golden halo bobbing gently overhead.'
+  },
+  // Walking Trails
+  {
+    id: 'trail_sparkles',
+    itemType: 'trail',
+    value: 'sparkles',
+    name: 'Sparkle Trail',
+    price: 80,
+    description: 'Scatters twinkling pixel starlight behind your footsteps.'
+  },
+  {
+    id: 'trail_hearts',
+    itemType: 'trail',
+    value: 'hearts',
+    name: 'Heart Trail',
+    price: 80,
+    description: 'Floats soft pixel hearts behind you while walking.'
+  },
+  {
+    id: 'trail_rainbow',
+    itemType: 'trail',
+    value: 'rainbow',
+    name: 'Rainbow Trail',
+    price: 130,
+    description: 'Leaves a crisp 16-bit prismatic ribbon in your wake.'
+  }
+];
+
+const SHOP_BY_ID = new Map(SHOP_CATALOG.map((item) => [item.id, item]));
+const SHOP_BY_TYPE_VALUE = new Map(SHOP_CATALOG.map((item) => [`${item.itemType}:${item.value}`, item]));
+
+// Dynamic office layout limits & palettes
+const GRID_SNAP = 20;
+const MAX_DESKS = 36;
+const MAX_DECOR = 60;
+const MAX_NOTES = 24;
+const VALID_PLANT_VARIANTS = new Set(['tall', 'round', 'cactus']);
+const VALID_RUG_VARIANTS = new Set(['sage', 'terracotta', 'teal', 'indigo']);
+const VALID_NOTE_STYLES = new Set(['dark', 'amber', 'cyan']);
+const DESK_MUG_PALETTE = ['#e05a4f', '#3b7dd8', '#e5a93b', '#4fa872', '#ec7fa3'];
+
+function snapToGrid(val, grid = GRID_SNAP) {
+  return Math.round(Number(val) / grid) * grid;
+}
+
+function sanitizeDeskLabel(raw) {
+  if (typeof raw !== 'string') return '';
+  return raw.replace(/[\r\n\t]+/g, ' ').trim().slice(0, 18);
+}
+
+function sanitizeNoteText(raw) {
+  if (typeof raw !== 'string') return 'TEAM ZONE';
+  const cleaned = raw.replace(/[\r\n\t]+/g, ' ').trim().slice(0, 24);
+  return cleaned || 'TEAM ZONE';
+}
+
+function buildDeskGeometry({ id, x, y, sitDir = 'down', label = '', mugColor, hasPlant, snap = false }) {
+  const dir = VALID_DIRS.has(sitDir) ? sitDir : 'down';
+  const vertical = dir === 'left' || dir === 'right';
+  const w = vertical ? 52 : 124;
+  const h = vertical ? 124 : 52;
+
+  let nx = Number.isFinite(x) ? Number(x) : 340;
+  let ny = Number.isFinite(y) ? Number(y) : 220;
+  if (snap) {
+    nx = snapToGrid(nx);
+    ny = snapToGrid(ny);
+  }
+
+  // Clamp cleanly inside walkable office floor leaving room for swivel chair
+  const minX = dir === 'right' ? 60 : 40;
+  const maxX = WORLD_W - (dir === 'left' ? 60 : 40) - w;
+  const minY = dir === 'down' ? 120 : 100;
+  const maxY = WORLD_H - (dir === 'up' ? 60 : 40) - h;
+  nx = Math.max(minX, Math.min(maxX, Math.round(nx)));
+  ny = Math.max(minY, Math.min(maxY, Math.round(ny)));
+
+  let chairX = nx + Math.round(w / 2);
+  let chairY = ny - 18;
+  if (dir === 'up') {
+    chairX = nx + Math.round(w / 2);
+    chairY = ny + h + 22;
+  } else if (dir === 'right') {
+    chairX = nx - 20;
+    chairY = ny + Math.round(h / 2);
+  } else if (dir === 'left') {
+    chairX = nx + w + 20;
+    chairY = ny + Math.round(h / 2);
+  }
+
+  const cleanId = Number.isInteger(id) && id >= 0 ? id : 0;
+  return {
+    id: cleanId,
+    x: nx,
+    y: ny,
+    w,
+    h,
+    centerX: nx + Math.round(w / 2),
+    centerY: ny + Math.round(h / 2),
+    chairX,
+    chairY,
+    sitDir: dir,
+    label: sanitizeDeskLabel(label),
+    mugColor:
+      typeof mugColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(mugColor.trim())
+        ? mugColor.trim()
+        : DESK_MUG_PALETTE[(cleanId + 1) % DESK_MUG_PALETTE.length],
+    hasPlant: hasPlant !== undefined ? Boolean(hasPlant) : (cleanId + 1) % 3 === 0
+  };
+}
 
 // Canonical 16 desk positions (matched identically in public/game-world.js)
 function createDefaultDesks() {
   const list = [];
   const cols = [340, 472, 724, 856];
   const rows = [
-    { deskY: 214, chairY: 196, sitDir: 'down' },
-    { deskY: 276, chairY: 350, sitDir: 'up' },
-    { deskY: 546, chairY: 528, sitDir: 'down' },
-    { deskY: 608, chairY: 682, sitDir: 'up' }
+    { deskY: 214, sitDir: 'down' },
+    { deskY: 276, sitDir: 'up' },
+    { deskY: 546, sitDir: 'down' },
+    { deskY: 608, sitDir: 'up' }
   ];
   let id = 0;
   for (const r of rows) {
     for (const x of cols) {
-      list.push({
-        id: id++,
-        x,
-        y: r.deskY,
-        w: 124,
-        h: 52,
-        centerX: x + 62,
-        centerY: r.deskY + 26,
-        chairX: x + 62,
-        chairY: r.chairY,
-        sitDir: r.sitDir
-      });
+      list.push(
+        buildDeskGeometry({
+          id: id++,
+          x,
+          y: r.deskY,
+          sitDir: r.sitDir,
+          label: '',
+          snap: false
+        })
+      );
     }
   }
   return list;
 }
 
+// Seed default potted plants & cozy woven area rugs (editable in Build Mode)
+function createDefaultDecor() {
+  return [
+    { id: 'rug_welcome', kind: 'rug', variant: 'sage', x: 140, y: 380, w: 120, h: 100 },
+    { id: 'rug_nap', kind: 'rug', variant: 'terracotta', x: 600, y: 740, w: 120, h: 100 },
+    { id: 'rug_lounge', kind: 'rug', variant: 'teal', x: 1320, y: 220, w: 240, h: 180 },
+    { id: 'plant_1', kind: 'plant', variant: 'tall', x: 160, y: 120, w: 28, h: 28 },
+    { id: 'plant_2', kind: 'plant', variant: 'round', x: 140, y: 340, w: 28, h: 28 },
+    { id: 'plant_3', kind: 'plant', variant: 'round', x: 140, y: 540, w: 28, h: 28 },
+    { id: 'plant_4', kind: 'plant', variant: 'tall', x: 640, y: 120, w: 28, h: 28 },
+    { id: 'plant_5', kind: 'plant', variant: 'tall', x: 1080, y: 120, w: 28, h: 28 },
+    { id: 'plant_6', kind: 'plant', variant: 'round', x: 1080, y: 440, w: 28, h: 28 },
+    { id: 'plant_7', kind: 'plant', variant: 'cactus', x: 1540, y: 200, w: 28, h: 28 },
+    { id: 'plant_8', kind: 'plant', variant: 'tall', x: 1540, y: 520, w: 28, h: 28 },
+    { id: 'plant_9', kind: 'plant', variant: 'round', x: 1540, y: 840, w: 28, h: 28 },
+    { id: 'plant_10', kind: 'plant', variant: 'round', x: 340, y: 840, w: 28, h: 28 },
+    { id: 'plant_11', kind: 'plant', variant: 'cactus', x: 960, y: 840, w: 28, h: 28 }
+  ];
+}
+
+function sanitizeDecorItem(raw, fallbackId) {
+  if (!raw || typeof raw !== 'object') return null;
+  const kind = raw.kind === 'rug' ? 'rug' : raw.kind === 'plant' ? 'plant' : null;
+  if (!kind) return null;
+  const id =
+    typeof raw.id === 'string' && raw.id.trim()
+      ? raw.id.trim().slice(0, 48)
+      : fallbackId || `${kind}_${crypto.randomBytes(4).toString('hex')}`;
+
+  if (kind === 'plant') {
+    const variant = VALID_PLANT_VARIANTS.has(raw.variant) ? raw.variant : 'tall';
+    const x = Math.max(40, Math.min(WORLD_W - 40, Math.round(Number.isFinite(raw.x) ? raw.x : 300)));
+    const y = Math.max(104, Math.min(WORLD_H - 40, Math.round(Number.isFinite(raw.y) ? raw.y : 300)));
+    return { id, kind: 'plant', variant, x, y, w: 28, h: 28 };
+  }
+
+  const variant = VALID_RUG_VARIANTS.has(raw.variant) ? raw.variant : 'sage';
+  const w = Math.max(80, Math.min(360, snapToGrid(Number.isFinite(raw.w) ? raw.w : 120)));
+  const h = Math.max(60, Math.min(260, snapToGrid(Number.isFinite(raw.h) ? raw.h : 100)));
+  const x = Math.max(30, Math.min(WORLD_W - 30 - w, Math.round(Number.isFinite(raw.x) ? raw.x : 300)));
+  const y = Math.max(100, Math.min(WORLD_H - 30 - h, Math.round(Number.isFinite(raw.y) ? raw.y : 300)));
+  return { id, kind: 'rug', variant, x, y, w, h };
+}
+
+function sanitizeNoteItem(raw, fallbackId) {
+  if (!raw || typeof raw !== 'object') return null;
+  const id =
+    typeof raw.id === 'string' && raw.id.trim()
+      ? raw.id.trim().slice(0, 48)
+      : fallbackId || `note_${crypto.randomBytes(4).toString('hex')}`;
+  const text = sanitizeNoteText(raw.text);
+  const style = VALID_NOTE_STYLES.has(raw.style) ? raw.style : 'dark';
+  const x = Math.max(80, Math.min(WORLD_W - 80, Math.round(Number.isFinite(raw.x) ? raw.x : 660)));
+  const y = Math.max(104, Math.min(WORLD_H - 40, Math.round(Number.isFinite(raw.y) ? raw.y : 440)));
+  return { id, text, x, y, style };
+}
+
 let DESKS = createDefaultDesks();
 
-// Simplified solid obstacle blocks so Mochi never walks through desks or glass walls
-const NPC_OBSTACLES = [
+// Static solid obstacle blocks (walls, glass, non-movable lounge/meeting furniture)
+const STATIC_NPC_OBSTACLES = [
   { x: 10, y: 365, w: 114, h: 150 },
   { x: 46, y: 114, w: 78, h: 42 },
-  { x: 340, y: 214, w: 256, h: 114 },
-  { x: 724, y: 214, w: 256, h: 114 },
-  { x: 340, y: 546, w: 256, h: 114 },
-  { x: 724, y: 546, w: 256, h: 114 },
   { x: 1155, y: 94, w: 305, h: 62 },
   { x: 1472, y: 94, w: 74, h: 66 },
   { x: 1368, y: 244, w: 150, h: 48 },
@@ -81,6 +366,23 @@ const NPC_OBSTACLES = [
   { x: 34, y: 746, w: 44, h: 92 },
   { x: 94, y: 804, w: 60, h: 54 }
 ];
+
+let NPC_OBSTACLES = [];
+
+function rebuildDynamicObstacles(desksList = DESKS, decorList = []) {
+  const next = STATIC_NPC_OBSTACLES.map((o) => ({ ...o }));
+  for (const d of desksList || []) {
+    next.push({ x: d.x, y: d.y, w: d.w, h: d.h });
+  }
+  for (const item of decorList || []) {
+    if (item && item.kind === 'plant') {
+      next.push({ x: item.x - 11, y: item.y - 10, w: 22, h: 20 });
+    }
+  }
+  NPC_OBSTACLES = next;
+}
+
+rebuildDynamicObstacles(DESKS, createDefaultDecor());
 
 // Detect best local LAN IPv4 address when PUBLIC_URL is not provided
 function detectLanIp() {
@@ -345,12 +647,58 @@ function getUserInventory(username) {
   });
 }
 
+function getOwnedItemIdSet(username) {
+  if (!isDbInitialized() || !username) return new Set();
+  const rows = sqlite.prepare('SELECT item_id FROM user_inventory WHERE username = ?').all(username);
+  return new Set(rows.map((r) => r.item_id));
+}
+
+function isAvatarChoiceAllowed(itemType, value, ownedItemIds = null) {
+  if (typeof value !== 'string') return false;
+  if (itemType === 'outfit') {
+    if (FREE_OUTFIT_STYLES.has(value)) return true;
+  } else if (itemType === 'accessory') {
+    if (FREE_ACCESSORIES.has(value)) return true;
+  } else if (itemType === 'trail') {
+    if (FREE_TRAILS.has(value)) return true;
+  } else {
+    return false;
+  }
+  const shopItem = SHOP_BY_TYPE_VALUE.get(`${itemType}:${value}`);
+  return Boolean(shopItem && ownedItemIds && ownedItemIds.has(shopItem.id));
+}
+
+function findDeskById(deskId, desksList = DESKS) {
+  if (!Number.isInteger(deskId) || deskId < 0 || !Array.isArray(desksList)) return null;
+  for (let i = 0; i < desksList.length; i++) {
+    if (desksList[i].id === deskId) return desksList[i];
+  }
+  return null;
+}
+
+function getLocalDateKey(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function hasCheckedInToday(username, dateKey = getLocalDateKey()) {
+  if (!isDbInitialized() || !username) return false;
+  const row = sqlite
+    .prepare("SELECT id FROM coin_ledger WHERE username = ? AND reason = 'daily_checkin' AND ref_id = ? LIMIT 1")
+    .get(username, dateKey);
+  return Boolean(row);
+}
+
 function rowToUserRecord(row) {
   if (!row) return null;
   let parsedAvatar = {};
   try {
     parsedAvatar = JSON.parse(row.avatar_json || '{}');
   } catch {}
+  const inventory = getUserInventory(row.username);
+  const ownedSet = new Set(inventory.map((i) => i.itemId));
   const position =
     row.x !== null && row.y !== null && Number.isFinite(row.x) && Number.isFinite(row.y)
       ? {
@@ -365,10 +713,10 @@ function rowToUserRecord(row) {
   return {
     username: row.username,
     passwordHash: row.password_hash,
-    avatar: sanitizeAvatar(parsedAvatar, row.username),
+    avatar: sanitizeAvatar(parsedAvatar, row.username, ownedSet),
     position,
     coins: Number(row.coins),
-    inventory: getUserInventory(row.username),
+    inventory,
     inOffice: Boolean(row.in_office),
     createdAt: Number(row.created_at),
     lastSeenAt: Number(row.last_seen_at)
@@ -435,7 +783,7 @@ function extractAdminPin(req) {
 
 function getActiveLayout() {
   if (!isDbInitialized()) {
-    return { desks: DESKS, decor: [], notes: [] };
+    return { desks: DESKS, decor: createDefaultDecor(), notes: [] };
   }
   const rows = sqlite.prepare('SELECT key, data_json FROM office_layout').all();
   const map = {};
@@ -445,13 +793,13 @@ function getActiveLayout() {
     } catch {}
   }
   return {
-    desks: Array.isArray(map.desks) && map.desks.length > 0 ? map.desks : DESKS,
-    decor: Array.isArray(map.decor) ? map.decor : [],
+    desks: Array.isArray(map.desks) ? map.desks : DESKS,
+    decor: Array.isArray(map.decor) ? map.decor : createDefaultDecor(),
     notes: Array.isArray(map.notes) ? map.notes : []
   };
 }
 
-function sanitizeAvatar(raw, fallbackName = 'Coworker') {
+function sanitizeAvatar(raw, fallbackName = 'Coworker', ownedItemIds = null) {
   const src = raw && typeof raw === 'object' ? raw : {};
   const fallback =
     typeof fallbackName === 'string' && fallbackName.trim()
@@ -461,13 +809,24 @@ function sanitizeAvatar(raw, fallbackName = 'Coworker') {
     typeof src.name === 'string' && src.name.replace(/[\r\n\t]/g, ' ').trim()
       ? src.name.replace(/[\r\n\t]/g, ' ').trim().slice(0, 18)
       : fallback;
+  const outfitStyle = isAvatarChoiceAllowed('outfit', src.outfitStyle, ownedItemIds)
+    ? src.outfitStyle
+    : 'tee';
+  const accessory = isAvatarChoiceAllowed('accessory', src.accessory, ownedItemIds)
+    ? src.accessory
+    : 'none';
+  const trail = isAvatarChoiceAllowed('trail', src.trail, ownedItemIds)
+    ? src.trail
+    : 'none';
   return {
     name,
     hairStyle: VALID_HAIR_STYLES.has(src.hairStyle) ? src.hairStyle : 'short',
     hairColor: sanitizeColor(src.hairColor, '#2b1d14'),
     shirtColor: sanitizeColor(src.shirtColor, '#3b7dd8'),
     skinColor: sanitizeColor(src.skinColor, '#f4c7a1'),
-    accessory: VALID_ACCESSORIES.has(src.accessory) ? src.accessory : 'none'
+    outfitStyle,
+    accessory,
+    trail
   };
 }
 
@@ -479,7 +838,7 @@ function sanitizePosition(raw, desksList = DESKS) {
   const dir = VALID_DIRS.has(raw.dir) ? raw.dir : 'down';
   let state = VALID_STATES.has(raw.state) ? raw.state : 'idle';
   if (state === 'walk') state = 'idle';
-  let deskId = Number.isInteger(raw.deskId) && raw.deskId >= 0 && raw.deskId < desksList.length ? raw.deskId : -1;
+  let deskId = Number.isInteger(raw.deskId) && findDeskById(raw.deskId, desksList) ? raw.deskId : -1;
   if (state !== 'working') deskId = -1;
   if (state === 'working' && deskId < 0) state = 'idle';
   return { x, y, dir, state, deskId };
@@ -521,9 +880,9 @@ function validateAndNormalizeJsonBackup(raw) {
 
   const now = Date.now();
   let normalizedDesks = createDefaultDesks();
-  if (Array.isArray(raw.layout.desks) && raw.layout.desks.length > 0) {
+  if (Array.isArray(raw.layout.desks)) {
     const parsedDesks = [];
-    for (let i = 0; i < raw.layout.desks.length; i++) {
+    for (let i = 0; i < Math.min(raw.layout.desks.length, MAX_DESKS); i++) {
       const d = raw.layout.desks[i];
       if (
         !d ||
@@ -537,8 +896,9 @@ function validateAndNormalizeJsonBackup(raw) {
       ) {
         return { ok: false, error: `Invalid desk entry at layout.desks[${i}].` };
       }
+      const deskId = Number.isInteger(d.id) && d.id >= 0 ? d.id : i;
       parsedDesks.push({
-        id: Number.isInteger(d.id) ? d.id : i,
+        id: deskId,
         x: d.x,
         y: d.y,
         w: d.w,
@@ -547,10 +907,31 @@ function validateAndNormalizeJsonBackup(raw) {
         centerY: Number.isFinite(d.centerY) ? d.centerY : d.y + d.h / 2,
         chairX: d.chairX,
         chairY: d.chairY,
-        sitDir: VALID_DIRS.has(d.sitDir) ? d.sitDir : 'down'
+        sitDir: VALID_DIRS.has(d.sitDir) ? d.sitDir : 'down',
+        label: sanitizeDeskLabel(d.label),
+        mugColor: sanitizeColor(d.mugColor, DESK_MUG_PALETTE[(deskId + 1) % DESK_MUG_PALETTE.length]),
+        hasPlant: d.hasPlant !== undefined ? Boolean(d.hasPlant) : (deskId + 1) % 3 === 0
       });
     }
     normalizedDesks = parsedDesks;
+  }
+
+  const normalizedDecor = [];
+  if (Array.isArray(raw.layout.decor)) {
+    for (let i = 0; i < Math.min(raw.layout.decor.length, MAX_DECOR); i++) {
+      const clean = sanitizeDecorItem(raw.layout.decor[i], `decor_${i}`);
+      if (clean) normalizedDecor.push(clean);
+    }
+  } else {
+    normalizedDecor.push(...createDefaultDecor());
+  }
+
+  const normalizedNotes = [];
+  if (Array.isArray(raw.layout.notes)) {
+    for (let i = 0; i < Math.min(raw.layout.notes.length, MAX_NOTES); i++) {
+      const clean = sanitizeNoteItem(raw.layout.notes[i], `note_${i}`);
+      if (clean) normalizedNotes.push(clean);
+    }
   }
 
   const normalizedUsers = {};
@@ -570,19 +951,9 @@ function validateAndNormalizeJsonBackup(raw) {
     const createdAt = Number.isFinite(u.createdAt) ? u.createdAt : now;
     const lastSeenAt = Number.isFinite(u.lastSeenAt) ? u.lastSeenAt : now;
 
-    normalizedUsers[uname] = {
-      username: uname,
-      passwordHash: u.passwordHash,
-      avatar: sanitizeAvatar(u.avatar, uname),
-      position: sanitizePosition(u.position, normalizedDesks),
-      coins,
-      inOffice: u.inOffice === undefined ? !!u.position : !!u.inOffice,
-      createdAt,
-      lastSeenAt
-    };
-
+    // Parse user inventory first so sanitizeAvatar preserves owned shop outfits/accessories/trails
+    const ownedItemIds = new Set();
     if (Array.isArray(u.inventory)) {
-      const seenItems = new Set();
       for (const item of u.inventory.slice(0, 200)) {
         let itemId = null;
         let itemType = 'misc';
@@ -600,8 +971,8 @@ function validateAndNormalizeJsonBackup(raw) {
             ? Number(item.acquiredAt || item.acquired_at)
             : createdAt;
         }
-        if (itemId && !seenItems.has(itemId)) {
-          seenItems.add(itemId);
+        if (itemId && !ownedItemIds.has(itemId)) {
+          ownedItemIds.add(itemId);
           normalizedInventory.push({
             username: uname,
             itemId,
@@ -613,6 +984,17 @@ function validateAndNormalizeJsonBackup(raw) {
         }
       }
     }
+
+    normalizedUsers[uname] = {
+      username: uname,
+      passwordHash: u.passwordHash,
+      avatar: sanitizeAvatar(u.avatar, uname, ownedItemIds),
+      position: sanitizePosition(u.position, normalizedDesks),
+      coins,
+      inOffice: u.inOffice === undefined ? !!u.position : !!u.inOffice,
+      createdAt,
+      lastSeenAt
+    };
   }
 
   // Normalize coin ledger (or synthesize starter_bonus entries for v1 backups without a ledger)
@@ -665,8 +1047,8 @@ function validateAndNormalizeJsonBackup(raw) {
       },
       layout: {
         desks: normalizedDesks,
-        decor: Array.isArray(raw.layout.decor) ? raw.layout.decor.slice(0, 500) : [],
-        notes: Array.isArray(raw.layout.notes) ? raw.layout.notes.slice(0, 500) : []
+        decor: normalizedDecor,
+        notes: normalizedNotes
       },
       users: normalizedUsers,
       inventory: normalizedInventory,
@@ -690,6 +1072,7 @@ function writeNormalizedDataIntoSqlite(conn, normalized) {
     setMetaValue(conn, 'sessionSecret', normalized.office.sessionSecret);
     setMetaValue(conn, 'createdAt', normalized.office.createdAt);
     setMetaValue(conn, 'updatedAt', normalized.office.updatedAt || now);
+    setMetaValue(conn, 'decorSeeded', '1');
 
     const insLayout = conn.prepare(
       'INSERT INTO office_layout (key, data_json, updated_at) VALUES (?, ?, ?)'
@@ -877,6 +1260,22 @@ function openSqliteAt(filePath) {
     conn.close();
     return false;
   }
+  // One-time seed of default movable plants & area rugs for legacy DBs created before Build Mode
+  const seededRow = conn.prepare("SELECT value FROM office_meta WHERE key = 'decorSeeded'").get();
+  if (!seededRow) {
+    const decorRow = conn.prepare("SELECT data_json FROM office_layout WHERE key = 'decor'").get();
+    let existingDecor = [];
+    try {
+      existingDecor = decorRow ? JSON.parse(decorRow.data_json) : [];
+    } catch {}
+    if (!Array.isArray(existingDecor) || existingDecor.length === 0) {
+      const now = Date.now();
+      conn
+        .prepare('INSERT INTO office_layout (key, data_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET data_json = excluded.data_json, updated_at = excluded.updated_at')
+        .run('decor', JSON.stringify(createDefaultDecor()), now);
+    }
+    setMetaValue(conn, 'decorSeeded', '1');
+  }
   sqlite = conn;
   officeMeta = meta;
   return true;
@@ -971,7 +1370,7 @@ app.post('/api/db/init', (req, res) => {
     },
     layout: {
       desks: createDefaultDesks(),
-      decor: [],
+      decor: createDefaultDecor(),
       notes: []
     },
     users: {},
@@ -1299,13 +1698,15 @@ app.patch('/api/auth/avatar', (req, res) => {
     return res.status(401).json({ error: 'Unauthorized.' });
   }
 
-  const newAvatar = sanitizeAvatar(req.body && req.body.avatar ? req.body.avatar : req.body, user.username);
+  const ownedSet = getOwnedItemIdSet(user.username);
+  const newAvatar = sanitizeAvatar(req.body && req.body.avatar ? req.body.avatar : req.body, user.username, ownedSet);
   const now = Date.now();
 
   runInTransaction(sqlite, () => {
     sqlite
       .prepare('UPDATE users SET avatar_json = ?, last_seen_at = ? WHERE username = ?')
       .run(JSON.stringify(newAvatar), now, user.username);
+    syncInventoryEquippedFlags(sqlite, user.username, newAvatar);
     touchOfficeUpdatedAt(sqlite, now);
   });
 
@@ -1316,9 +1717,12 @@ app.patch('/api/auth/avatar', (req, res) => {
     live.hairColor = newAvatar.hairColor;
     live.shirtColor = newAvatar.shirtColor;
     live.skinColor = newAvatar.skinColor;
+    live.outfitStyle = newAvatar.outfitStyle;
     live.accessory = newAvatar.accessory;
+    live.trail = newAvatar.trail;
   }
 
+  notifyAccountUpdate(user.username);
   res.json({ user: publicUserProfile(getUserByUsername(user.username)) });
 });
 
@@ -1334,30 +1738,210 @@ app.get('/api/coins/ledger', (req, res) => {
 
   const rawLimit = parseInt(req.query.limit, 10);
   const limit = Number.isInteger(rawLimit) ? Math.max(1, Math.min(100, rawLimit)) : 30;
-  const rows = sqlite
-    .prepare(
-      'SELECT id, delta, balance_after, reason, ref_id, metadata_json, created_at FROM coin_ledger WHERE username = ? ORDER BY created_at DESC, id DESC LIMIT ?'
-    )
-    .all(user.username, limit);
+  const transactions = getRecentCoinLedger(user.username, limit);
 
   res.json({
     coins: user.coins,
-    transactions: rows.map((r) => {
-      let metadata = {};
-      try {
-        metadata = JSON.parse(r.metadata_json || '{}');
-      } catch {}
-      return {
-        id: Number(r.id),
-        delta: Number(r.delta),
-        balanceAfter: Number(r.balance_after),
-        reason: r.reason,
-        refId: r.ref_id,
-        metadata,
-        createdAt: Number(r.created_at)
-      };
-    })
+    transactions
   });
+});
+
+app.post('/api/coins/checkin', (req, res) => {
+  if (!isDbInitialized()) {
+    return res.status(503).json({ error: 'Office database is not initialized yet.' });
+  }
+  const token = extractBearerToken(req);
+  const user = verifySessionToken(token);
+  if (!user) {
+    return res.status(401).json({ error: 'Unauthorized.' });
+  }
+
+  const todayKey = getLocalDateKey();
+  const now = Date.now();
+  const result = runInTransaction(sqlite, () => {
+    const userRow = sqlite.prepare('SELECT coins FROM users WHERE username = ?').get(user.username);
+    if (!userRow) return { ok: false, status: 404, error: 'User not found.' };
+
+    const existing = sqlite
+      .prepare("SELECT id FROM coin_ledger WHERE username = ? AND reason = 'daily_checkin' AND ref_id = ? LIMIT 1")
+      .get(user.username, todayKey);
+    if (existing) {
+      return {
+        ok: true,
+        claimed: false,
+        alreadyClaimed: true,
+        coins: Number(userRow.coins),
+        reward: DAILY_CHECKIN_REWARD,
+        date: todayKey
+      };
+    }
+
+    const nextBalance = Number(userRow.coins) + DAILY_CHECKIN_REWARD;
+    sqlite.prepare('UPDATE users SET coins = ?, last_seen_at = ? WHERE username = ?').run(nextBalance, now, user.username);
+    sqlite
+      .prepare(`
+        INSERT INTO coin_ledger (username, delta, balance_after, reason, ref_id, metadata_json, created_at)
+        VALUES (?, ?, ?, 'daily_checkin', ?, '{}', ?)
+      `)
+      .run(user.username, DAILY_CHECKIN_REWARD, nextBalance, todayKey, now);
+    touchOfficeUpdatedAt(sqlite, now);
+    return {
+      ok: true,
+      claimed: true,
+      alreadyClaimed: false,
+      coins: nextBalance,
+      reward: DAILY_CHECKIN_REWARD,
+      date: todayKey
+    };
+  });
+
+  if (!result.ok) {
+    return res.status(result.status || 400).json({ error: result.error });
+  }
+  if (result.claimed) {
+    notifyAccountUpdate(user.username);
+  }
+  res.json(result);
+});
+
+app.get('/api/shop/catalog', (req, res) => {
+  if (!isDbInitialized()) {
+    return res.status(503).json({ error: 'Office database is not initialized yet.' });
+  }
+  const token = extractBearerToken(req);
+  const user = verifySessionToken(token);
+  if (!user) {
+    return res.status(401).json({ error: 'Unauthorized.' });
+  }
+
+  const ownedSet = new Set((user.inventory || []).map((i) => i.itemId));
+  const items = SHOP_CATALOG.map((item) => {
+    const equipped =
+      (item.itemType === 'outfit' && user.avatar.outfitStyle === item.value) ||
+      (item.itemType === 'accessory' && user.avatar.accessory === item.value) ||
+      (item.itemType === 'trail' && user.avatar.trail === item.value);
+    return {
+      ...item,
+      owned: ownedSet.has(item.id),
+      equipped
+    };
+  });
+
+  res.json({
+    coins: user.coins,
+    checkedInToday: hasCheckedInToday(user.username),
+    dailyReward: DAILY_CHECKIN_REWARD,
+    avatar: user.avatar,
+    items,
+    ledger: getRecentCoinLedger(user.username, 30)
+  });
+});
+
+app.post('/api/shop/buy', (req, res) => {
+  if (!isDbInitialized()) {
+    return res.status(503).json({ error: 'Office database is not initialized yet.' });
+  }
+  const token = extractBearerToken(req);
+  const user = verifySessionToken(token);
+  if (!user) {
+    return res.status(401).json({ error: 'Unauthorized.' });
+  }
+
+  const itemId = req.body && typeof req.body.itemId === 'string' ? req.body.itemId.trim() : '';
+  const catalogItem = SHOP_BY_ID.get(itemId);
+  if (!catalogItem) {
+    return res.status(404).json({ error: 'Unknown shop item.' });
+  }
+
+  const purchase = purchaseInventoryItem(user.username, {
+    itemId: catalogItem.id,
+    itemType: catalogItem.itemType,
+    price: catalogItem.price,
+    metadata: { value: catalogItem.value, name: catalogItem.name }
+  });
+
+  if (!purchase.ok) {
+    const status = purchase.error === 'Item already owned' ? 409 : 400;
+    return res.status(status).json({ error: purchase.error });
+  }
+
+  res.json({
+    ok: true,
+    coins: purchase.coins,
+    item: { ...catalogItem, owned: true, equipped: false },
+    inventory: getUserInventory(user.username)
+  });
+});
+
+app.post('/api/shop/equip', (req, res) => {
+  if (!isDbInitialized()) {
+    return res.status(503).json({ error: 'Office database is not initialized yet.' });
+  }
+  const token = extractBearerToken(req);
+  const user = verifySessionToken(token);
+  if (!user) {
+    return res.status(401).json({ error: 'Unauthorized.' });
+  }
+
+  const rawType = req.body && typeof req.body.itemType === 'string' ? req.body.itemType.trim() : '';
+  const itemType = rawType === 'outfitStyle' ? 'outfit' : rawType;
+  const value = req.body && typeof req.body.value === 'string' ? req.body.value.trim() : '';
+  if (!['outfit', 'accessory', 'trail'].includes(itemType) || !value) {
+    return res.status(400).json({ error: 'itemType (outfit|accessory|trail) and value are required.' });
+  }
+
+  const ownedSet = getOwnedItemIdSet(user.username);
+  if (!isAvatarChoiceAllowed(itemType, value, ownedSet)) {
+    return res.status(403).json({ error: 'You do not own this item yet.' });
+  }
+
+  const updatedAvatar = { ...user.avatar };
+  if (itemType === 'outfit') updatedAvatar.outfitStyle = value;
+  else if (itemType === 'accessory') updatedAvatar.accessory = value;
+  else if (itemType === 'trail') updatedAvatar.trail = value;
+
+  const now = Date.now();
+  runInTransaction(sqlite, () => {
+    sqlite
+      .prepare('UPDATE users SET avatar_json = ?, last_seen_at = ? WHERE username = ?')
+      .run(JSON.stringify(updatedAvatar), now, user.username);
+    syncInventoryEquippedFlags(sqlite, user.username, updatedAvatar);
+    touchOfficeUpdatedAt(sqlite, now);
+  });
+
+  const live = players.get(user.username);
+  if (live) {
+    live.outfitStyle = updatedAvatar.outfitStyle;
+    live.accessory = updatedAvatar.accessory;
+    live.trail = updatedAvatar.trail;
+  }
+
+  notifyAccountUpdate(user.username);
+  res.json({
+    ok: true,
+    avatar: updatedAvatar,
+    coins: user.coins,
+    inventory: getUserInventory(user.username)
+  });
+});
+
+app.post('/api/layout/action', (req, res) => {
+  if (!isDbInitialized()) {
+    return res.status(503).json({ error: 'Office database is not initialized yet.' });
+  }
+  const token = extractBearerToken(req);
+  const user = verifySessionToken(token);
+  if (!user) {
+    return res.status(401).json({ error: 'Unauthorized.' });
+  }
+
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const adminPin = extractAdminPin(req);
+  const outcome = applyLayoutAction(user.avatar.name || user.username, body, adminPin);
+  if (!outcome.ok) {
+    return res.status(outcome.status || 400).json({ error: outcome.error });
+  }
+  res.json(outcome);
 });
 
 const server = http.createServer(app);
@@ -1636,15 +2220,19 @@ function updateRoomba(dt) {
 }
 
 function pickCoffeeDesk() {
+  if (!DESKS || DESKS.length === 0) {
+    return { id: -1, centerX: 660, centerY: 440, label: '' };
+  }
   // Prefer a desk where someone is currently working
-  const occupiedDeskIds = [];
+  const occupiedDesks = [];
   for (const p of players.values()) {
-    if (p.state === 'working' && Number.isInteger(p.deskId) && p.deskId >= 0 && p.deskId < DESKS.length) {
-      occupiedDeskIds.push(p.deskId);
+    if (p.state === 'working' && Number.isInteger(p.deskId) && p.deskId >= 0) {
+      const found = findDeskById(p.deskId);
+      if (found) occupiedDesks.push(found);
     }
   }
-  if (occupiedDeskIds.length > 0 && Math.random() < 0.8) {
-    return DESKS[occupiedDeskIds[Math.floor(Math.random() * occupiedDeskIds.length)]];
+  if (occupiedDesks.length > 0 && Math.random() < 0.8) {
+    return occupiedDesks[Math.floor(Math.random() * occupiedDesks.length)];
   }
   return DESKS[Math.floor(Math.random() * DESKS.length)];
 }
@@ -1655,6 +2243,7 @@ function updateCoffeeDrone(dt, now) {
     if (now >= coffeeDrone.stateUntil) {
       const desk = pickCoffeeDesk();
       coffeeDrone.targetDeskId = desk.id;
+      coffeeDrone.targetDeskLabel = desk.label || '';
       coffeeDrone.targetX = desk.centerX;
       coffeeDrone.targetY = desk.centerY;
       coffeeDrone.carryingCoffee = true;
@@ -1686,7 +2275,12 @@ function updateCoffeeDrone(dt, now) {
     if (coffeeDrone.state === 'delivering') {
       coffeeDrone.state = 'dropping';
       coffeeDrone.stateUntil = now + 2200;
-      pushEvent('coffee_delivery', `Coffee Drone delivered fresh espresso to Desk #${coffeeDrone.targetDeskId + 1}!`, {
+      const destLabel = coffeeDrone.targetDeskLabel
+        ? `${coffeeDrone.targetDeskLabel}'s desk`
+        : coffeeDrone.targetDeskId >= 0
+          ? `Desk #${coffeeDrone.targetDeskId + 1}`
+          : 'the workspace';
+      pushEvent('coffee_delivery', `Coffee Drone delivered fresh espresso to ${destLabel}!`, {
         x: coffeeDrone.x,
         y: coffeeDrone.y
       });
@@ -1747,7 +2341,7 @@ function sanitizeClientId(val) {
 }
 
 function isDeskOccupied(deskId, excludePlayerId) {
-  if (!Number.isInteger(deskId) || deskId < 0 || deskId >= DESKS.length) return false;
+  if (!findDeskById(deskId)) return false;
   for (const p of players.values()) {
     if (p.id !== excludePlayerId && p.state === 'working' && p.deskId === deskId) {
       return true;
@@ -2031,13 +2625,364 @@ function purchaseInventoryItem(username, { itemId, itemType, price, metadata = {
   return result;
 }
 
+function getRecentCoinLedger(username, limit = 30) {
+  if (!isDbInitialized() || !username) return [];
+  const rows = sqlite
+    .prepare(
+      'SELECT id, delta, balance_after, reason, ref_id, metadata_json, created_at FROM coin_ledger WHERE username = ? ORDER BY created_at DESC, id DESC LIMIT ?'
+    )
+    .all(username, limit);
+  return rows.map((r) => {
+    let metadata = {};
+    try {
+      metadata = JSON.parse(r.metadata_json || '{}');
+    } catch {}
+    return {
+      id: Number(r.id),
+      delta: Number(r.delta),
+      balanceAfter: Number(r.balance_after),
+      reason: r.reason,
+      refId: r.ref_id,
+      metadata,
+      createdAt: Number(r.created_at)
+    };
+  });
+}
+
+function syncInventoryEquippedFlags(conn, username, avatar) {
+  if (!conn || !username || !avatar) return;
+  const equippedIds = new Set();
+  const outfitShop = SHOP_BY_TYPE_VALUE.get(`outfit:${avatar.outfitStyle}`);
+  const accShop = SHOP_BY_TYPE_VALUE.get(`accessory:${avatar.accessory}`);
+  const trailShop = SHOP_BY_TYPE_VALUE.get(`trail:${avatar.trail}`);
+  if (outfitShop) equippedIds.add(outfitShop.id);
+  if (accShop) equippedIds.add(accShop.id);
+  if (trailShop) equippedIds.add(trailShop.id);
+
+  conn
+    .prepare("UPDATE user_inventory SET equipped = 0 WHERE username = ? AND item_type IN ('outfit', 'accessory', 'trail')")
+    .run(username);
+  if (equippedIds.size > 0) {
+    const stmt = conn.prepare('UPDATE user_inventory SET equipped = 1 WHERE username = ? AND item_id = ?');
+    for (const itemId of equippedIds) {
+      stmt.run(username, itemId);
+    }
+  }
+}
+
+function standUpPlayersAtDesk(deskId, now = Date.now()) {
+  if (!Number.isInteger(deskId) || deskId < 0) return;
+  for (const p of players.values()) {
+    if (p.state === 'working' && p.deskId === deskId) {
+      p.state = 'idle';
+      p.deskId = -1;
+      p.workingAccumMs = 0;
+    }
+  }
+  if (isDbInitialized()) {
+    sqlite
+      .prepare("UPDATE users SET state = 'idle', desk_id = -1, last_seen_at = ? WHERE state = 'working' AND desk_id = ?")
+      .run(now, deskId);
+  }
+}
+
+function standUpAllSeatedPlayers(now = Date.now()) {
+  for (const p of players.values()) {
+    if (p.state === 'working') {
+      p.state = 'idle';
+      p.deskId = -1;
+      p.workingAccumMs = 0;
+    }
+  }
+  if (isDbInitialized()) {
+    sqlite
+      .prepare("UPDATE users SET state = 'idle', desk_id = -1, last_seen_at = ? WHERE state = 'working'")
+      .run(now);
+  }
+}
+
+function plantVariantDisplayName(variant) {
+  if (variant === 'round') return 'Monstera';
+  if (variant === 'cactus') return 'Cactus';
+  return 'Tall Ficus';
+}
+
+function applyLayoutAction(actorName, payload = {}, adminPin = '') {
+  if (!isDbInitialized()) {
+    return { ok: false, status: 503, error: 'Office database is not initialized yet.' };
+  }
+  const actor = sanitizeName(actorName || 'Coworker');
+  const action = typeof payload.action === 'string' ? payload.action.trim() : '';
+  const now = Date.now();
+  const layout = getActiveLayout();
+  let desks = Array.isArray(layout.desks) ? layout.desks.map((d) => ({ ...d })) : [];
+  let decor = Array.isArray(layout.decor) ? layout.decor.map((d) => ({ ...d })) : [];
+  let notes = Array.isArray(layout.notes) ? layout.notes.map((n) => ({ ...n })) : [];
+
+  let changedKeys = [];
+  let summary = '';
+  let createdOrUpdated = null;
+  let desksToStandUp = [];
+  let standUpAll = false;
+
+  if (action === 'add_desk') {
+    if (desks.length >= MAX_DESKS) {
+      return { ok: false, status: 400, error: `Maximum of ${MAX_DESKS} desks reached.` };
+    }
+    const maxId = desks.reduce((m, d) => (Number.isInteger(d.id) && d.id > m ? d.id : m), -1);
+    const desk = buildDeskGeometry({
+      id: maxId + 1,
+      x: Number.isFinite(payload.x) ? payload.x : 600,
+      y: Number.isFinite(payload.y) ? payload.y : 380,
+      sitDir: payload.sitDir || 'down',
+      label: payload.label || '',
+      mugColor: payload.mugColor,
+      hasPlant: payload.hasPlant,
+      snap: true
+    });
+    desks.push(desk);
+    changedKeys = ['desks'];
+    createdOrUpdated = desk;
+    summary = desk.label ? `${actor} added ${desk.label}'s desk` : `${actor} added a desk`;
+  } else if (action === 'update_desk') {
+    const id = Number.isInteger(payload.id) ? payload.id : parseInt(payload.id, 10);
+    const idx = desks.findIndex((d) => d.id === id);
+    if (idx < 0) return { ok: false, status: 404, error: 'Desk not found.' };
+    const prev = desks[idx];
+    const hasCoords = Number.isFinite(payload.x) || Number.isFinite(payload.y);
+    const nextDir = VALID_DIRS.has(payload.sitDir) ? payload.sitDir : prev.sitDir;
+    const nextLabel = payload.label !== undefined ? sanitizeDeskLabel(payload.label) : prev.label || '';
+    const updated = buildDeskGeometry({
+      id: prev.id,
+      x: Number.isFinite(payload.x) ? payload.x : prev.x,
+      y: Number.isFinite(payload.y) ? payload.y : prev.y,
+      sitDir: nextDir,
+      label: nextLabel,
+      mugColor: payload.mugColor || prev.mugColor,
+      hasPlant: payload.hasPlant !== undefined ? payload.hasPlant : prev.hasPlant,
+      snap: hasCoords
+    });
+    desks[idx] = updated;
+    changedKeys = ['desks'];
+    createdOrUpdated = updated;
+    const movedOrRotated = updated.x !== prev.x || updated.y !== prev.y || updated.sitDir !== prev.sitDir;
+    if (movedOrRotated) desksToStandUp.push(prev.id);
+
+    if (payload.label !== undefined && nextLabel !== (prev.label || '')) {
+      summary = nextLabel ? `${actor} named a desk "${nextLabel}"` : `${actor} cleared a desk nameplate`;
+    } else if (updated.sitDir !== prev.sitDir) {
+      summary = `${actor} rotated a desk`;
+    } else {
+      summary = `${actor} moved a desk`;
+    }
+  } else if (action === 'delete_desk') {
+    const id = Number.isInteger(payload.id) ? payload.id : parseInt(payload.id, 10);
+    const idx = desks.findIndex((d) => d.id === id);
+    if (idx < 0) return { ok: false, status: 404, error: 'Desk not found.' };
+    const removed = desks[idx];
+    desks.splice(idx, 1);
+    changedKeys = ['desks'];
+    desksToStandUp.push(removed.id);
+    summary = removed.label ? `${actor} removed ${removed.label}'s desk` : `${actor} removed a desk`;
+  } else if (action === 'add_decor') {
+    if (decor.length >= MAX_DECOR) {
+      return { ok: false, status: 400, error: `Maximum of ${MAX_DECOR} decor items reached.` };
+    }
+    const kind = payload.kind === 'rug' ? 'rug' : payload.kind === 'plant' ? 'plant' : null;
+    if (!kind) return { ok: false, status: 400, error: 'Decor kind must be "plant" or "rug".' };
+    const rawX = Number.isFinite(payload.x) ? snapToGrid(payload.x) : 600;
+    const rawY = Number.isFinite(payload.y) ? snapToGrid(payload.y) : 400;
+    const item = sanitizeDecorItem(
+      {
+        id: `${kind}_${Date.now().toString(36)}_${crypto.randomBytes(3).toString('hex')}`,
+        kind,
+        variant: payload.variant,
+        x: rawX,
+        y: rawY,
+        w: payload.w,
+        h: payload.h
+      },
+      null
+    );
+    if (!item) return { ok: false, status: 400, error: 'Invalid decor specification.' };
+    decor.push(item);
+    changedKeys = ['decor'];
+    createdOrUpdated = item;
+    summary =
+      item.kind === 'plant'
+        ? `${actor} placed a ${plantVariantDisplayName(item.variant)} plant`
+        : `${actor} laid a ${item.variant} rug`;
+  } else if (action === 'move_decor' || action === 'update_decor') {
+    const id = typeof payload.id === 'string' ? payload.id.trim() : '';
+    const idx = decor.findIndex((d) => d.id === id);
+    if (idx < 0) return { ok: false, status: 404, error: 'Decor item not found.' };
+    const prev = decor[idx];
+    const nextX = Number.isFinite(payload.x) ? snapToGrid(payload.x) : prev.x;
+    const nextY = Number.isFinite(payload.y) ? snapToGrid(payload.y) : prev.y;
+    const updated = sanitizeDecorItem({
+      ...prev,
+      variant: payload.variant !== undefined ? payload.variant : prev.variant,
+      x: nextX,
+      y: nextY,
+      w: Number.isFinite(payload.w) ? payload.w : prev.w,
+      h: Number.isFinite(payload.h) ? payload.h : prev.h
+    });
+    decor[idx] = updated;
+    changedKeys = ['decor'];
+    createdOrUpdated = updated;
+    if (updated.variant !== prev.variant) {
+      summary =
+        updated.kind === 'plant'
+          ? `${actor} restyled a plant to ${plantVariantDisplayName(updated.variant)}`
+          : `${actor} changed a rug to ${updated.variant}`;
+    } else if (updated.w !== prev.w || updated.h !== prev.h) {
+      summary = `${actor} resized a rug`;
+    } else {
+      summary = updated.kind === 'plant' ? `${actor} moved a plant` : `${actor} moved a rug`;
+    }
+  } else if (action === 'delete_decor') {
+    const id = typeof payload.id === 'string' ? payload.id.trim() : '';
+    const idx = decor.findIndex((d) => d.id === id);
+    if (idx < 0) return { ok: false, status: 404, error: 'Decor item not found.' };
+    const removed = decor[idx];
+    decor.splice(idx, 1);
+    changedKeys = ['decor'];
+    summary = removed.kind === 'plant' ? `${actor} removed a plant` : `${actor} removed a rug`;
+  } else if (action === 'add_note') {
+    if (notes.length >= MAX_NOTES) {
+      return { ok: false, status: 400, error: `Maximum of ${MAX_NOTES} department signs reached.` };
+    }
+    const rawX = Number.isFinite(payload.x) ? snapToGrid(payload.x) : 660;
+    const rawY = Number.isFinite(payload.y) ? snapToGrid(payload.y) : 440;
+    const note = sanitizeNoteItem({
+      id: `note_${Date.now().toString(36)}_${crypto.randomBytes(3).toString('hex')}`,
+      text: payload.text || 'TEAM ZONE',
+      style: payload.style || 'dark',
+      x: rawX,
+      y: rawY
+    });
+    notes.push(note);
+    changedKeys = ['notes'];
+    createdOrUpdated = note;
+    summary = `${actor} added sign "${note.text}"`;
+  } else if (action === 'move_note' || action === 'update_note') {
+    const id = typeof payload.id === 'string' ? payload.id.trim() : '';
+    const idx = notes.findIndex((n) => n.id === id);
+    if (idx < 0) return { ok: false, status: 404, error: 'Sign not found.' };
+    const prev = notes[idx];
+    const nextX = Number.isFinite(payload.x) ? snapToGrid(payload.x) : prev.x;
+    const nextY = Number.isFinite(payload.y) ? snapToGrid(payload.y) : prev.y;
+    const updated = sanitizeNoteItem({
+      ...prev,
+      text: payload.text !== undefined ? payload.text : prev.text,
+      style: payload.style !== undefined ? payload.style : prev.style,
+      x: nextX,
+      y: nextY
+    });
+    notes[idx] = updated;
+    changedKeys = ['notes'];
+    createdOrUpdated = updated;
+    summary =
+      updated.text !== prev.text
+        ? `${actor} updated sign "${updated.text}"`
+        : `${actor} moved sign "${updated.text}"`;
+  } else if (action === 'delete_note') {
+    const id = typeof payload.id === 'string' ? payload.id.trim() : '';
+    const idx = notes.findIndex((n) => n.id === id);
+    if (idx < 0) return { ok: false, status: 404, error: 'Sign not found.' };
+    const removed = notes[idx];
+    notes.splice(idx, 1);
+    changedKeys = ['notes'];
+    summary = `${actor} removed sign "${removed.text}"`;
+  } else if (action === 'reset_layout') {
+    if (!verifySecret(String(adminPin || ''), officeMeta.adminPinHash)) {
+      return { ok: false, status: 401, error: 'Valid Admin PIN is required to reset the office layout.' };
+    }
+    desks = createDefaultDesks();
+    decor = createDefaultDecor();
+    notes = [];
+    changedKeys = ['desks', 'decor', 'notes'];
+    standUpAll = true;
+    summary = `${actor} reset the office floorplan`;
+  } else {
+    return { ok: false, status: 400, error: `Unknown layout action "${action}".` };
+  }
+
+  // Persist atomically to SQLite office_layout
+  runInTransaction(sqlite, () => {
+    const upsert = sqlite.prepare(
+      'INSERT INTO office_layout (key, data_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET data_json = excluded.data_json, updated_at = excluded.updated_at'
+    );
+    if (changedKeys.includes('desks')) upsert.run('desks', JSON.stringify(desks), now);
+    if (changedKeys.includes('decor')) upsert.run('decor', JSON.stringify(decor), now);
+    if (changedKeys.includes('notes')) upsert.run('notes', JSON.stringify(notes), now);
+    if (standUpAll) {
+      standUpAllSeatedPlayers(now);
+    } else {
+      for (const dId of desksToStandUp) standUpPlayersAtDesk(dId, now);
+    }
+    touchOfficeUpdatedAt(sqlite, now);
+  });
+
+  DESKS = desks.map((d) => ({ ...d }));
+  rebuildDynamicObstacles(DESKS, decor);
+
+  const nextLayout = { desks, decor, notes };
+
+  // Record in recentEvents (without emitting a duplicate 'event' WS packet since layout_update carries summary)
+  const evt = { id: nextEventSeq++, kind: 'layout', text: summary, actorName: actor, ts: now };
+  recentEvents.unshift(evt);
+  if (recentEvents.length > 8) recentEvents.length = 8;
+
+  broadcast({
+    type: 'layout_update',
+    layout: nextLayout,
+    actorName: actor,
+    summary,
+    ts: now
+  });
+
+  return {
+    ok: true,
+    action,
+    item: createdOrUpdated,
+    layout: nextLayout,
+    actorName: actor,
+    summary
+  };
+}
+
+function tickDeskWorkRewards(dtMs, now) {
+  if (!isDbInitialized() || players.size === 0) return;
+  let todayKey = null;
+  for (const p of players.values()) {
+    if (p.connected && p.state === 'working') {
+      p.workingAccumMs = (p.workingAccumMs || 0) + dtMs;
+      if (p.workingAccumMs >= DESK_WORK_INTERVAL_MS) {
+        p.workingAccumMs -= DESK_WORK_INTERVAL_MS;
+        if (!todayKey) todayKey = getLocalDateKey(new Date(now));
+        const earnedRow = sqlite
+          .prepare("SELECT COALESCE(SUM(delta), 0) AS total FROM coin_ledger WHERE username = ? AND reason = 'desk_work' AND ref_id = ?")
+          .get(p.username, todayKey);
+        const earnedToday = earnedRow ? Number(earnedRow.total) : 0;
+        if (earnedToday + DESK_WORK_REWARD <= DESK_WORK_DAILY_CAP) {
+          adjustUserCoins(p.username, DESK_WORK_REWARD, 'desk_work', {
+            refId: todayKey,
+            metadata: { deskId: p.deskId }
+          });
+        }
+      }
+    } else {
+      p.workingAccumMs = 0;
+    }
+  }
+}
+
 function hydrateWorldFromDb(shouldBroadcast = false) {
   if (!isDbInitialized()) return;
   const layout = getActiveLayout();
-  DESKS =
-    Array.isArray(layout.desks) && layout.desks.length > 0
-      ? layout.desks.map((d) => ({ ...d }))
-      : createDefaultDesks();
+  DESKS = Array.isArray(layout.desks) ? layout.desks.map((d) => ({ ...d })) : createDefaultDesks();
+  rebuildDynamicObstacles(DESKS, Array.isArray(layout.decor) ? layout.decor : []);
 
   // Detach existing socket bindings cleanly before rebuilding live players
   for (const sock of playerSockets.values()) {
@@ -2069,12 +3014,15 @@ function hydrateWorldFromDb(shouldBroadcast = false) {
       hairColor: user.avatar.hairColor,
       shirtColor: user.avatar.shirtColor,
       skinColor: user.avatar.skinColor,
+      outfitStyle: user.avatar.outfitStyle,
       accessory: user.avatar.accessory,
+      trail: user.avatar.trail,
       x: pos.x,
       y: pos.y,
       dir: pos.dir,
       state,
       deskId,
+      workingAccumMs: 0,
       connected: false,
       lastSeenAt: user.lastSeenAt || now,
       chat: null,
@@ -2189,7 +3137,9 @@ function serializeState(now) {
       hairColor: p.hairColor,
       shirtColor: p.shirtColor,
       skinColor: p.skinColor,
-      accessory: p.accessory,
+      outfitStyle: p.outfitStyle || 'tee',
+      accessory: p.accessory || 'none',
+      trail: p.trail || 'none',
       x: Math.round(p.x * 10) / 10,
       y: Math.round(p.y * 10) / 10,
       dir: p.dir,
@@ -2336,10 +3286,11 @@ wss.on('connection', (ws) => {
       const wasInOffice = !!existingLive;
       const wasDisconnected = wasInOffice && existingLive.connected === false;
 
-      // Update avatar if explicitly sent by client (ignoring any client-sent coins/inventory)
+      // Update avatar if explicitly sent by client (enforcing server-authoritative ownership)
       let avatarChanged = false;
       if (msg.avatar && typeof msg.avatar === 'object') {
-        user.avatar = sanitizeAvatar(msg.avatar, user.username);
+        const ownedSet = new Set((user.inventory || []).map((i) => i.itemId));
+        user.avatar = sanitizeAvatar(msg.avatar, user.username, ownedSet);
         avatarChanged = true;
       }
 
@@ -2396,12 +3347,15 @@ wss.on('connection', (ws) => {
         hairColor: user.avatar.hairColor,
         shirtColor: user.avatar.shirtColor,
         skinColor: user.avatar.skinColor,
-        accessory: user.avatar.accessory,
+        outfitStyle: user.avatar.outfitStyle || 'tee',
+        accessory: user.avatar.accessory || 'none',
+        trail: user.avatar.trail || 'none',
         x,
         y,
         dir,
         state,
         deskId,
+        workingAccumMs: 0,
         connected: true,
         lastSeenAt: now,
         chat: existingLive ? existingLive.chat : null,
@@ -2434,6 +3388,7 @@ wss.on('connection', (ws) => {
                 now,
                 id
               );
+            syncInventoryEquippedFlags(sqlite, id, user.avatar);
           } else {
             sqlite
               .prepare(`
@@ -2503,20 +3458,24 @@ wss.on('connection', (ws) => {
 
     if (msg.type === 'update_avatar') {
       if (!isDbInitialized()) return;
-      const newAvatar = sanitizeAvatar(msg.avatar || msg, player.id);
+      const ownedSet = getOwnedItemIdSet(player.id);
+      const newAvatar = sanitizeAvatar(msg.avatar || msg, player.id, ownedSet);
 
       player.name = newAvatar.name;
       player.hairStyle = newAvatar.hairStyle;
       player.hairColor = newAvatar.hairColor;
       player.shirtColor = newAvatar.shirtColor;
       player.skinColor = newAvatar.skinColor;
+      player.outfitStyle = newAvatar.outfitStyle;
       player.accessory = newAvatar.accessory;
+      player.trail = newAvatar.trail;
 
       try {
         runInTransaction(sqlite, () => {
           sqlite
             .prepare('UPDATE users SET avatar_json = ?, last_seen_at = ? WHERE username = ?')
             .run(JSON.stringify(newAvatar), now, player.id);
+          syncInventoryEquippedFlags(sqlite, player.id, newAvatar);
           touchOfficeUpdatedAt(sqlite, now);
         });
       } catch (err) {
@@ -2524,6 +3483,15 @@ wss.on('connection', (ws) => {
       }
 
       notifyAccountUpdate(player.id);
+      return;
+    }
+
+    if (msg.type === 'layout_action') {
+      if (!isDbInitialized()) return;
+      const outcome = applyLayoutAction(player.name || player.id, msg, msg.adminPin || '');
+      if (!outcome.ok) {
+        sendJson(ws, { type: 'layout_error', error: outcome.error });
+      }
       return;
     }
 
@@ -2537,7 +3505,7 @@ wss.on('connection', (ws) => {
       if (VALID_DIRS.has(msg.dir)) player.dir = msg.dir;
       if (VALID_STATES.has(msg.state)) player.state = msg.state;
       player.deskId =
-        player.state === 'working' && Number.isInteger(msg.deskId) && msg.deskId >= 0 && msg.deskId < DESKS.length
+        player.state === 'working' && Number.isInteger(msg.deskId) && findDeskById(msg.deskId)
           ? msg.deskId
           : -1;
       syncUserPositionFromPlayer(player, false);
@@ -2691,6 +3659,7 @@ const simInterval = setInterval(() => {
   updateRoomba(dt);
   updateCoffeeDrone(dt, now);
   updatePlanes(now);
+  tickDeskWorkRewards(dt * 1000, now);
 
   if (wss.clients.size > 0) {
     broadcast(serializeState(now));
@@ -2744,12 +3713,14 @@ module.exports = {
   server,
   wss,
   DB_PATH,
+  SHOP_CATALOG,
   loadDbFromDisk,
   closeSqliteSafely,
   flushDirtyPositions,
   adjustUserCoins,
   transferCoins,
   purchaseInventoryItem,
+  applyLayoutAction,
   getUserByUsername,
   getUserInventory
 };

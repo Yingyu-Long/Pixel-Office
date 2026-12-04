@@ -44,12 +44,37 @@
       { hex: '#b57b52', name: 'Caramel' },
       { hex: '#7c4e32', name: 'Deep Espresso' }
     ],
+    outfitStyles: [
+      { id: 'tee', label: 'Crew Tee', free: true },
+      { id: 'hoodie', label: 'Hoodie', free: true },
+      { id: 'shirt', label: 'Office Shirt', free: true },
+      { id: 'sweater', label: 'Knit Sweater', free: false, shopId: 'outfit_sweater' },
+      { id: 'blazer', label: 'Executive Blazer', free: false, shopId: 'outfit_blazer' },
+      { id: 'overalls', label: 'Studio Overalls', free: false, shopId: 'outfit_overalls' },
+      { id: 'cardigan', label: 'Layered Cardigan', free: false, shopId: 'outfit_cardigan' },
+      { id: 'cyber_jacket', label: 'Cyber Bomber', free: false, shopId: 'outfit_cyber_jacket' },
+      { id: 'astronaut', label: 'Astronaut Suit', free: false, shopId: 'outfit_astronaut' }
+    ],
     accessories: [
-      { id: 'none', label: 'None' },
-      { id: 'glasses', label: 'Glasses' },
-      { id: 'headphones', label: 'Headphones' },
-      { id: 'cat_ears', label: 'Cat Ears' },
-      { id: 'cap', label: 'Cap' }
+      { id: 'none', label: 'None', free: true },
+      { id: 'glasses', label: 'Glasses', free: true },
+      { id: 'headphones', label: 'Headphones', free: true },
+      { id: 'cat_ears', label: 'Cat Ears', free: true },
+      { id: 'cap', label: 'Cap', free: true },
+      { id: 'flower', label: 'Head Sprout', free: false, shopId: 'acc_flower' },
+      { id: 'sunglasses', label: 'Retro Shades', free: false, shopId: 'acc_sunglasses' },
+      { id: 'beanie', label: 'Knit Beanie', free: false, shopId: 'acc_beanie' },
+      { id: 'beret', label: 'Artist Beret', free: false, shopId: 'acc_beret' },
+      { id: 'coffee_hat', label: 'Coffee Headband', free: false, shopId: 'acc_coffee_hat' },
+      { id: 'wizard_hat', label: 'Starry Wizard Hat', free: false, shopId: 'acc_wizard_hat' },
+      { id: 'crown', label: 'Golden Crown', free: false, shopId: 'acc_crown' },
+      { id: 'halo', label: 'Floating Halo', free: false, shopId: 'acc_halo' }
+    ],
+    trails: [
+      { id: 'none', label: 'None', free: true },
+      { id: 'sparkles', label: 'Sparkle Trail', free: false, shopId: 'trail_sparkles' },
+      { id: 'hearts', label: 'Heart Trail', free: false, shopId: 'trail_hearts' },
+      { id: 'rainbow', label: 'Rainbow Trail', free: false, shopId: 'trail_rainbow' }
     ]
   };
 
@@ -66,8 +91,9 @@
     let id = 0;
     for (const r of rows) {
       for (const x of cols) {
+        const curId = id++;
         list.push({
-          id: id++,
+          id: curId,
           x,
           y: r.deskY,
           w: 124,
@@ -75,26 +101,49 @@
           chairX: x + 62,
           chairY: r.chairY,
           sitDir: r.sitDir,
-          mugColor: ['#e05a4f', '#3b7dd8', '#e5a93b', '#4fa872', '#ec7fa3'][id % 5],
-          hasPlant: id % 3 === 0
+          label: '',
+          mugColor: ['#e05a4f', '#3b7dd8', '#e5a93b', '#4fa872', '#ec7fa3'][(curId + 1) % 5],
+          hasPlant: (curId + 1) % 3 === 0
         });
       }
     }
     return list;
   })();
 
-  // Solid collision rectangles (walls + desk blocks + major furniture)
+  // Default editable plants & woven area rugs (matched identically with server.js)
+  function createDefaultDecor() {
+    return [
+      { id: 'rug_welcome', kind: 'rug', variant: 'sage', x: 140, y: 380, w: 120, h: 100 },
+      { id: 'rug_nap', kind: 'rug', variant: 'terracotta', x: 600, y: 740, w: 120, h: 100 },
+      { id: 'rug_lounge', kind: 'rug', variant: 'teal', x: 1320, y: 220, w: 240, h: 180 },
+      { id: 'plant_1', kind: 'plant', variant: 'tall', x: 160, y: 120, w: 28, h: 28 },
+      { id: 'plant_2', kind: 'plant', variant: 'round', x: 140, y: 340, w: 28, h: 28 },
+      { id: 'plant_3', kind: 'plant', variant: 'round', x: 140, y: 540, w: 28, h: 28 },
+      { id: 'plant_4', kind: 'plant', variant: 'tall', x: 640, y: 120, w: 28, h: 28 },
+      { id: 'plant_5', kind: 'plant', variant: 'tall', x: 1080, y: 120, w: 28, h: 28 },
+      { id: 'plant_6', kind: 'plant', variant: 'round', x: 1080, y: 440, w: 28, h: 28 },
+      { id: 'plant_7', kind: 'plant', variant: 'cactus', x: 1540, y: 200, w: 28, h: 28 },
+      { id: 'plant_8', kind: 'plant', variant: 'tall', x: 1540, y: 520, w: 28, h: 28 },
+      { id: 'plant_9', kind: 'plant', variant: 'round', x: 1540, y: 840, w: 28, h: 28 },
+      { id: 'plant_10', kind: 'plant', variant: 'round', x: 340, y: 840, w: 28, h: 28 },
+      { id: 'plant_11', kind: 'plant', variant: 'cactus', x: 960, y: 840, w: 28, h: 28 }
+    ];
+  }
+
+  const RUG_THEMES = {
+    sage: { main: '#4a7c66', border: '#699f86', accent: '#f2e3c6' },
+    terracotta: { main: '#c86448', border: '#e0895e', accent: '#f7d794' },
+    teal: { main: '#3a6e78', border: '#528d98', accent: '#f0dec1' },
+    indigo: { main: '#394678', border: '#5567a8', accent: '#c7d2fe' }
+  };
+
+  // Solid static collision rectangles (dynamic desk & plant colliders are appended via rebuildLayoutColliders)
   const COLLIDERS = [
     // Entrance elevator recessed housing (openable doorway edge at x=124)
     { x: 0, y: 365, w: 124, h: 150, tag: 'elevator' },
     // Lobby waiting bench & water cooler
     { x: 46, y: 114, w: 78, h: 42, tag: 'bench' },
     { x: 218, y: 98, w: 36, h: 46, tag: 'cooler' },
-    // 4 Open Workspace Desk Islands (16 desks total)
-    { x: 340, y: 214, w: 256, h: 114, tag: 'desk' },
-    { x: 724, y: 214, w: 256, h: 114, tag: 'desk' },
-    { x: 340, y: 546, w: 256, h: 114, tag: 'desk' },
-    { x: 724, y: 546, w: 256, h: 114, tag: 'desk' },
     // Breakroom Coffee Counter & Fridge
     { x: 1155, y: 94, w: 305, h: 62, tag: 'counter' },
     { x: 1472, y: 94, w: 74, h: 66, tag: 'fridge' },
@@ -135,20 +184,25 @@
     { x: 1168, w: 284 }
   ];
 
-  // Decorative Potted Plants
-  const PLANTS = [
-    { x: 150, y: 112, style: 'tall' },
-    { x: 142, y: 342, style: 'round' },
-    { x: 142, y: 534, style: 'round' },
-    { x: 646, y: 108, style: 'tall' },
-    { x: 1084, y: 110, style: 'tall' },
-    { x: 1084, y: 444, style: 'round' },
-    { x: 1542, y: 206, style: 'round' },
-    { x: 1540, y: 516, style: 'tall' },
-    { x: 1540, y: 836, style: 'round' },
-    { x: 332, y: 842, style: 'round' },
-    { x: 966, y: 842, style: 'round' }
-  ];
+  // Dynamic persisted office layout extras (rugs, potted plants, department plaques)
+  const LAYOUT_EXTRAS = { decor: createDefaultDecor(), notes: [] };
+
+  function rebuildLayoutColliders() {
+    for (let i = COLLIDERS.length - 1; i >= 0; i--) {
+      if (COLLIDERS[i].tag === 'desk' || COLLIDERS[i].tag === 'plant') {
+        COLLIDERS.splice(i, 1);
+      }
+    }
+    for (const d of DESKS) {
+      COLLIDERS.push({ x: d.x, y: d.y, w: d.w, h: d.h, tag: 'desk' });
+    }
+    for (const item of LAYOUT_EXTRAS.decor) {
+      if (item && item.kind === 'plant') {
+        COLLIDERS.push({ x: item.x - 11, y: item.y - 10, w: 22, h: 20, tag: 'plant' });
+      }
+    }
+  }
+  rebuildLayoutColliders();
 
   // ---- Color Manipulation Helpers ----
   function shadeColor(hex, factor) {
@@ -493,10 +547,45 @@
     const hair = avatar.hairColor || '#2b1d14';
     const hairDark = shadeColor(hair, 0.74);
     const hairLight = shadeColor(hair, 1.22);
-    const pants = '#384152';
-    const pantsDark = '#262d3a';
-    const shoe = '#241b17';
+    const outfitStyle = avatar.outfitStyle || 'tee';
+    const pants =
+      outfitStyle === 'overalls'
+        ? '#36558f'
+        : outfitStyle === 'astronaut'
+          ? '#d8e0ea'
+          : outfitStyle === 'cyber_jacket'
+            ? '#1d2433'
+            : '#384152';
+    const pantsDark =
+      outfitStyle === 'overalls'
+        ? '#263d69'
+        : outfitStyle === 'astronaut'
+          ? '#aeb9c9'
+          : outfitStyle === 'cyber_jacket'
+            ? '#121824'
+            : '#262d3a';
+    const shoe = outfitStyle === 'astronaut' ? '#475569' : '#241b17';
     const outline = '#1b1615';
+
+    // Sleeve palette aligned with chosen outfit
+    const armCol =
+      outfitStyle === 'astronaut'
+        ? '#edf2f7'
+        : outfitStyle === 'cyber_jacket'
+          ? '#242c40'
+          : shirt;
+    const armDark =
+      outfitStyle === 'astronaut'
+        ? '#cbd5e1'
+        : outfitStyle === 'cyber_jacket'
+          ? '#181e2d'
+          : shirtDark;
+    const armLight =
+      outfitStyle === 'astronaut'
+        ? '#ffffff'
+        : outfitStyle === 'cyber_jacket'
+          ? '#334155'
+          : shirtLight;
 
     // Animation offsets
     const walkPhase = isMoving ? Math.sin(time * 0.015) : 0;
@@ -559,57 +648,224 @@
       }
     }
 
-    // 3. Torso / Cozy Shirt
+    // 3. Torso / Procedural Outfit Styles (9 distinct 16-bit designs)
     const torsoY = isWorking ? -9 : -10;
-    if (dir === 'left' || dir === 'right') {
-      px(-4, torsoY, 8, 6, shirt);
-      px(-4, torsoY + 4, 8, 2, shirtDark);
-      px(-2, torsoY, 4, 1.5, shirtLight);
-    } else {
-      px(-5, torsoY, 10, 6, shirt);
-      px(-5, torsoY + 4.5, 10, 1.5, shirtDark);
-      // Collar detail
+    const isSide = dir === 'left' || dir === 'right';
+    const tx = isSide ? -4 : -5;
+    const tw = isSide ? 8 : 10;
+
+    if (outfitStyle === 'astronaut') {
+      // Lunar white orbital space suit with backpack & chest telemetry panel
+      if (dir === 'left') px(3.2, torsoY + 0.4, 2.4, 4.8, '#cbd5e1');
+      else if (dir === 'right') px(-5.6, torsoY + 0.4, 2.4, 4.8, '#cbd5e1');
+      px(tx, torsoY, tw, 6, '#eef2f7');
+      px(tx, torsoY + 4.4, tw, 1.6, '#cbd5e1');
+      // Gold visor/helmet collar ring
+      px(tx + 1, torsoY - 0.6, tw - 2, 1.2, '#f5b942');
+      // Accent waist band
+      px(tx, torsoY + 4.2, tw, 1, shirt);
       if (dir === 'down') {
-        px(-2, torsoY, 4, 1.2, '#f5efe6');
-        px(-1, torsoY + 1, 2, 1, shirtLight);
+        // Chest life-support telemetry module
+        px(-2.4, torsoY + 1.2, 4.8, 2.6, '#334155');
+        px(-1.6, torsoY + 1.8, 1.2, 1.2, '#38bdf8');
+        px(0, torsoY + 1.8, 1, 1.2, '#4ade80');
+        px(1.2, torsoY + 1.8, 0.8, 1.2, '#fb7185');
+      } else if (dir === 'up') {
+        // Back thruster pack
+        px(-3.5, torsoY + 0.8, 7, 4.4, '#cbd5e1');
+        px(-2.6, torsoY + 1.4, 5.2, 2.6, '#94a3b8');
+        px(-1.8, torsoY + 2, 3.6, 1, shirt);
+      } else {
+        px(dir === 'right' ? 1.2 : -2.6, torsoY + 1.4, 1.6, 2.2, '#334155');
+        px(dir === 'right' ? 1.5 : -2.3, torsoY + 1.8, 1, 1, '#38bdf8');
+      }
+    } else if (outfitStyle === 'cyber_jacket') {
+      // High-collar dark cyber bomber with neon cyan & magenta trim
+      px(tx, torsoY, tw, 6, '#1e2436');
+      px(tx, torsoY + 4.5, tw, 1.5, '#131724');
+      // High neon cyan collar & shoulder accents
+      px(tx + 0.5, torsoY - 0.5, tw - 1, 1.3, '#22d3ee');
+      px(tx, torsoY + 1, tw, 0.9, shirt);
+      if (dir === 'down') {
+        // Zipper & magenta cyber trim
+        px(-0.6, torsoY + 0.8, 1.2, 4.8, '#22d3ee');
+        px(-4.2, torsoY + 2.4, 2.4, 1, '#f472b6');
+        px(1.8, torsoY + 2.4, 2.4, 1, '#f472b6');
+      } else if (dir === 'up') {
+        // Neon cyber emblem on jacket back
+        px(-2.4, torsoY + 1.8, 4.8, 1, '#22d3ee');
+        px(-1.4, torsoY + 3.1, 2.8, 1, '#f472b6');
+      } else {
+        px(dir === 'right' ? 1.2 : -3.2, torsoY + 2.2, 2, 1.2, '#f472b6');
+        px(tx, torsoY + 4, tw, 0.8, '#22d3ee');
+      }
+    } else if (outfitStyle === 'hoodie') {
+      // Cozy hoodie with hood fold, white drawstrings & front kangaroo pocket
+      px(tx, torsoY, tw, 6, shirt);
+      px(tx, torsoY + 4.5, tw, 1.5, shirtDark);
+      if (dir === 'down') {
+        // Hood rim around collar
+        px(-3.6, torsoY - 0.5, 7.2, 1.5, shirtDark);
+        px(-2.4, torsoY, 4.8, 1.1, shirtLight);
+        // Twin drawstrings
+        px(-1.6, torsoY + 1, 0.8, 2.3, '#f8fafc');
+        px(0.8, torsoY + 1, 0.8, 2.3, '#f8fafc');
+        // Front kangaroo pocket
+        px(-3.2, torsoY + 3.3, 6.4, 1.9, shirtDark);
+        px(-2.6, torsoY + 3.7, 5.2, 1.1, shirt);
+      } else if (dir === 'up') {
+        // Back folded hood drape
+        px(-3.8, torsoY - 0.4, 7.6, 2.8, shirtDark);
+        px(-3, torsoY + 0.1, 6, 1.8, shirtLight);
+      } else {
+        // Side hood hump & pocket edge
+        px(dir === 'right' ? -4.2 : 1.2, torsoY - 0.4, 3, 2, shirtDark);
+        px(dir === 'right' ? 1 : -3.5, torsoY + 3.4, 2.5, 1.6, shirtDark);
+      }
+    } else if (outfitStyle === 'shirt') {
+      // Button-up collared office shirt with subtle tie / badge lanyard
+      px(tx, torsoY, tw, 6, shirt);
+      px(tx, torsoY + 4.6, tw, 1.4, shirtDark);
+      if (dir === 'down') {
+        // Crisp white collar wings
+        px(-3.4, torsoY - 0.3, 2.4, 1.4, '#f8fafc');
+        px(1, torsoY - 0.3, 2.4, 1.4, '#f8fafc');
+        // Tie & subtle office badge
+        px(-0.8, torsoY + 0.6, 1.6, 4.2, '#1e293b');
+        px(-0.6, torsoY + 1.6, 1.2, 0.8, '#38bdf8');
+        px(1.8, torsoY + 2.5, 1.8, 1.5, '#f8fafc');
+      } else if (dir === 'up') {
+        px(-3.5, torsoY - 0.3, 7, 1.2, '#f8fafc');
+        px(-4, torsoY + 1.8, 8, 0.8, shirtDark);
+      } else {
+        px(tx + 1, torsoY - 0.3, tw - 2, 1.1, '#f8fafc');
+        px(dir === 'right' ? 1.5 : -2.6, torsoY + 1, 1.1, 3.6, '#1e293b');
+      }
+    } else if (outfitStyle === 'sweater') {
+      // Cozy horizontal striped knit sweater
+      px(tx, torsoY, tw, 6, shirt);
+      px(tx, torsoY + 1.4, tw, 1.2, '#f7f0e6');
+      px(tx, torsoY + 3.2, tw, 1.1, shirtDark);
+      px(tx, torsoY + 4.8, tw, 1.2, '#f7f0e6');
+      // Knit collar rib
+      px(tx + 1.5, torsoY - 0.3, tw - 3, 1.1, shirtDark);
+    } else if (outfitStyle === 'blazer') {
+      // Tailored executive blazer with lapel & pocket square
+      px(tx, torsoY, tw, 6, shirt);
+      px(tx, torsoY + 4.7, tw, 1.3, shirtDark);
+      if (dir === 'down') {
+        // Crisp white inner shirt V-neck
+        px(-1.8, torsoY, 3.6, 3.6, '#f8fafc');
+        // Folded blazer lapels
+        px(-3.2, torsoY + 0.2, 1.6, 3.4, shirtDark);
+        px(1.6, torsoY + 0.2, 1.6, 3.4, shirtDark);
+        // Gold pocket square & button
+        px(2.1, torsoY + 2.2, 1.6, 1.1, '#fde68a');
+        px(-0.5, torsoY + 4, 1, 1, '#1e293b');
+      } else if (dir === 'up') {
+        px(-4.4, torsoY + 0.2, 8.8, 1, shirtDark);
+        px(-0.4, torsoY + 3.6, 0.8, 2.2, shirtDark);
+      } else {
+        px(dir === 'right' ? 1.6 : -3.4, torsoY + 0.3, 1.8, 3, shirtDark);
+        px(dir === 'right' ? 0.6 : -2.2, torsoY + 2.2, 1.4, 1, '#fde68a');
+      }
+    } else if (outfitStyle === 'overalls') {
+      // Studio denim overalls over shirt with brass clasps
+      const denim = '#3b5998';
+      const denimDark = '#294073';
+      px(tx, torsoY, tw, 6, shirt);
+      px(tx, torsoY + 3.2, tw, 2.8, denim);
+      px(tx, torsoY + 4.8, tw, 1.2, denimDark);
+      if (dir === 'down') {
+        // Denim bib + straps + twin brass clasps
+        px(-3.2, torsoY + 1.2, 6.4, 2.4, denim);
+        px(-3.2, torsoY, 1.5, 1.8, denim);
+        px(1.7, torsoY, 1.5, 1.8, denim);
+        px(-3.1, torsoY + 1.2, 1.3, 1.1, '#f5b942');
+        px(1.8, torsoY + 1.2, 1.3, 1.1, '#f5b942');
+        // Front tool pocket
+        px(-1.6, torsoY + 2.3, 3.2, 1.6, denimDark);
+      } else if (dir === 'up') {
+        px(-3.2, torsoY, 1.5, 3.4, denim);
+        px(1.7, torsoY, 1.5, 3.4, denim);
+        px(-2, torsoY + 1.4, 4, 1.2, denimDark);
+      } else {
+        px(-1.4, torsoY, 2.8, 3.4, denim);
+        px(-0.7, torsoY + 1.2, 1.4, 1.1, '#f5b942');
+      }
+    } else if (outfitStyle === 'cardigan') {
+      // Open layered cardigan / haori over warm inner tee
+      px(tx, torsoY, tw, 6, shirt);
+      px(tx, torsoY + 4.7, tw, 1.3, shirtDark);
+      if (dir === 'down') {
+        // Warm cream inner shirt revealed down center
+        px(-1.9, torsoY, 3.8, 5.6, '#f8f4ec');
+        // Draped open cardigan edges
+        px(-3.4, torsoY, 1.6, 5.8, shirtDark);
+        px(1.8, torsoY, 1.6, 5.8, shirtDark);
+        px(-4.8, torsoY + 3.4, 1.6, 1.2, shirtLight);
+        px(3.2, torsoY + 3.4, 1.6, 1.2, shirtLight);
+      } else if (dir === 'up') {
+        px(-5, torsoY + 0.5, 10, 1.2, shirtLight);
+        px(-5, torsoY + 4.8, 10, 1.2, shirtDark);
+      } else {
+        px(dir === 'right' ? 2 : -4, torsoY, 2, 5.4, '#f8f4ec');
+        px(dir === 'right' ? 0.5 : -2.2, torsoY, 1.6, 5.8, shirtDark);
+      }
+    } else {
+      // Classic Crew Tee (default)
+      if (isSide) {
+        px(-4, torsoY, 8, 6, shirt);
+        px(-4, torsoY + 4, 8, 2, shirtDark);
+        px(-2, torsoY, 4, 1.5, shirtLight);
+      } else {
+        px(-5, torsoY, 10, 6, shirt);
+        px(-5, torsoY + 4.5, 10, 1.5, shirtDark);
+        if (dir === 'down') {
+          px(-2, torsoY, 4, 1.2, '#f5efe6');
+          px(-1, torsoY + 1, 2, 1, shirtLight);
+        }
       }
     }
 
     // 4. Arms (idle, walking swing, rapid typing, waving, or holding coffee)
     const typeL = isWorking ? (Math.floor(time / 95) % 2 === 0 ? -1 : 0) : 0;
     const typeR = isWorking ? (Math.floor(time / 95) % 2 === 1 ? -1 : 0) : 0;
+    const handCol = outfitStyle === 'astronaut' ? '#cbd5e1' : skin;
 
     if (dir === 'down' || dir === 'up') {
       // Left arm
       if (isWorking) {
-        px(-6.5, torsoY + 1, 2, 4, shirtDark);
-        px(-5.5, torsoY + 4 + typeL, 2.2, 2, skin);
+        px(-6.5, torsoY + 1, 2, 4, armDark);
+        px(-5.5, torsoY + 4 + typeL, 2.2, 2, handCol);
       } else {
         const armSwingL = isMoving ? Math.round(-walkPhase * 1.2) : 0;
-        px(-6.5, torsoY + 0.5 + armSwingL, 2, 4.5, shirtDark);
-        px(-6.5, torsoY + 4.5 + armSwingL, 2, 1.5, skin);
+        px(-6.5, torsoY + 0.5 + armSwingL, 2, 4.5, armDark);
+        if (outfitStyle === 'cyber_jacket') px(-6.5, torsoY + 3.6 + armSwingL, 2, 0.9, '#22d3ee');
+        px(-6.5, torsoY + 4.5 + armSwingL, 2, 1.5, handCol);
       }
 
       // Right arm
       if (isWaving) {
         const waveOff = Math.sin(time * 0.025) * 1.4;
-        px(4.5, torsoY - 3, 2, 4.5, shirt);
-        px(4.5 + waveOff * 0.5, torsoY - 5, 2.2, 2.2, skin);
+        px(4.5, torsoY - 3, 2, 4.5, armCol);
+        px(4.5 + waveOff * 0.5, torsoY - 5, 2.2, 2.2, handCol);
       } else if (isCoffee && dir === 'down') {
         const sip = Math.sin(time * 0.006) > 0.45 ? -1.5 : 0;
-        px(4.5, torsoY + 0.5, 2, 4, shirt);
-        px(3.5, torsoY + 2 + sip, 2.5, 2, skin);
+        px(4.5, torsoY + 0.5, 2, 4, armCol);
+        px(3.5, torsoY + 2 + sip, 2.5, 2, handCol);
         // Pixel Coffee Mug in hand!
         px(4.2, torsoY + 0.8 + sip, 3, 3, '#fff7ed');
         px(4.7, torsoY + 1.1 + sip, 2, 0.9, '#6f4225');
         px(7.0, torsoY + 1.5 + sip, 1, 1.6, '#fff7ed');
       } else if (isWorking) {
-        px(4.5, torsoY + 1, 2, 4, shirt);
-        px(3.3, torsoY + 4 + typeR, 2.2, 2, skin);
+        px(4.5, torsoY + 1, 2, 4, armCol);
+        px(3.3, torsoY + 4 + typeR, 2.2, 2, handCol);
       } else {
         const armSwingR = isMoving ? Math.round(walkPhase * 1.2) : 0;
-        px(4.5, torsoY + 0.5 + armSwingR, 2, 4.5, shirt);
-        px(4.5, torsoY + 4.5 + armSwingR, 2, 1.5, skin);
+        px(4.5, torsoY + 0.5 + armSwingR, 2, 4.5, armCol);
+        if (outfitStyle === 'cyber_jacket') px(4.5, torsoY + 3.6 + armSwingR, 2, 0.9, '#22d3ee');
+        px(4.5, torsoY + 4.5 + armSwingR, 2, 1.5, handCol);
       }
     } else {
       // Side arm
@@ -617,16 +873,21 @@
       const ax = dir === 'right' ? -1 + swing : -1 - swing;
       if (isWaving) {
         const waveOff = Math.sin(time * 0.025) * 1.4;
-        px(dir === 'right' ? 2 : -4, torsoY - 3, 2, 4, shirtLight);
-        px((dir === 'right' ? 2.5 : -4.5) + waveOff * 0.4, torsoY - 5, 2, 2, skin);
+        px(dir === 'right' ? 2 : -4, torsoY - 3, 2, 4, armLight);
+        px((dir === 'right' ? 2.5 : -4.5) + waveOff * 0.4, torsoY - 5, 2, 2, handCol);
       } else if (isCoffee) {
         const fx = dir === 'right' ? 3 : -6;
-        px(fx, torsoY + 1, 3, 2, skin);
+        px(fx, torsoY + 1, 3, 2, handCol);
         px(dir === 'right' ? 4.8 : -7.6, torsoY - 0.2, 3, 3, '#fff7ed');
         px(dir === 'right' ? 5.2 : -7.2, torsoY + 0.2, 2, 0.9, '#6f4225');
+      } else if (isWorking) {
+        const fx = dir === 'right' ? 2.6 : -5.1;
+        px(fx, torsoY + 1.2, 2.5, 3.2, armLight);
+        px(dir === 'right' ? 4.2 : -6.2, torsoY + 3.2 + typeL, 2, 1.8, handCol);
       } else {
-        px(ax, torsoY + 1, 2.5, 4, shirtLight);
-        px(ax, torsoY + 4.5, 2.5, 1.5, skin);
+        px(ax, torsoY + 1, 2.5, 4, armLight);
+        if (outfitStyle === 'cyber_jacket') px(ax, torsoY + 3.8, 2.5, 0.8, '#22d3ee');
+        px(ax, torsoY + 4.5, 2.5, 1.5, handCol);
       }
     }
 
@@ -768,7 +1029,7 @@
       }
     }
 
-    // 8. Accessories (none, glasses, headphones, cat_ears, cap)
+    // 8. Accessories (5 free + 8 shop unlockables)
     const acc = avatar.accessory || 'none';
     if (acc === 'glasses') {
       if (dir === 'down') {
@@ -787,6 +1048,25 @@
         px(1.6, headY + 3.5, 3.4, 3, '#222630');
         px(2.3, headY + 4.1, 2, 1.8, 'rgba(180, 232, 255, 0.55)');
         px(-1.4, headY + 4.3, 3, 0.9, '#222630');
+      }
+    } else if (acc === 'sunglasses') {
+      // Retro dark pixel shades with crisp diagonal lens glint
+      if (dir === 'down') {
+        px(-4.6, headY + 3.4, 4.1, 3.1, '#0f172a');
+        px(0.5, headY + 3.4, 4.1, 3.1, '#0f172a');
+        px(-0.6, headY + 4.1, 1.2, 1, '#0f172a');
+        px(-3.9, headY + 3.9, 1.4, 0.8, '#38bdf8');
+        px(-3.1, headY + 4.7, 0.9, 0.7, '#ffffff');
+        px(1.2, headY + 3.9, 1.4, 0.8, '#38bdf8');
+        px(2, headY + 4.7, 0.9, 0.7, '#ffffff');
+      } else if (dir === 'left') {
+        px(-5.2, headY + 3.4, 3.8, 3, '#0f172a');
+        px(-4.5, headY + 4, 1.3, 0.9, '#38bdf8');
+        px(-1.4, headY + 4.1, 3.2, 1, '#0f172a');
+      } else if (dir === 'right') {
+        px(1.4, headY + 3.4, 3.8, 3, '#0f172a');
+        px(2.3, headY + 4, 1.3, 0.9, '#38bdf8');
+        px(-1.8, headY + 4.1, 3.2, 1, '#0f172a');
       }
     } else if (acc === 'headphones') {
       // Studio over-ear band + teal/slate earcups
@@ -828,20 +1108,96 @@
       } else {
         px(1.4, headY + 0.4, 7, 1.6, capDark);
       }
+    } else if (acc === 'flower') {
+      // Cute pixel sprout & sunlit blossom atop head
+      const sway = Math.sin(time * 0.008) * 0.5;
+      px(-0.6, headY - 5.2, 1.2, 3.6, '#22c55e');
+      px(-2.8 + sway * 0.4, headY - 4.2, 2.4, 1.2, '#4ade80');
+      px(0.5 + sway * 0.4, headY - 4.2, 2.4, 1.2, '#16a34a');
+      // Petals + center
+      px(-2.2 + sway, headY - 7.6, 4.4, 2.4, '#fef08a');
+      px(-1.1 + sway, headY - 8.4, 2.2, 4, '#fef08a');
+      px(-0.9 + sway, headY - 7, 1.8, 1.6, '#f97316');
+    } else if (acc === 'beanie') {
+      // Knitted ribbed cuff beanie with soft pom-pom
+      px(-5.8, headY - 3.6, 11.6, 3.8, '#e06c4b');
+      px(-4.5, headY - 4.6, 9, 1.6, '#ef8566');
+      // Ribbed cream cuff
+      px(-6.2, headY - 0.5, 12.4, 2, '#f5efe6');
+      px(-4.2, headY - 0.5, 1.1, 2, '#d8ccb8');
+      px(-1, headY - 0.5, 1.1, 2, '#d8ccb8');
+      px(2.4, headY - 0.5, 1.1, 2, '#d8ccb8');
+      // Fluffy pom-pom
+      px(-1.8, headY - 6.8, 3.6, 2.4, '#f8fafc');
+      px(-1.1, headY - 7.3, 2.2, 1, '#e2e8f0');
+    } else if (acc === 'beret') {
+      // Angled studio artist beret
+      const tilt = dir === 'left' ? -1.2 : 1.2;
+      px(-6.4 + tilt * 0.5, headY - 3.4, 12.8, 2.6, '#7c3aed');
+      px(-5 + tilt, headY - 4.6, 10, 2, '#8b5cf6');
+      px(-2.6 + tilt, headY - 4.2, 4.6, 1, '#c4b5fd');
+      px(-5.4, headY - 1.1, 10.8, 1.3, '#5b21b6');
+      // Tiny top beret stem
+      px(-0.5 + tilt, headY - 5.6, 1.2, 1.3, '#5b21b6');
+    } else if (acc === 'coffee_hat') {
+      // Mini steaming espresso mug balanced on headband
+      px(-5.6, headY - 1.8, 11.2, 1.1, '#334155');
+      // Mini ceramic mug
+      px(-2.6, headY - 6.2, 5.2, 4.6, '#fff7ed');
+      px(-2.2, headY - 5.6, 4.4, 1.1, '#6f4225');
+      px(-2.6, headY - 2.6, 5.2, 1, '#e2e8f0');
+      // Mug handle
+      px(2.5, headY - 5.2, 1.4, 2.6, '#fff7ed');
+      px(2.7, headY - 4.7, 0.7, 1.6, '#334155');
+      // Animated rising mini steam pixel
+      const stOff = (time * 0.008) % 3.4;
+      px(-0.8 + Math.sin(time * 0.01) * 0.6, headY - 7.4 - stOff, 1.3, 1.3, 'rgba(255,255,255,0.85)');
+    } else if (acc === 'wizard_hat') {
+      // Starry midnight pixel wizard hat
+      px(-7.4, headY - 1.4, 14.8, 2, '#1e1b4b');
+      px(-5.6, headY - 2.5, 11.2, 1.4, '#f5b942'); // Gold band
+      px(-4.6, headY - 5.2, 9.2, 3, '#312e81');
+      px(-3.2, headY - 7.6, 6.4, 2.8, '#312e81');
+      px(-1.8, headY - 9.6, 4.2, 2.4, '#1e1b4b');
+      px(0.8, headY - 10.6, 2.6, 1.6, '#312e81'); // Curled tip
+      // Twinkling golden stars
+      px(-2.4, headY - 4.6, 1.3, 1.3, '#fde047');
+      px(1.5, headY - 6.4, 1.2, 1.2, '#fef08a');
+      if (Math.floor(time / 400) % 2 === 0) {
+        px(-0.6, headY - 8.2, 1.1, 1.1, '#fde047');
+      }
+    } else if (acc === 'crown') {
+      // Golden pixel crown with bright ruby centerpiece
+      px(-4.8, headY - 3.2, 9.6, 2.2, '#eab308');
+      px(-4.8, headY - 5.4, 2.1, 2.6, '#facc15');
+      px(-1.2, headY - 6.2, 2.4, 3.4, '#fef08a');
+      px(2.7, headY - 5.4, 2.1, 2.6, '#facc15');
+      // Base trim & inlaid gems
+      px(-4.8, headY - 1.8, 9.6, 1, '#ca8a04');
+      px(-0.8, headY - 3.6, 1.6, 1.6, '#ef4444'); // Ruby
+      px(-3.6, headY - 3.3, 1.1, 1.1, '#38bdf8'); // Left sapphire
+      px(2.5, headY - 3.3, 1.1, 1.1, '#38bdf8'); // Right sapphire
+    } else if (acc === 'halo') {
+      // Floating golden glowing halo bobbing above head
+      const hBob = Math.sin(time * 0.006) * 0.9;
+      px(-5.2, headY - 6.8 + hBob, 10.4, 2.4, 'rgba(253, 224, 71, 0.32)');
+      px(-4.4, headY - 6.4 + hBob, 8.8, 1.6, '#facc15');
+      px(-3.2, headY - 6.2 + hBob, 6.4, 1, '#fffbeb');
+      px(-2.4, headY - 5.7 + hBob, 4.8, 0.7, 'rgba(30, 27, 41, 0.45)');
     }
   }
 
-  // Standalone avatar preview helper for Avatar Studio modal
+  // Standalone avatar preview helper for Avatar Studio & Pixel Shop modals
   function drawAvatarPreview(ctx, avatar, time, dir = 'down') {
     const w = ctx.canvas.width;
     const h = ctx.canvas.height;
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, w, h);
 
-    // Cozy warm studio pedestal glow
+    // Cozy studio pedestal backdrop
     const grad = ctx.createRadialGradient(w / 2, h * 0.56, 10, w / 2, h * 0.56, w * 0.48);
-    grad.addColorStop(0, '#3e3347');
-    grad.addColorStop(1, '#1e1b29');
+    grad.addColorStop(0, '#2a3448');
+    grad.addColorStop(1, '#111622');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
@@ -853,6 +1209,35 @@
     ctx.strokeStyle = '#8b6240';
     ctx.lineWidth = 3;
     ctx.stroke();
+
+    // Animated walking trail preview behind avatar when previewing a trail!
+    const trail = avatar && avatar.trail ? avatar.trail : 'none';
+    if (trail !== 'none') {
+      const rainbow = ['#f87171', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#c084fc'];
+      for (let i = 0; i < 6; i++) {
+        const phase = ((time * 0.002 + i * 0.18) % 1);
+        const tx = w / 2 - 22 - phase * 34 + Math.sin(time * 0.005 + i) * 5;
+        const ty = h * 0.72 - i * 4 - phase * 18;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - phase);
+        if (trail === 'sparkles') {
+          ctx.fillStyle = i % 2 === 0 ? '#fef08a' : '#38bdf8';
+          ctx.fillRect(Math.round(tx), Math.round(ty), 5, 5);
+        } else if (trail === 'hearts') {
+          ctx.fillStyle = i % 2 === 0 ? '#fb7185' : '#fda4af';
+          const hx = Math.round(tx);
+          const hy = Math.round(ty);
+          ctx.fillRect(hx - 3, hy - 2, 3, 3);
+          ctx.fillRect(hx + 1, hy - 2, 3, 3);
+          ctx.fillRect(hx - 2, hy, 5, 3);
+          ctx.fillRect(hx - 1, hy + 2, 3, 2);
+        } else if (trail === 'rainbow') {
+          ctx.fillStyle = rainbow[i % rainbow.length];
+          ctx.fillRect(Math.round(tx), Math.round(ty), 8, 6);
+        }
+        ctx.restore();
+      }
+    }
 
     const scale = Math.max(3, Math.floor(Math.min(w, h) / 30));
     drawAvatarSprite(ctx, avatar, w / 2, h * 0.77, {
@@ -888,6 +1273,9 @@
       this.whiteboardProgress = 0;
       this.lastTickTime = performance.now();
       this.lastAmbientSpawn = 0;
+      this.lastTrailSpawn = 0;
+      this.rainbowIdx = 0;
+      this.buildOverlay = null;
 
       // Pre-generate deterministic twinkling stars for night windows
       this.stars = [];
@@ -957,20 +1345,6 @@
       ctx.fillStyle = 'rgba(79, 209, 197, 0.08)';
       for (let gx = 48; gx < 280; gx += 24) ctx.fillRect(gx, 594, 2, 262);
       for (let gy = 598; gy < 856; gy += 24) ctx.fillRect(44, gy, 236, 2);
-
-      // Cozy Woven Area Rugs (Mochi's favorite nap spots!)
-      // Lobby rug + Welcome mat
-      this.drawPixelRug(ctx, 146, 386, 110, 108, '#4a7c66', '#699f86', '#f2e3c6');
-      ctx.fillStyle = '#f2e3c6';
-      ctx.font = 'bold 11px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('WELCOME', 201, 444);
-
-      // Center South Nap Rug
-      this.drawPixelRug(ctx, 604, 750, 112, 90, '#c86448', '#e0895e', '#f7d794');
-
-      // Breakroom Lounge Rug
-      this.drawPixelRug(ctx, 1318, 228, 240, 190, '#3a6e78', '#528d98', '#f0dec1');
 
       // Subtle Zone Floor Labels (ultra clean, low contrast architectural stencils)
       ctx.save();
@@ -1274,16 +1648,65 @@
       this.drawBookshelf(ctx, 380, 836, 160, 36);
       this.drawBookshelf(ctx, 780, 836, 160, 36);
 
-      // 10. Decorative Potted Plants
-      for (const pl of PLANTS) {
-        this.drawPlant(ctx, pl.x, pl.y, pl.style);
-      }
-
-      // 11. Elevator Lobby Frame Trim
+      // 10. Elevator Lobby Frame Trim
       ctx.fillStyle = '#3f4552';
       ctx.fillRect(10, 362, 118, 156);
       ctx.fillStyle = '#60697a';
       ctx.fillRect(14, 366, 110, 148);
+    }
+
+    setBuildOverlay(cfg) {
+      this.buildOverlay = cfg && cfg.active ? cfg : null;
+    }
+
+    drawDynamicRug(ctx, rug) {
+      const theme = RUG_THEMES[rug.variant] || RUG_THEMES.sage;
+      this.drawPixelRug(ctx, rug.x, rug.y, rug.w, rug.h, theme.main, theme.border, theme.accent);
+      if (rug.id === 'rug_welcome' && rug.w >= 100 && rug.h >= 60) {
+        ctx.fillStyle = theme.accent;
+        ctx.font = 'bold 11px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('WELCOME', Math.round(rug.x + rug.w / 2), Math.round(rug.y + rug.h / 2 + 4));
+      }
+    }
+
+    drawNotePlaque(ctx, note) {
+      const text = String(note.text || 'TEAM ZONE').toUpperCase();
+      ctx.save();
+      ctx.font = 'bold 11px monospace';
+      const tw = ctx.measureText(text).width;
+      const pw = Math.max(82, Math.round(tw + 24));
+      const ph = 24;
+      const px = Math.round(note.x - pw / 2);
+      const py = Math.round(note.y - ph / 2);
+
+      const palettes = {
+        dark: { bg: 'rgba(15, 23, 42, 0.88)', border: '#64748b', text: '#f1f5f9', dot: '#94a3b8' },
+        amber: { bg: 'rgba(42, 27, 12, 0.9)', border: '#f5b942', text: '#fef3c7', dot: '#fbbf24' },
+        cyan: { bg: 'rgba(10, 32, 46, 0.9)', border: '#38bdf8', text: '#e0f2fe', dot: '#38bdf8' }
+      };
+      const pal = palettes[note.style] || palettes.dark;
+
+      ctx.fillStyle = 'rgba(12, 16, 26, 0.28)';
+      this.roundRect(ctx, px + 2, py + 3, pw, ph, 5);
+      ctx.fill();
+
+      ctx.fillStyle = pal.bg;
+      this.roundRect(ctx, px, py, pw, ph, 5);
+      ctx.fill();
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // Corner architectural rivets
+      ctx.fillStyle = pal.dot;
+      ctx.fillRect(px + 5, py + Math.round(ph / 2) - 1, 2, 2);
+      ctx.fillRect(px + pw - 7, py + Math.round(ph / 2) - 1, 2, 2);
+
+      ctx.fillStyle = pal.text;
+      ctx.textAlign = 'center';
+      ctx.fillText(text, Math.round(note.x), Math.round(py + 15.5));
+      ctx.restore();
     }
 
     drawPixelRug(ctx, x, y, w, h, mainCol, borderCol, accentCol) {
@@ -1335,7 +1758,7 @@
       ctx.fillStyle = '#523624';
       ctx.fillRect(cx - 8, cy - 1, 16, 3);
 
-      // Crisp pixel foliage
+      // Crisp pixel foliage (tall ficus, round monstera, or desert cactus)
       if (style === 'tall') {
         ctx.fillStyle = '#2d6a4f';
         ctx.fillRect(cx - 12, cy - 22, 24, 18);
@@ -1346,13 +1769,37 @@
         ctx.fillStyle = '#74c69d';
         ctx.fillRect(cx - 6, cy - 26, 8, 8);
         ctx.fillRect(cx + 4, cy - 18, 6, 6);
+      } else if (style === 'cactus') {
+        // Ribbed pixel saguaro cactus with twin arms and tiny coral blossom
+        ctx.fillStyle = '#2f855a';
+        ctx.fillRect(cx - 5, cy - 26, 10, 26);
+        ctx.fillRect(cx - 12, cy - 18, 7, 5);
+        ctx.fillRect(cx - 12, cy - 24, 5, 8);
+        ctx.fillRect(cx + 5, cy - 15, 7, 5);
+        ctx.fillRect(cx + 7, cy - 22, 5, 9);
+        // Lighter green vertical highlights & spines
+        ctx.fillStyle = '#48bb78';
+        ctx.fillRect(cx - 2, cy - 25, 3, 23);
+        ctx.fillRect(cx - 10, cy - 23, 2, 6);
+        ctx.fillRect(cx + 9, cy - 21, 2, 6);
+        // Tiny pink/coral blossom atop cactus
+        ctx.fillStyle = '#fb7185';
+        ctx.fillRect(cx - 3, cy - 30, 6, 4);
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(cx - 1, cy - 29, 2, 2);
       } else {
+        // Monstera / lush broad-leaf potted plant
         ctx.fillStyle = '#2d6a4f';
-        ctx.fillRect(cx - 13, cy - 15, 26, 14);
-        ctx.fillStyle = '#52b788';
-        ctx.fillRect(cx - 10, cy - 18, 20, 10);
-        ctx.fillStyle = '#95d5b2';
-        ctx.fillRect(cx - 6, cy - 16, 8, 5);
+        ctx.fillRect(cx - 14, cy - 16, 28, 15);
+        ctx.fillStyle = '#40916c';
+        ctx.fillRect(cx - 11, cy - 20, 22, 12);
+        ctx.fillStyle = '#74c69d';
+        ctx.fillRect(cx - 7, cy - 18, 8, 5);
+        ctx.fillRect(cx + 2, cy - 14, 7, 4);
+        // Leaf split notches
+        ctx.fillStyle = '#1b4332';
+        ctx.fillRect(cx - 10, cy - 12, 3, 2);
+        ctx.fillRect(cx + 7, cy - 11, 3, 2);
       }
     }
 
@@ -1711,31 +2158,50 @@
       ctx.fillRect(1108, 602, 10, 8);
     }
 
-    // ---- Desk & Ergonomic Chair Renderers (Depth-Sorted!) ----
+    // ---- Desk & Ergonomic Chair Renderers (4 Orientations, Depth-Sorted!) ----
     drawChair(ctx, desk) {
       const cx = desk.chairX;
       const cy = desk.chairY;
+      const dir = desk.sitDir || 'down';
+      const vertical = dir === 'left' || dir === 'right';
+
       ctx.fillStyle = 'rgba(24, 18, 14, 0.2)';
       ctx.beginPath();
-      ctx.ellipse(cx, cy + 4, 14, 7, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy + 4, vertical ? 11 : 14, vertical ? 10 : 7, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Swivel chair seat + backrest
-      ctx.fillStyle = '#2d3748';
-      ctx.fillRect(cx - 12, cy - 8, 24, 16);
-      ctx.fillStyle = '#4a5568';
-      ctx.fillRect(cx - 10, cy - 6, 20, 12);
-      // Backrest edge depends on facing direction
-      ctx.fillStyle = '#1e293b';
-      if (desk.sitDir === 'down') {
-        ctx.fillRect(cx - 12, cy - 11, 24, 5);
+      if (vertical) {
+        // Side-facing ergonomic swivel chair
+        ctx.fillStyle = '#2d3748';
+        ctx.fillRect(cx - 8, cy - 12, 16, 24);
+        ctx.fillStyle = '#4a5568';
+        ctx.fillRect(cx - 6, cy - 10, 12, 20);
+        ctx.fillStyle = '#1e293b';
+        if (dir === 'right') {
+          ctx.fillRect(cx - 11, cy - 12, 5, 24);
+        } else {
+          ctx.fillRect(cx + 6, cy - 12, 5, 24);
+        }
       } else {
-        ctx.fillRect(cx - 12, cy + 5, 24, 5);
+        // North / South facing ergonomic swivel chair
+        ctx.fillStyle = '#2d3748';
+        ctx.fillRect(cx - 12, cy - 8, 24, 16);
+        ctx.fillStyle = '#4a5568';
+        ctx.fillRect(cx - 10, cy - 6, 20, 12);
+        ctx.fillStyle = '#1e293b';
+        if (dir === 'down') {
+          ctx.fillRect(cx - 12, cy - 11, 24, 5);
+        } else {
+          ctx.fillRect(cx - 12, cy + 5, 24, 5);
+        }
       }
     }
 
     drawDesk(ctx, desk, isOccupied, time) {
-      const { x, y, w, h, sitDir } = desk;
+      const { x, y, w, h } = desk;
+      const sitDir = desk.sitDir || 'down';
+      const vertical = sitDir === 'left' || sitDir === 'right';
+
       // Ground shadow
       ctx.fillStyle = 'rgba(30, 18, 10, 0.2)';
       ctx.fillRect(x + 3, y + 5, w, h);
@@ -1748,7 +2214,73 @@
       ctx.fillStyle = '#c49668';
       ctx.fillRect(x + 3, y + h - 8, w - 6, 4);
 
-      // Acoustic divider spine between paired top/bottom desks
+      if (vertical) {
+        // Vertical Desk (left / right facing)
+        const chairOnLeft = sitDir === 'right';
+        // Subtle acoustic edge spine on monitor side
+        ctx.fillStyle = '#5f6f82';
+        ctx.fillRect(chairOnLeft ? x + w - 4 : x, y, 4, h);
+        ctx.fillStyle = '#8fa3b8';
+        ctx.fillRect(chairOnLeft ? x + w - 3 : x + 1, y + 2, 2, h - 4);
+
+        // Keyboard & Mouse on seated side
+        const kbX = chairOnLeft ? x + 8 : x + w - 16;
+        ctx.fillStyle = '#2d3748';
+        ctx.fillRect(kbX, y + 42, 8, 34);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(kbX + 2, y + 44, 4, 30);
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(kbX + 1, y + 82, 7, 6);
+
+        // Personal Coffee Mug & Mini Desk Succulent
+        ctx.fillStyle = desk.mugColor || '#e05a4f';
+        ctx.fillRect(chairOnLeft ? x + 10 : x + w - 19, y + 12, 8, 9);
+        ctx.fillStyle = '#5c3317';
+        ctx.fillRect(chairOnLeft ? x + 12 : x + w - 17, y + 14, 4, 4);
+        if (desk.hasPlant) {
+          ctx.fillStyle = '#c26a4a';
+          ctx.fillRect(chairOnLeft ? x + 10 : x + w - 20, y + h - 22, 9, 8);
+          ctx.fillStyle = '#40916c';
+          ctx.fillRect(chairOnLeft ? x + 9 : x + w - 21, y + h - 27, 11, 6);
+        }
+
+        // Vertical Dual Monitors
+        const monX = chairOnLeft ? x + 24 : x + 8;
+        const monYs = [y + 24, y + 64];
+        for (let m = 0; m < 2; m++) {
+          const my = monYs[m];
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(chairOnLeft ? monX + 14 : monX - 2, my + 14, 4, 8);
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(monX, my, 17, 36);
+          if (isOccupied) {
+            ctx.fillStyle = m === 0 ? '#0f2942' : '#132a2e';
+            ctx.fillRect(monX + 2, my + 2, 13, 32);
+            const scroll = Math.floor(time / 180 + desk.id + m) % 4;
+            const lineCols = m === 0
+              ? ['#38bdf8', '#4ade80', '#facc15', '#c084fc']
+              : ['#2dd4bf', '#60a5fa', '#f472b6', '#a3e635'];
+            for (let ln = 0; ln < 4; ln++) {
+              const lh = 10 + (((ln + scroll + m * 2) * 7) % 16);
+              ctx.fillStyle = lineCols[(ln + scroll) % lineCols.length];
+              ctx.fillRect(monX + 4 + ln * 3, my + 4, 2, lh);
+            }
+            ctx.fillStyle = 'rgba(96, 200, 255, 0.16)';
+            ctx.fillRect(chairOnLeft ? monX - 10 : monX + 16, my - 2, 11, 40);
+          } else {
+            ctx.fillStyle = '#162032';
+            ctx.fillRect(monX + 2, my + 2, 13, 32);
+            ctx.fillStyle = '#2b4060';
+            ctx.fillRect(monX + 5, my + 6, 2, 14);
+            ctx.fillRect(monX + 9, my + 6, 2, 9);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(monX + 13, my + 31, 2, 2);
+          }
+        }
+        return;
+      }
+
+      // Horizontal Desk (down / up facing)
       if (sitDir === 'down') {
         ctx.fillStyle = '#5f6f82';
         ctx.fillRect(x, y + h - 3, w, 6);
@@ -1767,7 +2299,7 @@
       ctx.fillRect(x + 82, kbY + 1, 6, 7);
 
       // Personal Coffee Mug & Mini Desk Succulent
-      ctx.fillStyle = desk.mugColor;
+      ctx.fillStyle = desk.mugColor || '#e05a4f';
       ctx.fillRect(x + 12, sitDir === 'down' ? y + 12 : y + 28, 8, 9);
       ctx.fillStyle = '#5c3317';
       ctx.fillRect(x + 14, sitDir === 'down' ? y + 14 : y + 30, 4, 4);
@@ -1820,6 +2352,40 @@
           ctx.fillRect(mx + 31, monY + 14, 2, 2);
         }
       }
+    }
+
+    // Crisp real teammate desk nameplate plaque (drawn above lighting for high readability on /play and /tv)
+    drawDeskNameplate(ctx, desk) {
+      if (!desk.label || !desk.label.trim()) return;
+      const text = desk.label.trim();
+      ctx.save();
+      ctx.font = 'bold 10px monospace';
+      const tw = ctx.measureText(text).width;
+      const bw = Math.max(38, Math.round(tw + 14));
+      const bh = 15;
+      const cx = Math.round(desk.x + desk.w / 2);
+      // Place cleanly on the opposite edge from the chair so it never hides seated players
+      let bx = Math.round(cx - bw / 2);
+      let by = Math.round(desk.y + desk.h - bh + 4);
+      if (desk.sitDir === 'up') {
+        by = Math.round(desk.y - 5);
+      } else if (desk.sitDir === 'left' || desk.sitDir === 'right') {
+        by = Math.round(desk.y - 7);
+      }
+      bx = Math.max(26, Math.min(WORLD_W - bw - 26, bx));
+      by = Math.max(92, Math.min(WORLD_H - bh - 26, by));
+
+      ctx.fillStyle = 'rgba(13, 18, 30, 0.9)';
+      this.roundRect(ctx, bx, by, bw, bh, 4);
+      ctx.fill();
+      ctx.strokeStyle = '#f5b942';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.fillStyle = '#fef3c7';
+      ctx.textAlign = 'center';
+      ctx.fillText(text, Math.round(bx + bw / 2), by + 11);
+      ctx.restore();
     }
 
     // ---- Autonomous NPC Renderers ----
@@ -2159,6 +2725,53 @@
       });
     }
 
+    spawnTrailParticle(x, y, trail) {
+      if (this.particles.length > 260) return;
+      if (trail === 'sparkles') {
+        const cols = ['#fef08a', '#38bdf8', '#ffffff', '#f5b942'];
+        this.particles.push({
+          kind: 'sparkle',
+          x: x + (Math.random() - 0.5) * 12,
+          y: y - 2 + (Math.random() - 0.5) * 6,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -14 - Math.random() * 14,
+          gravity: 0,
+          size: Math.random() < 0.5 ? 3 : 4,
+          color: cols[Math.floor(Math.random() * cols.length)],
+          life: 0,
+          maxLife: 0.55
+        });
+      } else if (trail === 'hearts') {
+        this.particles.push({
+          kind: 'heart',
+          x: x + (Math.random() - 0.5) * 10,
+          y: y - 4,
+          vx: (Math.random() - 0.5) * 10,
+          vy: -20 - Math.random() * 10,
+          gravity: 0,
+          size: 5,
+          color: Math.random() < 0.5 ? '#fb7185' : '#fda4af',
+          life: 0,
+          maxLife: 0.72
+        });
+      } else if (trail === 'rainbow') {
+        const rainbow = ['#f87171', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#c084fc'];
+        const color = rainbow[this.rainbowIdx++ % rainbow.length];
+        this.particles.push({
+          kind: 'sparkle',
+          x: x + (Math.random() - 0.5) * 6,
+          y: y - 1 + (Math.random() - 0.5) * 4,
+          vx: (Math.random() - 0.5) * 6,
+          vy: -5,
+          gravity: 0,
+          size: 5,
+          color,
+          life: 0,
+          maxLife: 0.62
+        });
+      }
+    }
+
     setClickRipple(x, y) {
       this.clickRipple = { x, y, life: 0, maxLife: 0.55 };
     }
@@ -2259,11 +2872,160 @@
         // Active working desk monitor pools
         for (const d of DESKS) {
           if (occupiedDesks.has(d.id)) {
-            addGlow(d.x + 62, d.y + 24, 72, '100, 210, 255', 0.26);
+            addGlow(d.x + d.w / 2, d.y + d.h / 2, 72, '100, 210, 255', 0.26);
           }
         }
         ctx.restore();
       }
+    }
+
+    // ---- Build Mode Architectural Grid, Selection Frame & Snapped Ghost ----
+    drawBuildOverlay(ctx, time) {
+      const ov = this.buildOverlay;
+      if (!ov || !ov.active) return;
+
+      ctx.save();
+      // 1. Crisp 20x20px architectural snap grid across playable office interior
+      ctx.lineWidth = 1;
+      for (let gx = 40; gx <= WORLD_W - 40; gx += 20) {
+        ctx.strokeStyle = gx % 100 === 0 ? 'rgba(56, 189, 248, 0.2)' : 'rgba(56, 189, 248, 0.09)';
+        ctx.beginPath();
+        ctx.moveTo(gx + 0.5, 96);
+        ctx.lineTo(gx + 0.5, WORLD_H - 24);
+        ctx.stroke();
+      }
+      for (let gy = 100; gy <= WORLD_H - 40; gy += 20) {
+        ctx.strokeStyle = gy % 100 === 0 ? 'rgba(56, 189, 248, 0.2)' : 'rgba(56, 189, 248, 0.09)';
+        ctx.beginPath();
+        ctx.moveTo(24, gy + 0.5);
+        ctx.lineTo(WORLD_W - 24, gy + 0.5);
+        ctx.stroke();
+      }
+
+      const pulse = 0.65 + 0.35 * Math.sin(time * 0.008);
+
+      // 2. Highlight box around currently selected item
+      if (ov.selected && ov.selected.kind && ov.selected.id !== undefined) {
+        const sel = ov.selected;
+        let box = null;
+        let chairPos = null;
+        if (sel.kind === 'desk') {
+          const d = DESKS.find((x) => x.id === sel.id);
+          if (d) {
+            box = { x: d.x - 4, y: d.y - 4, w: d.w + 8, h: d.h + 8 };
+            chairPos = { x: d.chairX, y: d.chairY, dir: d.sitDir || 'down' };
+          }
+        } else if (sel.kind === 'plant') {
+          const pl = LAYOUT_EXTRAS.decor.find((x) => x.id === sel.id && x.kind === 'plant');
+          if (pl) box = { x: pl.x - 18, y: pl.y - 32, w: 36, h: 48 };
+        } else if (sel.kind === 'rug') {
+          const rg = LAYOUT_EXTRAS.decor.find((x) => x.id === sel.id && x.kind === 'rug');
+          if (rg) box = { x: rg.x - 4, y: rg.y - 4, w: rg.w + 8, h: rg.h + 8 };
+        } else if (sel.kind === 'note') {
+          const nt = LAYOUT_EXTRAS.notes.find((x) => x.id === sel.id);
+          if (nt) {
+            const pw = Math.max(82, Math.round(String(nt.text || '').length * 7 + 26));
+            box = { x: nt.x - pw / 2 - 4, y: nt.y - 16, w: pw + 8, h: 32 };
+          }
+        }
+
+        if (box) {
+          ctx.fillStyle = `rgba(56, 189, 248, ${(0.12 * pulse).toFixed(2)})`;
+          ctx.fillRect(box.x, box.y, box.w, box.h);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.4;
+          ctx.setLineDash([6, 4]);
+          ctx.strokeRect(box.x, box.y, box.w, box.h);
+          ctx.setLineDash([]);
+
+          // Corner handles
+          ctx.fillStyle = '#e0f2fe';
+          const handles = [
+            [box.x - 3, box.y - 3],
+            [box.x + box.w - 3, box.y - 3],
+            [box.x - 3, box.y + box.h - 3],
+            [box.x + box.w - 3, box.y + box.h - 3]
+          ];
+          for (const [hx, hy] of handles) ctx.fillRect(hx, hy, 6, 6);
+
+          // Chair placement & orientation indicator for selected desk
+          if (chairPos) {
+            ctx.strokeStyle = '#f5b942';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(chairPos.x, chairPos.y, 13, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // 3. Translucent snapped ghost when placing or dragging an item
+      const ghost = ov.hoverGhost;
+      if (ghost && Number.isFinite(ghost.x) && Number.isFinite(ghost.y)) {
+        ctx.globalAlpha = 0.68;
+        if (ghost.kind === 'desk') {
+          const dir = ghost.sitDir || 'down';
+          const vertical = dir === 'left' || dir === 'right';
+          const w = vertical ? 52 : 124;
+          const h = vertical ? 124 : 52;
+          let chairX = ghost.x + Math.round(w / 2);
+          let chairY = ghost.y - 18;
+          if (dir === 'up') chairY = ghost.y + h + 22;
+          else if (dir === 'right') {
+            chairX = ghost.x - 20;
+            chairY = ghost.y + Math.round(h / 2);
+          } else if (dir === 'left') {
+            chairX = ghost.x + w + 20;
+            chairY = ghost.y + Math.round(h / 2);
+          }
+          const gDesk = {
+            id: -1,
+            x: ghost.x,
+            y: ghost.y,
+            w,
+            h,
+            chairX,
+            chairY,
+            sitDir: dir,
+            mugColor: '#38bdf8',
+            hasPlant: false
+          };
+          this.drawChair(ctx, gDesk);
+          this.drawDesk(ctx, gDesk, false, time);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(ghost.x - 2, ghost.y - 2, w + 4, h + 4);
+        } else if (ghost.kind === 'plant') {
+          this.drawPlant(ctx, ghost.x, ghost.y, ghost.variant || 'tall');
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(ghost.x - 16, ghost.y - 30, 32, 44);
+        } else if (ghost.kind === 'rug') {
+          const rw = ghost.w || 120;
+          const rh = ghost.h || 100;
+          this.drawDynamicRug(ctx, {
+            id: 'ghost',
+            kind: 'rug',
+            variant: ghost.variant || 'sage',
+            x: ghost.x,
+            y: ghost.y,
+            w: rw,
+            h: rh
+          });
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(ghost.x - 2, ghost.y - 2, rw + 4, rh + 4);
+        } else if (ghost.kind === 'note') {
+          this.drawNotePlaque(ctx, {
+            text: ghost.text || 'TEAM ZONE',
+            style: ghost.style || 'dark',
+            x: ghost.x,
+            y: ghost.y
+          });
+        }
+      }
+
+      ctx.restore();
     }
 
     // ---- Floating Name Badges, Speech Bubbles & Emotes ----
@@ -2455,11 +3217,17 @@
       // 1. Blit pre-rendered static map
       ctx.drawImage(this.staticCanvas, 0, 0);
 
-      // 2. Dynamic architectural elements
+      // 2. Dynamic architectural elements & Floor-layer Decor (Editable Rugs + Department Signs)
       this.drawWindows(ctx, now, daylight);
       this.drawElevator(ctx, dt, !!state.elevatorOpen, now);
       this.drawEspressoMachine(ctx, now);
       this.drawWhiteboard(ctx, dt, !!state.meetingActive, now);
+      for (const item of LAYOUT_EXTRAS.decor) {
+        if (item && item.kind === 'rug') this.drawDynamicRug(ctx, item);
+      }
+      for (const note of LAYOUT_EXTRAS.notes) {
+        if (note) this.drawNotePlaque(ctx, note);
+      }
 
       // 3. Smoothly interpolate remote players & merge local predicted player
       const renderPlayers = [];
@@ -2500,7 +3268,9 @@
           ip.hairColor = rp.hairColor;
           ip.shirtColor = rp.shirtColor;
           ip.skinColor = rp.skinColor;
-          ip.accessory = rp.accessory;
+          ip.outfitStyle = rp.outfitStyle || 'tee';
+          ip.accessory = rp.accessory || 'none';
+          ip.trail = rp.trail || 'none';
           ip.chat = rp.chat;
           ip.emote = rp.emote;
         }
@@ -2538,6 +3308,16 @@
       // Draw Ping-Pong & Arcade animations
       this.drawArcadeAndPingPong(ctx, renderPlayers, now);
 
+      // Lightweight walking trail particle emissions (~13Hz while walking)
+      if (now - this.lastTrailSpawn > 75) {
+        this.lastTrailSpawn = now;
+        for (const p of renderPlayers) {
+          if (p.state === 'walk' && p.trail && p.trail !== 'none') {
+            this.spawnTrailParticle(p.x, p.y, p.trail);
+          }
+        }
+      }
+
       // Ambient periodic particle emissions (espresso steam, coffee drinker hearts, Mochi purr hearts)
       if (now - this.lastAmbientSpawn > 340) {
         this.lastAmbientSpawn = now;
@@ -2570,14 +3350,27 @@
         if (n.type === 'roomba') this.drawRoomba(ctx, n, now);
       }
 
-      // 5. Depth-Sorted 2.5D Layer (Desks + Players + Mochi)
+      // 5. Depth-Sorted 2.5D Layer (Desks + Editable Plants + Players + Mochi)
       const drawables = [];
       for (const d of DESKS) {
-        // Desk sort anchor ensures top-chair players tuck behind desktop, bottom-chair players sit in front
+        const sortY =
+          d.sitDir === 'down'
+            ? d.y + 20
+            : d.sitDir === 'up'
+              ? d.y + d.h - 4
+              : d.y + d.h / 2;
         drawables.push({
-          sortY: d.sitDir === 'down' ? d.y + 20 : d.y + d.h - 4,
+          sortY,
           draw: () => this.drawDesk(ctx, d, occupiedDesks.has(d.id), now)
         });
+      }
+      for (const item of LAYOUT_EXTRAS.decor) {
+        if (item && item.kind === 'plant') {
+          drawables.push({
+            sortY: item.y + 8,
+            draw: () => this.drawPlant(ctx, item.x, item.y, item.variant || 'tall')
+          });
+        }
       }
       for (const p of renderPlayers) {
         drawables.push({
@@ -2615,13 +3408,23 @@
       }
       this.drawPaperAirplanes(ctx, state.planes);
 
-      // 8. World Particles (Steam, Hearts, Confetti, Click Ripple)
+      // 8. World Particles (Steam, Hearts, Trails, Confetti, Click Ripple)
       this.updateAndDrawParticles(ctx, dt);
 
       // 9. Dynamic Time-of-Day Ambient Lighting Overlay
       this.drawLightingOverlay(ctx, daylight, occupiedDesks);
 
-      // 10. Crisp Floating Name Badges, Emotes & Speech Bubbles (drawn after lighting for 100% readability)
+      // 10. Crisp Desk Nameplates (drawn after lighting for sharp legibility on /play and /tv)
+      for (const d of DESKS) {
+        if (d.label) this.drawDeskNameplate(ctx, d);
+      }
+
+      // 11. Build Mode Architectural Grid, Selection & Placement Ghost
+      if (this.buildOverlay && this.buildOverlay.active) {
+        this.drawBuildOverlay(ctx, now);
+      }
+
+      // 12. Crisp Floating Name Badges, Emotes & Speech Bubbles (drawn on top)
       for (const p of renderPlayers) {
         this.drawPlayerOverlays(ctx, p, p.id === localId, now);
       }
@@ -2645,11 +3448,9 @@
   }
 
   // Sync persisted office layout (desks, decor, notes) sent from host database
-  const LAYOUT_EXTRAS = { decor: [], notes: [] };
-
   function applyLayout(layout) {
     if (!layout || typeof layout !== 'object') return;
-    if (Array.isArray(layout.desks) && layout.desks.length > 0) {
+    if (Array.isArray(layout.desks)) {
       const mugPalette = ['#e05a4f', '#3b7dd8', '#e5a93b', '#4fa872', '#ec7fa3'];
       DESKS.length = 0;
       for (let i = 0; i < layout.desks.length; i++) {
@@ -2664,21 +3465,59 @@
           chairX: d.chairX,
           chairY: d.chairY,
           sitDir: d.sitDir || 'down',
+          label: typeof d.label === 'string' ? d.label : '',
           mugColor: d.mugColor || mugPalette[(id + 1) % mugPalette.length],
           hasPlant: d.hasPlant !== undefined ? !!d.hasPlant : (id + 1) % 3 === 0
         });
       }
-      // Rebuild desk colliders cleanly and invalidate A* nav grid
-      for (let i = COLLIDERS.length - 1; i >= 0; i--) {
-        if (COLLIDERS[i].tag === 'desk') COLLIDERS.splice(i, 1);
-      }
-      for (const d of DESKS) {
-        COLLIDERS.push({ x: d.x, y: d.y, w: d.w, h: d.h, tag: 'desk' });
-      }
-      navGrid = null;
     }
-    LAYOUT_EXTRAS.decor = Array.isArray(layout.decor) ? layout.decor.slice() : [];
-    LAYOUT_EXTRAS.notes = Array.isArray(layout.notes) ? layout.notes.slice() : [];
+    if (Array.isArray(layout.decor)) {
+      LAYOUT_EXTRAS.decor = layout.decor.map((item) => ({ ...item }));
+    }
+    if (Array.isArray(layout.notes)) {
+      LAYOUT_EXTRAS.notes = layout.notes.map((n) => ({ ...n }));
+    }
+    rebuildLayoutColliders();
+    navGrid = null;
+  }
+
+  // Hit-test Build Mode interactive objects in clean top-down visual priority
+  function hitTestLayout(wx, wy) {
+    // 1. Department / Zone Plaques
+    for (let i = LAYOUT_EXTRAS.notes.length - 1; i >= 0; i--) {
+      const nt = LAYOUT_EXTRAS.notes[i];
+      const pw = Math.max(82, Math.round(String(nt.text || '').length * 7 + 26));
+      if (wx >= nt.x - pw / 2 - 4 && wx <= nt.x + pw / 2 + 4 && wy >= nt.y - 16 && wy <= nt.y + 16) {
+        return { kind: 'note', id: nt.id, item: nt };
+      }
+    }
+    // 2. Potted Plants
+    for (let i = LAYOUT_EXTRAS.decor.length - 1; i >= 0; i--) {
+      const pl = LAYOUT_EXTRAS.decor[i];
+      if (!pl || pl.kind !== 'plant') continue;
+      if (Math.hypot(wx - pl.x, wy - (pl.y - 6)) <= 22) {
+        return { kind: 'plant', id: pl.id, item: pl };
+      }
+    }
+    // 3. Desks & their Swivel Chairs
+    for (let i = DESKS.length - 1; i >= 0; i--) {
+      const d = DESKS[i];
+      if (
+        (wx >= d.x - 4 && wx <= d.x + d.w + 4 && wy >= d.y - 4 && wy <= d.y + d.h + 4) ||
+        Math.hypot(wx - d.chairX, wy - d.chairY) <= 18
+      ) {
+        return { kind: 'desk', id: d.id, item: d };
+      }
+    }
+    // 4. Area Rugs (checked last because desks & plants sit on top of them)
+    for (let i = LAYOUT_EXTRAS.decor.length - 1; i >= 0; i--) {
+      const rg = LAYOUT_EXTRAS.decor[i];
+      if (!rg || rg.kind !== 'rug') continue;
+      if (wx >= rg.x && wx <= rg.x + rg.w && wy >= rg.y && wy <= rg.y + rg.h) {
+        return { kind: 'rug', id: rg.id, item: rg };
+      }
+    }
+    return null;
   }
 
   global.OfficeWorld = {
@@ -2697,6 +3536,8 @@
     computePath,
     detectInteraction,
     getDaylightInfo,
-    applyLayout
+    applyLayout,
+    hitTestLayout,
+    createDefaultDecor
   };
 })(window);
