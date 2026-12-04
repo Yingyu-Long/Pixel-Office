@@ -1,5 +1,5 @@
-export * ========================================================================= */
-const MiniQR = (() => {
+/* ========================================================================= */
+export const MiniQR = (() => {
   // GF(256) exp & log tables (primitive polynomial 0x11d)
   const EXP = new Uint8Array(512);
   const LOG = new Uint8Array(256);
