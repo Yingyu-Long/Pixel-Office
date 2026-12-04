@@ -1,903 +1,272 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Office Pixel World</title>
-  <style>
-    :root {
-      --bg: #0a0e16;
-      --surface: rgba(16, 22, 35, 0.86);
-      --surface-inner: rgba(10, 14, 24, 0.82);
-      --border: rgba(255, 255, 255, 0.1);
-      --border-hover: rgba(255, 255, 255, 0.2);
-      --accent: #38bdf8;
-      --warm: #f5b942;
-      --emerald: #34d399;
-      --amber: #fbbf24;
-      --rose: #fb7185;
-      --text: #f1f5f9;
-      --muted: #8b9bb4;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html, body {
-      min-height: 100vh;
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 18% 16%, rgba(56, 189, 248, 0.11), transparent 42%),
-        radial-gradient(circle at 84% 84%, rgba(245, 185, 66, 0.09), transparent 44%),
-        linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 32px 18px;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .mono {
-      font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
-    }
-
-    .icon {
-      display: inline-block;
-      width: 16px;
-      height: 16px;
-      flex-shrink: 0;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 1.85;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .container {
-      width: min(860px, 100%);
-      display: flex;
-      flex-direction: column;
-      gap: 28px;
-    }
-
-    /* Header */
-    .hero {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.09);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      color: #7dd3fc;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .hero-badge .icon {
-      width: 13px;
-      height: 13px;
-    }
-
-    .hero h1 {
-      font-size: clamp(26px, 4vw, 34px);
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      color: var(--text);
-    }
-
-    .hero p {
-      font-size: 14px;
-      color: var(--muted);
-    }
-
-    /* Role Cards Grid */
-    .role-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-      align-items: stretch;
-    }
-
-    @media (max-width: 740px) {
-      .role-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .role-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      transition: border-color 0.2s ease;
-    }
-
-    .role-card.tv-card:hover {
-      border-color: rgba(245, 185, 66, 0.32);
-    }
-
-    .role-card.play-card:hover {
-      border-color: rgba(56, 189, 248, 0.35);
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .card-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 11px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      border: 1px solid var(--border);
-      background: var(--surface-inner);
-    }
-
-    .card-icon .icon {
-      width: 21px;
-      height: 21px;
-    }
-
-    .tv-card .card-icon {
-      color: var(--warm);
-      border-color: rgba(245, 185, 66, 0.28);
-      background: rgba(245, 185, 66, 0.08);
-    }
-
-    .play-card .card-icon {
-      color: var(--accent);
-      border-color: rgba(56, 189, 248, 0.28);
-      background: rgba(56, 189, 248, 0.08);
-    }
-
-    .card-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text);
-      letter-spacing: -0.01em;
-    }
-
-    .card-desc {
-      margin-top: 2px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    /* Status Pill */
-    .status-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: var(--surface-inner);
-      border: 1px solid var(--border);
-      font-size: 12px;
-    }
-
-    .status-banner.ready {
-      border-color: rgba(52, 211, 153, 0.3);
-      background: rgba(16, 46, 34, 0.42);
-    }
-
-    .status-banner.uninit {
-      border-color: rgba(251, 191, 36, 0.3);
-      background: rgba(56, 40, 14, 0.35);
-    }
-
-    .status-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      background: var(--amber);
-      box-shadow: 0 0 8px var(--amber);
-    }
-
-    .status-banner.ready .status-dot {
-      background: var(--emerald);
-      box-shadow: 0 0 8px var(--emerald);
-    }
-
-    .status-name {
-      font-weight: 600;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .status-meta {
-      color: var(--muted);
-      white-space: nowrap;
-      font-size: 11px;
-    }
-
-    /* Tabs */
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px;
-      padding: 4px;
-      border-radius: 10px;
-      background: var(--surface-inner);
-      border: 1px solid var(--border);
-    }
-
-    .tab-btn {
-      appearance: none;
-      border: none;
-      border-radius: 7px;
-      padding: 8px 10px;
-      background: transparent;
-      color: var(--muted);
-      font: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    .tab-btn .icon {
-      width: 14px;
-      height: 14px;
-    }
-
-    .tab-btn.active {
-      background: rgba(255, 255, 255, 0.09);
-      color: var(--text);
-    }
-
-    .tab-panel {
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .tab-panel.active {
-      display: flex;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field label {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-    }
-
-    .field input {
-      padding: 10px 12px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface-inner);
-      color: var(--text);
-      font: inherit;
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-
-    .field input:focus {
-      border-color: var(--accent);
-    }
-
-    .field-hint {
-      font-size: 11px;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .field .field-hint {
-      justify-content: flex-start;
-    }
-
-    /* Dropzone */
-    .dropzone {
-      border: 1.5px dashed rgba(148, 163, 184, 0.35);
-      border-radius: 11px;
-      padding: 20px 14px;
-      text-align: center;
-      background: var(--surface-inner);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      transition: border-color 0.18s ease, background 0.18s ease;
-    }
-
-    .dropzone:hover,
-    .dropzone.dragover {
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.06);
-    }
-
-    .dropzone-icon {
-      color: var(--accent);
-    }
-
-    .dropzone-icon .icon {
-      width: 22px;
-      height: 22px;
-    }
-
-    .dropzone-text {
-      font-size: 13px;
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    .dropzone-sub {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .backup-preview {
-      display: none;
-      padding: 10px 12px;
-      border-radius: 9px;
-      background: rgba(16, 46, 34, 0.45);
-      border: 1px solid rgba(52, 211, 153, 0.35);
-      font-size: 12px;
-      color: #d1fae5;
-      line-height: 1.5;
-    }
-
-    .backup-preview.show {
-      display: block;
-    }
-
-    /* Buttons */
-    .primary-btn {
-      appearance: none;
-      width: 100%;
-      padding: 11px 16px;
-      border: none;
-      border-radius: 10px;
-      font: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-decoration: none;
-      transition: transform 0.1s ease, filter 0.15s ease, opacity 0.15s ease;
-    }
-
-    .primary-btn:hover:not(:disabled) {
-      filter: brightness(1.07);
-      transform: translateY(-1px);
-    }
-
-    .primary-btn:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-
-    .primary-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-warm {
-      background: linear-gradient(135deg, #f5b942 0%, #e0911f 100%);
-      color: #0b0f19;
-    }
-
-    .btn-blue {
-      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
-      color: #ffffff;
-    }
-
-    .btn-emerald {
-      background: linear-gradient(135deg, #34d399 0%, #059669 100%);
-      color: #052e16;
-    }
-
-    .error-msg {
-      display: none;
-      padding: 9px 11px;
-      border-radius: 8px;
-      background: rgba(136, 19, 55, 0.45);
-      border: 1px solid rgba(251, 113, 133, 0.45);
-      color: #fecdd3;
-      font-size: 12px;
-      line-height: 1.4;
-    }
-
-    .error-msg.show {
-      display: block;
-    }
-
-    /* Coworker Card Body */
-    .coworker-body {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .feature-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding: 14px;
-      border-radius: 11px;
-      background: var(--surface-inner);
-      border: 1px solid var(--border);
-      font-size: 13px;
-      color: #cbd5e1;
-    }
-
-    .feature-list li {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .feature-list .icon {
-      width: 15px;
-      height: 15px;
-      color: var(--accent);
-    }
-
-    .hint-box {
-      display: none;
-      align-items: center;
-      gap: 9px;
-      padding: 10px 12px;
-      border-radius: 9px;
-      background: rgba(56, 40, 14, 0.4);
-      border: 1px solid rgba(251, 191, 36, 0.32);
-      color: #fde68a;
-      font-size: 12px;
-    }
-
-    .hint-box.show {
-      display: flex;
-    }
-
-    .hint-box .icon {
-      width: 15px;
-      height: 15px;
-      color: var(--amber);
-    }
-
-    .footer-note {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      font-size: 12px;
-      color: #64748b;
-    }
-
-    .footer-note .icon {
-      width: 13px;
-      height: 13px;
-    }
-
-    .footer-note code {
-      color: #94a3b8;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header class="hero">
-      <span class="hero-badge mono">
-        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-        Local LAN · SQLite
-      </span>
-      <h1 class="mono">OFFICE PIXEL WORLD</h1>
-      <p>Host on an office TV or join as a coworker.</p>
-    </header>
-
-    <main class="role-grid">
-      <!-- Role 1: Office TV Display -->
-      <section class="role-card tv-card">
-        <div class="card-header">
-          <div class="card-icon">
-            <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
-          </div>
-          <div>
-            <div class="card-title">Office TV</div>
-            <div class="card-desc">Macro display, QR join &amp; local backups.</div>
-          </div>
-        </div>
-
-        <div id="dbStatusBanner" class="status-banner uninit">
-          <div class="status-left">
-            <span class="status-dot"></span>
-            <span id="dbStatusName" class="status-name">Checking database…</span>
-          </div>
-          <span id="dbStatusMeta" class="status-meta mono"></span>
-        </div>
-
-        <!-- Ready state -->
-        <div id="tvReadySection" style="display:none; flex-direction:column; gap:10px; margin-top:auto;">
-          <a href="/tv" class="primary-btn btn-warm">
-            <span>Open TV Display</span>
-            <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </a>
-          <div class="field-hint">
-            <svg class="icon" viewBox="0 0 24 24" style="width:13px;height:13px;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            <span>F11 for full-screen · Settings icon for backups</span>
-          </div>
-        </div>
-
-        <!-- First-time Setup Wizard -->
-        <div id="tvSetupWizard" style="display:none; flex-direction:column; gap:14px;">
-          <div class="tabs" role="tablist">
-            <button id="tabCreateBtn" class="tab-btn active" type="button" role="tab">
-              <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              New Office
-            </button>
-            <button id="tabImportBtn" class="tab-btn" type="button" role="tab">
-              <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              Import
-            </button>
-          </div>
-
-          <div id="tvError" class="error-msg"></div>
-
-          <!-- Tab 1: Create -->
-          <form id="createForm" class="tab-panel active" autocomplete="off">
-            <div class="field">
-              <label for="officeNameInput" class="mono">Office Name</label>
-              <input id="officeNameInput" type="text" maxlength="48" value="Office Pixel World" placeholder="Studio HQ" required />
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Office Pixel World</title>
+    <link rel="stylesheet" href="/css/onboarding.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="hero">
+        <span class="hero-badge mono">
+          <svg class="icon" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          Developed By Long
+        </span>
+        <h1 class="mono">OFFICE PIXEL WORLD</h1>
+        <p>Host on an office TV or join as a coworker.</p>
+      </header>
+
+      <main class="role-grid">
+        <!-- Role 1: Office TV Display -->
+        <section class="role-card tv-card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg class="icon" viewBox="0 0 24 24">
+                <rect x="2" y="4" width="20" height="14" rx="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="18" x2="12" y2="21" />
+              </svg>
             </div>
-            <div class="field">
-              <label for="adminPinInput" class="mono">Admin PIN</label>
-              <input id="adminPinInput" class="mono" type="password" inputmode="numeric" pattern="\d{4,6}" maxlength="6" placeholder="4–6 digits" required />
-              <span class="field-hint">Protects backup export &amp; restore on /tv</span>
-            </div>
-            <button id="createSubmitBtn" type="submit" class="primary-btn btn-warm">
-              <span class="btn-label">Create &amp; Launch TV</span>
-              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-            </button>
-          </form>
-
-          <!-- Tab 2: Import -->
-          <div id="importPanel" class="tab-panel">
-            <input id="backupFileInput" type="file" accept=".db,.sqlite,.sqlite3,.json,application/x-sqlite3,application/octet-stream,application/json" style="display:none" />
-            <div id="dropzone" class="dropzone">
-              <div class="dropzone-icon">
-                <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div>
+              <div class="card-title">Office TV</div>
+              <div class="card-desc">
+                Macro display, QR join &amp; local backups.
               </div>
-              <div class="dropzone-text">Drop .db or .json backup</div>
-              <div class="dropzone-sub">or click to browse</div>
             </div>
-            <div id="backupPreview" class="backup-preview"></div>
-            <button id="importSubmitBtn" type="button" class="primary-btn btn-emerald" disabled>
-              <span class="btn-label">Restore &amp; Launch TV</span>
-              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Role 2: Coworker Client -->
-      <section class="role-card play-card">
-        <div class="card-header">
-          <div class="card-icon">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          </div>
-          <div>
-            <div class="card-title">Coworker</div>
-            <div class="card-desc">Join from desktop or mobile.</div>
-          </div>
-        </div>
-
-        <div class="coworker-body">
-          <ul class="feature-list">
-            <li>
-              <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 20v-1a6 6 0 0 1 12 0v1"/></svg>
-              <span>16-bit avatar synced to your account</span>
-            </li>
-            <li>
-              <svg class="icon" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              <span>Resume at your last desk or room</span>
-            </li>
-            <li>
-              <svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              <span>Live chat, emotes, coins &amp; paper planes</span>
-            </li>
-          </ul>
-
-          <div id="coworkerWaitHint" class="hint-box">
-            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            <span>Waiting for TV host setup.</span>
           </div>
 
-          <a id="joinPlayBtn" href="/play" class="primary-btn btn-blue">
-            <span>Join Office</span>
-            <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </a>
-        </div>
-      </section>
-    </main>
+          <div id="dbStatusBanner" class="status-banner uninit">
+            <div class="status-left">
+              <span class="status-dot"></span>
+              <span id="dbStatusName" class="status-name"
+                >Checking database…</span
+              >
+            </div>
+            <span id="dbStatusMeta" class="status-meta mono"></span>
+          </div>
 
-    <div class="footer-note mono">
-      <svg class="icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-      <span>Stored locally at <code>./data/office.db</code></span>
+          <!-- Ready state -->
+          <div
+            id="tvReadySection"
+            style="
+              display: none;
+              flex-direction: column;
+              gap: 10px;
+              margin-top: auto;
+            "
+          >
+            <a href="/tv" class="primary-btn btn-warm">
+              <span>Open TV Display</span>
+              <svg class="icon" viewBox="0 0 24 24">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </a>
+            <div class="field-hint">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                style="width: 13px; height: 13px"
+              >
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+                />
+              </svg>
+              <span>F11 for full-screen · Settings icon for backups</span>
+            </div>
+          </div>
+
+          <!-- First-time Setup Wizard -->
+          <div
+            id="tvSetupWizard"
+            style="display: none; flex-direction: column; gap: 14px"
+          >
+            <div class="tabs" role="tablist">
+              <button
+                id="tabCreateBtn"
+                class="tab-btn active"
+                type="button"
+                role="tab"
+              >
+                <svg class="icon" viewBox="0 0 24 24">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                New Office
+              </button>
+              <button
+                id="tabImportBtn"
+                class="tab-btn"
+                type="button"
+                role="tab"
+              >
+                <svg class="icon" viewBox="0 0 24 24">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                Import
+              </button>
+            </div>
+
+            <div id="tvError" class="error-msg"></div>
+
+            <!-- Tab 1: Create -->
+            <form id="createForm" class="tab-panel active" autocomplete="off">
+              <div class="field">
+                <label for="officeNameInput" class="mono">Office Name</label>
+                <input
+                  id="officeNameInput"
+                  type="text"
+                  maxlength="48"
+                  value="Office Pixel World"
+                  placeholder="Studio HQ"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="adminPinInput" class="mono">Admin PIN</label>
+                <input
+                  id="adminPinInput"
+                  class="mono"
+                  type="password"
+                  inputmode="numeric"
+                  pattern="\d{4,6}"
+                  maxlength="6"
+                  placeholder="4–6 digits"
+                  required
+                />
+                <span class="field-hint"
+                  >Protects backup export &amp; restore on /tv</span
+                >
+              </div>
+              <button
+                id="createSubmitBtn"
+                type="submit"
+                class="primary-btn btn-warm"
+              >
+                <span class="btn-label">Create &amp; Launch TV</span>
+                <svg class="icon" viewBox="0 0 24 24">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </button>
+            </form>
+
+            <!-- Tab 2: Import -->
+            <div id="importPanel" class="tab-panel">
+              <input
+                id="backupFileInput"
+                type="file"
+                accept=".db,.sqlite,.sqlite3,.json,application/x-sqlite3,application/octet-stream,application/json"
+                style="display: none"
+              />
+              <div id="dropzone" class="dropzone">
+                <div class="dropzone-icon">
+                  <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                </div>
+                <div class="dropzone-text">Drop .db or .json backup</div>
+                <div class="dropzone-sub">or click to browse</div>
+              </div>
+              <div id="backupPreview" class="backup-preview"></div>
+              <button
+                id="importSubmitBtn"
+                type="button"
+                class="primary-btn btn-emerald"
+                disabled
+              >
+                <span class="btn-label">Restore &amp; Launch TV</span>
+                <svg class="icon" viewBox="0 0 24 24">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Role 2: Coworker Client -->
+        <section class="role-card play-card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </div>
+            <div>
+              <div class="card-title">Coworker</div>
+              <div class="card-desc">Join from desktop or mobile.</div>
+            </div>
+          </div>
+
+          <div class="coworker-body">
+            <ul class="feature-list">
+              <li>
+                <svg class="icon" viewBox="0 0 24 24">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M6 20v-1a6 6 0 0 1 12 0v1" />
+                </svg>
+                <span>16-bit avatar synced to your account</span>
+              </li>
+              <li>
+                <svg class="icon" viewBox="0 0 24 24">
+                  <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+                <span>Resume at your last desk or room</span>
+              </li>
+              <li>
+                <svg class="icon" viewBox="0 0 24 24">
+                  <path
+                    d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                  />
+                </svg>
+                <span>Live chat, emotes, coins &amp; paper planes</span>
+              </li>
+            </ul>
+
+            <div id="coworkerWaitHint" class="hint-box">
+              <svg class="icon" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+              <span>Waiting for TV host setup.</span>
+            </div>
+
+            <a id="joinPlayBtn" href="/play" class="primary-btn btn-blue">
+              <span>Join Office</span>
+              <svg class="icon" viewBox="0 0 24 24">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </a>
+          </div>
+        </section>
+      </main>
+
+      <div class="footer-note mono">
+        <svg class="icon" viewBox="0 0 24 24">
+          <ellipse cx="12" cy="5" rx="9" ry="3" />
+          <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+        </svg>
+        <span>Stored locally at <code>./data/office.db</code></span>
+      </div>
     </div>
-  </div>
 
-  <script>
-    'use strict';
-
-    (function () {
-      const dbStatusBanner = document.getElementById('dbStatusBanner');
-      const dbStatusName = document.getElementById('dbStatusName');
-      const dbStatusMeta = document.getElementById('dbStatusMeta');
-      const tvReadySection = document.getElementById('tvReadySection');
-      const tvSetupWizard = document.getElementById('tvSetupWizard');
-      const coworkerWaitHint = document.getElementById('coworkerWaitHint');
-
-      const tabCreateBtn = document.getElementById('tabCreateBtn');
-      const tabImportBtn = document.getElementById('tabImportBtn');
-      const createForm = document.getElementById('createForm');
-      const importPanel = document.getElementById('importPanel');
-      const officeNameInput = document.getElementById('officeNameInput');
-      const adminPinInput = document.getElementById('adminPinInput');
-      const createSubmitBtn = document.getElementById('createSubmitBtn');
-      const createBtnLabel = createSubmitBtn.querySelector('.btn-label');
-      const tvError = document.getElementById('tvError');
-
-      const dropzone = document.getElementById('dropzone');
-      const backupFileInput = document.getElementById('backupFileInput');
-      const backupPreview = document.getElementById('backupPreview');
-      const importSubmitBtn = document.getElementById('importSubmitBtn');
-      const importBtnLabel = importSubmitBtn.querySelector('.btn-label');
-
-      let parsedBackup = null;
-
-      function showError(msg) {
-        if (!msg) {
-          tvError.classList.remove('show');
-          tvError.textContent = '';
-          return;
-        }
-        tvError.textContent = msg;
-        tvError.classList.add('show');
-      }
-
-      function switchTab(mode) {
-        showError('');
-        const isCreate = mode === 'create';
-        tabCreateBtn.classList.toggle('active', isCreate);
-        tabImportBtn.classList.toggle('active', !isCreate);
-        createForm.classList.toggle('active', isCreate);
-        importPanel.classList.toggle('active', !isCreate);
-      }
-
-      tabCreateBtn.addEventListener('click', () => switchTab('create'));
-      tabImportBtn.addEventListener('click', () => switchTab('import'));
-
-      async function refreshDbStatus() {
-        try {
-          const res = await fetch('/api/db/status', { cache: 'no-store' });
-          const data = await res.json();
-
-          if (data.initialized) {
-            dbStatusBanner.classList.remove('uninit');
-            dbStatusBanner.classList.add('ready');
-            dbStatusName.textContent = data.officeName || 'Office Pixel World';
-            dbStatusMeta.textContent = `${data.userCount} account${data.userCount === 1 ? '' : 's'}`;
-            tvReadySection.style.display = 'flex';
-            tvSetupWizard.style.display = 'none';
-            coworkerWaitHint.classList.remove('show');
-          } else {
-            dbStatusBanner.classList.remove('ready');
-            dbStatusBanner.classList.add('uninit');
-            dbStatusName.textContent = 'Setup required';
-            dbStatusMeta.textContent = 'No database';
-            tvReadySection.style.display = 'none';
-            tvSetupWizard.style.display = 'flex';
-            coworkerWaitHint.classList.add('show');
-          }
-        } catch {
-          dbStatusName.textContent = 'Server unreachable';
-          dbStatusMeta.textContent = 'Offline';
-        }
-      }
-
-      createForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        showError('');
-        const officeName = officeNameInput.value.trim() || 'Office Pixel World';
-        const adminPin = adminPinInput.value.trim();
-        if (!/^\d{4,6}$/.test(adminPin)) {
-          showError('Admin PIN must be 4–6 digits.');
-          return;
-        }
-
-        createSubmitBtn.disabled = true;
-        createBtnLabel.textContent = 'Initializing…';
-        try {
-          const res = await fetch('/api/db/init', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ officeName, adminPin })
-          });
-          const data = await res.json();
-          if (!res.ok) {
-            showError(data.error || 'Failed to initialize office.');
-            createSubmitBtn.disabled = false;
-            createBtnLabel.textContent = 'Create & Launch TV';
-            return;
-          }
-          window.location.href = '/tv';
-        } catch {
-          showError('Network error while initializing.');
-          createSubmitBtn.disabled = false;
-          createBtnLabel.textContent = 'Create & Launch TV';
-        }
-      });
-
-      function hasSqliteHeader(uint8) {
-        const magic = 'SQLite format 3\0';
-        if (!uint8 || uint8.length < magic.length) return false;
-        for (let i = 0; i < magic.length; i++) {
-          if (uint8[i] !== magic.charCodeAt(i)) return false;
-        }
-        return true;
-      }
-
-      async function handleBackupFile(file) {
-        showError('');
-        parsedBackup = null;
-        importSubmitBtn.disabled = true;
-        backupPreview.classList.remove('show');
-
-        if (!file) return;
-        try {
-          const buf = await file.arrayBuffer();
-          const bytes = new Uint8Array(buf);
-
-          if (hasSqliteHeader(bytes)) {
-            parsedBackup = { kind: 'sqlite', buffer: buf, name: file.name };
-            const kb = Math.max(1, Math.round(bytes.length / 1024));
-            backupPreview.innerHTML =
-              `<strong>SQLite backup ready</strong><br>` +
-              `${escapeHtml(file.name)} (${kb} KB)`;
-            backupPreview.classList.add('show');
-            importSubmitBtn.disabled = false;
-            return;
-          }
-
-          const text = new TextDecoder().decode(bytes);
-          const json = JSON.parse(text);
-          if (!json || (json.schemaVersion !== 1 && json.schemaVersion !== 2) || !json.office || !json.users) {
-            showError('Invalid backup file (.db or JSON v1/v2 expected).');
-            return;
-          }
-          parsedBackup = { kind: 'json', json, name: file.name };
-          const userCount = Object.keys(json.users || {}).length;
-          backupPreview.innerHTML =
-            `<strong>JSON backup ready (v${json.schemaVersion})</strong><br>` +
-            `${escapeHtml(json.office.name || 'Office Pixel World')} · ${userCount} account${userCount === 1 ? '' : 's'}`;
-          backupPreview.classList.add('show');
-          importSubmitBtn.disabled = false;
-        } catch {
-          showError('Could not read backup file.');
-        }
-      }
-
-      function escapeHtml(s) {
-        return String(s || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;');
-      }
-
-      dropzone.addEventListener('click', () => backupFileInput.click());
-      backupFileInput.addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) handleBackupFile(e.target.files[0]);
-      });
-      dropzone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        dropzone.classList.add('dragover');
-      });
-      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-      dropzone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dropzone.classList.remove('dragover');
-        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-          handleBackupFile(e.dataTransfer.files[0]);
-        }
-      });
-
-      importSubmitBtn.addEventListener('click', async () => {
-        if (!parsedBackup) return;
-        showError('');
-        importSubmitBtn.disabled = true;
-        importBtnLabel.textContent = 'Restoring…';
-        try {
-          const isSqlite = parsedBackup.kind === 'sqlite';
-          const res = await fetch('/api/db/import', {
-            method: 'POST',
-            headers: {
-              'Content-Type': isSqlite ? 'application/octet-stream' : 'application/json'
-            },
-            body: isSqlite ? parsedBackup.buffer : JSON.stringify(parsedBackup.json)
-          });
-          const data = await res.json();
-          if (!res.ok) {
-            showError(data.error || 'Import failed.');
-            importSubmitBtn.disabled = false;
-            importBtnLabel.textContent = 'Restore & Launch TV';
-            return;
-          }
-          window.location.href = '/tv';
-        } catch {
-          showError('Network error while importing.');
-          importSubmitBtn.disabled = false;
-          importBtnLabel.textContent = 'Restore & Launch TV';
-        }
-      });
-
-      refreshDbStatus();
-    })();
-  </script>
-</body>
+    <script type="module" src="/js/onboarding/main.js"></script>
+  </body>
 </html>

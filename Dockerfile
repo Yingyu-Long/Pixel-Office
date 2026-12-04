@@ -9,6 +9,7 @@ RUN npm install --omit=dev
 # Copy application source
 COPY banner.js ./
 COPY server.js ./
+COPY src ./src
 COPY public ./public
 
 ENV NODE_ENV=production
