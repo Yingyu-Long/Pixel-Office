@@ -116,12 +116,18 @@
       transition: opacity 0.25s ease;
     }
 
-    /* Top-Right Audio Chime Toggle */
-    #audioBtn {
+    /* Top-Right Controls (Audio Chime + Database Admin) */
+    #topRightControls {
       position: fixed;
       top: 16px;
       right: 16px;
       z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-icon-btn {
       width: 42px;
       height: 42px;
       display: flex;
@@ -133,7 +139,7 @@
       transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
     }
 
-    #audioBtn:hover {
+    .top-icon-btn:hover {
       transform: scale(1.06);
       border-color: rgba(255, 255, 255, 0.4);
     }
@@ -141,6 +147,200 @@
     #audioBtn.active {
       border-color: rgba(74, 222, 128, 0.65);
       background: rgba(20, 48, 36, 0.82);
+    }
+
+    /* Admin Database Modal */
+    #adminBackdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(7, 10, 18, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    #adminBackdrop.open {
+      display: flex;
+    }
+
+    #adminCard {
+      width: min(460px, 100%);
+      padding: 20px;
+      background: rgba(16, 22, 36, 0.96);
+      border: 2px solid rgba(253, 230, 138, 0.34);
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .admin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .admin-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+
+    .admin-close {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #cbd5e1;
+      border-radius: 7px;
+      width: 30px;
+      height: 30px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .admin-close:hover {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .admin-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(10, 15, 26, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+    }
+
+    .summary-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .summary-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+    }
+
+    .summary-val {
+      font-weight: 700;
+      color: #f8fafc;
+      word-break: break-word;
+    }
+
+    .admin-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      background: #0b101d;
+      color: #ffffff;
+      font: inherit;
+      font-size: 15px;
+      letter-spacing: 0.2em;
+      text-align: center;
+      outline: none;
+    }
+
+    .admin-input:focus {
+      border-color: #38bdf8;
+    }
+
+    .admin-btn {
+      appearance: none;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: none;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+
+    .admin-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .admin-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .admin-btn.blue {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #ffffff;
+    }
+
+    .admin-btn.warm {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #111827;
+    }
+
+    .admin-btn.emerald {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #ffffff;
+    }
+
+    .admin-btn.ghost {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e2e8f0;
+    }
+
+    .admin-dropzone {
+      border: 2px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      background: rgba(11, 16, 29, 0.72);
+      cursor: pointer;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .admin-dropzone:hover,
+    .admin-dropzone.dragover {
+      border-color: #fde68a;
+      background: rgba(30, 41, 59, 0.75);
+    }
+
+    .admin-msg {
+      display: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .admin-msg.error {
+      display: block;
+      background: rgba(136, 19, 55, 0.55);
+      border: 1px solid rgba(251, 113, 133, 0.55);
+      color: #fecdd3;
+    }
+
+    .admin-msg.ok {
+      display: block;
+      background: rgba(20, 83, 45, 0.55);
+      border: 1px solid rgba(74, 222, 128, 0.55);
+      color: #dcfce7;
     }
 
     /* Bottom-Right Corner QR & Join Card */
@@ -333,10 +533,84 @@
     </div>
   </div>
 
-  <!-- Top-Right Web Audio Chime Toggle -->
-  <button id="audioBtn" class="hud-glass" title="Toggle 8-bit ambient sound chimes" aria-label="Toggle sound">
-    🔇
-  </button>
+  <!-- Top-Right Controls: Web Audio Chime Toggle & Database Admin -->
+  <div id="topRightControls">
+    <button id="adminBtn" class="hud-glass top-icon-btn" title="Office Database & Backup Admin" aria-label="Database Admin">
+      ⚙️
+    </button>
+    <button id="audioBtn" class="hud-glass top-icon-btn" title="Toggle 8-bit ambient sound chimes" aria-label="Toggle sound">
+      🔇
+    </button>
+  </div>
+
+  <!-- TV Admin & Portable Database Modal -->
+  <div id="adminBackdrop" role="dialog" aria-label="Office Database Admin">
+    <div id="adminCard">
+      <div class="admin-head">
+        <div class="admin-title">⚙️ Office Database & Backups</div>
+        <button id="adminCloseBtn" class="admin-close" type="button" aria-label="Close">×</button>
+      </div>
+
+      <div id="adminMsg" class="admin-msg"></div>
+
+      <!-- Uninitialized Notice -->
+      <div id="adminUninitPane" style="display:none; flex-direction:column; gap:10px;">
+        <div style="font-size:12px; color:#fde68a; line-height:1.5;">
+          No local database exists yet. Complete first-time setup or import a backup on the onboarding page.
+        </div>
+        <a href="/" class="admin-btn warm">🚀 Go to Onboarding Setup (/) →</a>
+      </div>
+
+      <!-- PIN Unlock View -->
+      <form id="adminLockForm" style="display:flex; flex-direction:column; gap:10px;" autocomplete="off">
+        <div style="font-size:12px; color:#94a3b8;">
+          Enter your 4–6 digit Admin PIN to unlock backup export & device migration import:
+        </div>
+        <input id="adminPinInput" class="admin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••" required />
+        <button id="adminUnlockBtn" class="admin-btn blue" type="submit">🔓 Unlock Admin Controls</button>
+      </form>
+
+      <!-- Unlocked Admin Panel -->
+      <div id="adminUnlockedPane" style="display:none; flex-direction:column; gap:12px;">
+        <div class="admin-summary">
+          <div class="summary-item">
+            <span class="summary-label">Office Name</span>
+            <span id="sumOfficeName" class="summary-val">—</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Registered Accounts</span>
+            <span id="sumUserCount" class="summary-val">0</span>
+          </div>
+          <div class="summary-item" style="grid-column: span 2;">
+            <span class="summary-label">Last Saved</span>
+            <span id="sumUpdatedAt" class="summary-val">—</span>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          <button id="exportSqliteBtn" class="admin-btn warm" type="button" title="Recommended compacted SQLite database for TV-to-TV migration">
+            ⬇️ Export SQLite (.db)
+          </button>
+          <button id="exportJsonBtn" class="admin-btn ghost" type="button" title="Human-readable JSON backup">
+            ⬇️ Export JSON (.json)
+          </button>
+        </div>
+
+        <input id="importDbInput" type="file" accept=".db,.sqlite,.sqlite3,.json,application/x-sqlite3,application/octet-stream,application/json" style="display:none" />
+        <div id="importDropzone" class="admin-dropzone">
+          📂 Drop backup <strong>.db</strong> or <strong>.json</strong> here, or click to restore
+        </div>
+        <div id="importPreviewBox" style="display:none; font-size:11px; color:#bbf7d0; padding:8px 10px; border-radius:8px; background:rgba(20,83,45,0.45); border:1px solid rgba(74,222,128,0.4);"></div>
+        <button id="confirmImportBtn" class="admin-btn emerald" type="button" style="display:none;">
+          ⬆️ Confirm Restore Backup
+        </button>
+
+        <button id="adminLockBtn" class="admin-btn ghost" type="button">
+          🔒 Lock & Close
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Bottom-Right Corner Join HUD Card -->
   <div id="joinCard" class="hud-glass">
@@ -345,7 +619,7 @@
     </div>
     <div class="join-meta">
       <div class="join-header">
-        <div class="join-title">Office Pixel World</div>
+        <div id="officeTitleText" class="join-title">Office Pixel World</div>
         <button id="qrToggleBtn" type="button" title="Minimize QR code (Q)" aria-label="Minimize QR code">−</button>
       </div>
       <div class="join-subtitle">Scan with phone or visit on LAN:</div>
@@ -889,7 +1163,258 @@
       if (qrMinimized) setQrMinimized(false);
     });
 
+    const officeTitleText = document.getElementById('officeTitleText');
+    const adminBtn = document.getElementById('adminBtn');
+    const adminBackdrop = document.getElementById('adminBackdrop');
+    const adminCloseBtn = document.getElementById('adminCloseBtn');
+    const adminMsg = document.getElementById('adminMsg');
+    const adminUninitPane = document.getElementById('adminUninitPane');
+    const adminLockForm = document.getElementById('adminLockForm');
+    const adminPinInput = document.getElementById('adminPinInput');
+    const adminUnlockBtn = document.getElementById('adminUnlockBtn');
+    const adminUnlockedPane = document.getElementById('adminUnlockedPane');
+    const sumOfficeName = document.getElementById('sumOfficeName');
+    const sumUserCount = document.getElementById('sumUserCount');
+    const sumUpdatedAt = document.getElementById('sumUpdatedAt');
+    const exportSqliteBtn = document.getElementById('exportSqliteBtn');
+    const exportJsonBtn = document.getElementById('exportJsonBtn');
+    const importDbInput = document.getElementById('importDbInput');
+    const importDropzone = document.getElementById('importDropzone');
+    const importPreviewBox = document.getElementById('importPreviewBox');
+    const confirmImportBtn = document.getElementById('confirmImportBtn');
+    const adminLockBtn = document.getElementById('adminLockBtn');
+
+    let unlockedAdminPin = '';
+    let pendingImportData = null;
+
+    function showAdminMsg(text, kind) {
+      adminMsg.className = 'admin-msg' + (kind ? ` ${kind}` : '');
+      adminMsg.textContent = text || '';
+    }
+
+    function closeAdminModal() {
+      adminBackdrop.classList.remove('open');
+      unlockedAdminPin = '';
+      pendingImportData = null;
+      adminPinInput.value = '';
+      importPreviewBox.style.display = 'none';
+      confirmImportBtn.style.display = 'none';
+      showAdminMsg('', '');
+    }
+
+    async function refreshAdminSummary() {
+      try {
+        const res = await fetch('/api/db/status', { cache: 'no-store' });
+        const st = await res.json();
+        if (!st.initialized) {
+          adminUninitPane.style.display = 'flex';
+          adminLockForm.style.display = 'none';
+          adminUnlockedPane.style.display = 'none';
+          return st;
+        }
+        adminUninitPane.style.display = 'none';
+        sumOfficeName.textContent = st.officeName || 'Office Pixel World';
+        sumUserCount.textContent = String(st.userCount || 0);
+        sumUpdatedAt.textContent = st.updatedAt ? new Date(st.updatedAt).toLocaleString() : '—';
+        if (st.officeName) officeTitleText.textContent = st.officeName;
+        return st;
+      } catch {
+        return null;
+      }
+    }
+
+    adminBtn.addEventListener('click', async () => {
+      showAdminMsg('', '');
+      pendingImportData = null;
+      importPreviewBox.style.display = 'none';
+      confirmImportBtn.style.display = 'none';
+      adminBackdrop.classList.add('open');
+      const st = await refreshAdminSummary();
+      if (st && st.initialized) {
+        if (unlockedAdminPin) {
+          adminLockForm.style.display = 'none';
+          adminUnlockedPane.style.display = 'flex';
+        } else {
+          adminLockForm.style.display = 'flex';
+          adminUnlockedPane.style.display = 'none';
+          setTimeout(() => adminPinInput.focus(), 50);
+        }
+      }
+    });
+
+    adminCloseBtn.addEventListener('click', closeAdminModal);
+    adminLockBtn.addEventListener('click', closeAdminModal);
+    adminBackdrop.addEventListener('click', (e) => {
+      if (e.target === adminBackdrop) closeAdminModal();
+    });
+
+    adminLockForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showAdminMsg('', '');
+      const pin = adminPinInput.value.trim();
+      if (!pin) return;
+      adminUnlockBtn.disabled = true;
+      try {
+        const res = await fetch('/api/db/verify-pin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Admin-Pin': pin },
+          body: JSON.stringify({ adminPin: pin })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showAdminMsg(data.error || 'Incorrect Admin PIN.', 'error');
+          adminUnlockBtn.disabled = false;
+          return;
+        }
+        unlockedAdminPin = pin;
+        adminLockForm.style.display = 'none';
+        adminUnlockedPane.style.display = 'flex';
+        await refreshAdminSummary();
+      } catch {
+        showAdminMsg('Network error verifying Admin PIN.', 'error');
+      } finally {
+        adminUnlockBtn.disabled = false;
+      }
+    });
+
+    async function triggerBackupDownload(format, btnEl) {
+      if (!unlockedAdminPin) return;
+      showAdminMsg('', '');
+      btnEl.disabled = true;
+      try {
+        const res = await fetch(`/api/db/export?format=${encodeURIComponent(format)}`, {
+          headers: { 'X-Admin-Pin': unlockedAdminPin }
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          showAdminMsg(err.error || 'Failed to export backup.', 'error');
+          return;
+        }
+        const blob = await res.blob();
+        const cd = res.headers.get('Content-Disposition') || '';
+        const match = cd.match(/filename="([^"]+)"/);
+        const ext = format === 'json' ? 'json' : 'db';
+        const filename = match ? match[1] : `office-pixel-world-backup-${new Date().toISOString().slice(0, 10)}.${ext}`;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showAdminMsg(`✓ Downloaded ${filename}`, 'ok');
+        await refreshAdminSummary();
+      } catch {
+        showAdminMsg('Network error during backup export.', 'error');
+      } finally {
+        btnEl.disabled = false;
+      }
+    }
+
+    exportSqliteBtn.addEventListener('click', () => triggerBackupDownload('sqlite', exportSqliteBtn));
+    exportJsonBtn.addEventListener('click', () => triggerBackupDownload('json', exportJsonBtn));
+
+    function hasSqliteHeader(uint8) {
+      const magic = 'SQLite format 3\0';
+      if (!uint8 || uint8.length < magic.length) return false;
+      for (let i = 0; i < magic.length; i++) {
+        if (uint8[i] !== magic.charCodeAt(i)) return false;
+      }
+      return true;
+    }
+
+    async function parseImportFile(file) {
+      showAdminMsg('', '');
+      pendingImportData = null;
+      importPreviewBox.style.display = 'none';
+      confirmImportBtn.style.display = 'none';
+      if (!file) return;
+
+      try {
+        const buf = await file.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+
+        if (hasSqliteHeader(bytes)) {
+          pendingImportData = { kind: 'sqlite', buffer: buf, name: file.name };
+          const kb = Math.max(1, Math.round(bytes.length / 1024));
+          importPreviewBox.textContent = `✓ SQLite backup ready: "${file.name}" (${kb} KB). Click below to restore.`;
+          importPreviewBox.style.display = 'block';
+          confirmImportBtn.style.display = 'inline-flex';
+          return;
+        }
+
+        const text = new TextDecoder().decode(bytes);
+        const json = JSON.parse(text);
+        if (!json || (json.schemaVersion !== 1 && json.schemaVersion !== 2) || !json.office || !json.users) {
+          showAdminMsg('Invalid backup file (expected SQLite .db or Office Pixel World JSON v1/v2).', 'error');
+          return;
+        }
+        pendingImportData = { kind: 'json', json, name: file.name };
+        const cnt = Object.keys(json.users || {}).length;
+        importPreviewBox.textContent = `✓ JSON backup ready: "${json.office.name || 'Office Pixel World'}" (${cnt} account${cnt === 1 ? '' : 's'}, v${json.schemaVersion}).`;
+        importPreviewBox.style.display = 'block';
+        confirmImportBtn.style.display = 'inline-flex';
+      } catch {
+        showAdminMsg('Unsupported or corrupted backup file. Choose a valid .db or .json export.', 'error');
+      }
+    }
+
+    importDropzone.addEventListener('click', () => importDbInput.click());
+    importDbInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) parseImportFile(e.target.files[0]);
+      importDbInput.value = '';
+    });
+    importDropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      importDropzone.classList.add('dragover');
+    });
+    importDropzone.addEventListener('dragleave', () => importDropzone.classList.remove('dragover'));
+    importDropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      importDropzone.classList.remove('dragover');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        parseImportFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    confirmImportBtn.addEventListener('click', async () => {
+      if (!pendingImportData || !unlockedAdminPin) return;
+      showAdminMsg('', '');
+      confirmImportBtn.disabled = true;
+      try {
+        const isSqlite = pendingImportData.kind === 'sqlite';
+        const res = await fetch('/api/db/import', {
+          method: 'POST',
+          headers: {
+            'Content-Type': isSqlite ? 'application/octet-stream' : 'application/json',
+            'X-Admin-Pin': unlockedAdminPin
+          },
+          body: isSqlite ? pendingImportData.buffer : JSON.stringify(pendingImportData.json)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showAdminMsg(data.error || 'Import failed.', 'error');
+          return;
+        }
+        pendingImportData = null;
+        importPreviewBox.style.display = 'none';
+        confirmImportBtn.style.display = 'none';
+        showAdminMsg(`✓ Restored "${data.officeName}" (${data.userCount} accounts)! Live TV refreshed.`, 'ok');
+        await refreshAdminSummary();
+      } catch {
+        showAdminMsg('Network error during backup restore.', 'error');
+      } finally {
+        confirmImportBtn.disabled = false;
+      }
+    });
+
     window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && adminBackdrop.classList.contains('open')) {
+        closeAdminModal();
+        return;
+      }
+      if (adminBackdrop.classList.contains('open')) return;
       if (e.key.toLowerCase() === 'q' && !e.metaKey && !e.ctrlKey && !e.altKey) {
         setQrMinimized(!qrMinimized);
       }
@@ -918,7 +1443,10 @@
       audioBtn.classList.toggle('active', on);
     });
 
-    function updateJoinCard(joinUrl, onlineCount) {
+    function updateJoinCard(joinUrl, onlineCount, officeName) {
+      if (officeName) {
+        officeTitleText.textContent = officeName;
+      }
       if (joinUrl && joinUrl !== currentJoinUrl) {
         currentJoinUrl = joinUrl;
         joinUrlText.textContent = joinUrl;
@@ -943,10 +1471,10 @@
         const res = await fetch('/api/config', { cache: 'no-store' });
         if (!res.ok) return;
         const cfg = await res.json();
-        updateJoinCard(cfg.joinUrl, cfg.onlineCount);
+        updateJoinCard(cfg.joinUrl, cfg.onlineCount, cfg.officeName);
       } catch {
         if (!currentJoinUrl) {
-          const fallback = `${location.protocol}//${location.host}`;
+          const fallback = `${location.protocol}//${location.host}/play`;
           updateJoinCard(fallback, 0);
         }
       }
@@ -1006,11 +1534,23 @@
           return;
         }
         if (msg.type === 'init') {
-          if (msg.joinUrl) updateJoinCard(msg.joinUrl, msg.state ? msg.state.onlineCount : 0);
+          if (msg.layout && typeof OfficeWorld.applyLayout === 'function') {
+            OfficeWorld.applyLayout(msg.layout);
+          }
+          if (msg.joinUrl || msg.officeName) {
+            updateJoinCard(msg.joinUrl, msg.state ? msg.state.onlineCount : 0, msg.officeName);
+          }
           if (msg.state) worldState = msg.state;
           if (Array.isArray(msg.recentEvents) && msg.recentEvents.length > 0) {
             setTicker(msg.recentEvents[0].text);
           }
+        } else if (msg.type === 'db_reloaded') {
+          if (msg.layout && typeof OfficeWorld.applyLayout === 'function') {
+            OfficeWorld.applyLayout(msg.layout);
+          }
+          if (msg.state) worldState = msg.state;
+          updateJoinCard(currentJoinUrl, msg.state ? msg.state.onlineCount : 0, msg.officeName);
+          setTicker(`💾 Office database restored: ${msg.officeName || 'Office Pixel World'}`);
         } else if (msg.type === 'state') {
           worldState = msg;
           onlineText.textContent = `${msg.onlineCount || 0} Online`;

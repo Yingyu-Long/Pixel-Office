@@ -5,9 +5,12 @@ services:
     restart: unless-stopped
     ports:
       - "3000:3000"
+    volumes:
+      # Persist local SQLite office database (./data/office.db) across rebuilds & updates
+      - ./data:/app/data
     environment:
       - PORT=3000
       # On Windows / macOS Docker Desktop, containers run inside a VM bridge
-      # network, so set PUBLIC_URL to your host machine's LAN IP so the TV QR
-      # code points phones directly to your computer on the office Wi-Fi:
+      # network, so uncomment and set PUBLIC_URL to your host machine's LAN IP
+      # so the TV QR code points phones directly to your computer (/play):
       # - PUBLIC_URL=http://192.168.1.88:3000

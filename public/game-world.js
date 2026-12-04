@@ -2644,6 +2644,43 @@
     }
   }
 
+  // Sync persisted office layout (desks, decor, notes) sent from host database
+  const LAYOUT_EXTRAS = { decor: [], notes: [] };
+
+  function applyLayout(layout) {
+    if (!layout || typeof layout !== 'object') return;
+    if (Array.isArray(layout.desks) && layout.desks.length > 0) {
+      const mugPalette = ['#e05a4f', '#3b7dd8', '#e5a93b', '#4fa872', '#ec7fa3'];
+      DESKS.length = 0;
+      for (let i = 0; i < layout.desks.length; i++) {
+        const d = layout.desks[i];
+        const id = Number.isInteger(d.id) ? d.id : i;
+        DESKS.push({
+          id,
+          x: d.x,
+          y: d.y,
+          w: d.w,
+          h: d.h,
+          chairX: d.chairX,
+          chairY: d.chairY,
+          sitDir: d.sitDir || 'down',
+          mugColor: d.mugColor || mugPalette[(id + 1) % mugPalette.length],
+          hasPlant: d.hasPlant !== undefined ? !!d.hasPlant : (id + 1) % 3 === 0
+        });
+      }
+      // Rebuild desk colliders cleanly and invalidate A* nav grid
+      for (let i = COLLIDERS.length - 1; i >= 0; i--) {
+        if (COLLIDERS[i].tag === 'desk') COLLIDERS.splice(i, 1);
+      }
+      for (const d of DESKS) {
+        COLLIDERS.push({ x: d.x, y: d.y, w: d.w, h: d.h, tag: 'desk' });
+      }
+      navGrid = null;
+    }
+    LAYOUT_EXTRAS.decor = Array.isArray(layout.decor) ? layout.decor.slice() : [];
+    LAYOUT_EXTRAS.notes = Array.isArray(layout.notes) ? layout.notes.slice() : [];
+  }
+
   global.OfficeWorld = {
     WORLD_W,
     WORLD_H,
@@ -2651,6 +2688,7 @@
     DESKS,
     COLLIDERS,
     ZONES,
+    LAYOUT_EXTRAS,
     OfficeRenderer,
     drawAvatarSprite,
     drawAvatarPreview,
@@ -2658,6 +2696,7 @@
     resolveMovement,
     computePath,
     detectInteraction,
-    getDaylightInfo
+    getDaylightInfo,
+    applyLayout
   };
 })(window);

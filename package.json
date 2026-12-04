@@ -1,10 +1,13 @@
 {
   "name": "office-pixel-world",
   "version": "1.0.0",
-  "description": "Local-network multiplayer 2D pixel office web app with coworker client and macro TV display",
+  "description": "Local-network multiplayer 2D pixel office web app with coworker client, macro TV display, and built-in SQLite storage",
   "main": "server.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
   "scripts": {
-    "start": "node server.js"
+    "start": "node --disable-warning=ExperimentalWarning server.js"
   },
   "dependencies": {
     "express": "^4.21.2",

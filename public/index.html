@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Office Pixel World</title>
+  <title>Office Pixel World — Coworker Client</title>
   <style>
     :root {
       --bg: #0e1118;
@@ -13,6 +13,7 @@
       --accent: #38bdf8;
       --warm: #fde68a;
       --emerald: #4ade80;
+      --rose: #fb7185;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
@@ -64,8 +65,8 @@
       pointer-events: auto;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 7px 12px;
+      gap: 7px;
+      padding: 7px 11px;
       background: var(--glass);
       border: 2px solid var(--border);
       border-radius: 10px;
@@ -79,7 +80,7 @@
     .hud-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
     }
 
@@ -103,18 +104,31 @@
       font-size: 12px;
     }
 
+    #coinsPill {
+      border-color: rgba(250, 204, 21, 0.42);
+      background: rgba(45, 34, 12, 0.8);
+      color: #fef08a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 800;
+      display: none;
+    }
+
+    #coinsPill.show {
+      display: inline-flex;
+    }
+
     .hud-btn {
       pointer-events: auto;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 7px 12px;
+      gap: 5px;
+      padding: 7px 11px;
       background: var(--glass);
       border: 2px solid var(--border);
       border-radius: 10px;
       color: var(--text);
       font: inherit;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       backdrop-filter: blur(10px);
@@ -223,7 +237,7 @@
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
-      transition: transform 0.1s ease, border-color 0.18s ease, background 0.18s ease;
+      transition: transform 0.1s ease, border-color 0.18s ease;
     }
 
     .act-btn:hover {
@@ -235,7 +249,7 @@
       transform: scale(0.95);
     }
 
-    /* ---------------- Mobile Touch D-Pad (Auto-Shown on Touch) ---------------- */
+    /* ---------------- Mobile Touch D-Pad ---------------- */
     #touchControls {
       display: none;
       position: fixed;
@@ -288,7 +302,6 @@
     .dpad-left { left: 4px; top: 45px; }
     .dpad-right { right: 4px; top: 45px; }
 
-    /* Mobile Touch Quick Actions Stacked Bottom-Right */
     body.is-touch #bottomDock {
       left: auto;
       right: max(12px, env(safe-area-inset-right));
@@ -400,7 +413,7 @@
       color: var(--muted);
     }
 
-    /* ---------------- Avatar Studio Join Modal ---------------- */
+    /* ---------------- Account & Avatar Studio Modal ---------------- */
     #studioBackdrop {
       position: fixed;
       inset: 0;
@@ -419,7 +432,7 @@
     }
 
     .studio-card {
-      width: min(560px, 100%);
+      width: min(580px, 100%);
       max-height: calc(100vh - 28px);
       overflow-y: auto;
       background: #161d2e;
@@ -427,13 +440,16 @@
       border-radius: 16px;
       padding: 20px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
     .studio-header {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      margin-bottom: 16px;
+      gap: 10px;
     }
 
     .studio-title {
@@ -449,6 +465,62 @@
       margin-top: 2px;
     }
 
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 10px;
+      background: #0f1421;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .auth-tab {
+      appearance: none;
+      border: none;
+      border-radius: 7px;
+      padding: 9px 12px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: rgba(56, 189, 248, 0.22);
+      color: #ffffff;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.55);
+    }
+
+    .auth-error {
+      display: none;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: rgba(136, 19, 55, 0.55);
+      border: 1px solid rgba(251, 113, 133, 0.55);
+      color: #fecdd3;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .auth-error.show {
+      display: block;
+    }
+
+    .cred-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .cred-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .studio-grid {
       display: grid;
       grid-template-columns: 164px 1fr;
@@ -459,6 +531,9 @@
     @media (max-width: 560px) {
       .studio-grid {
         grid-template-columns: 1fr;
+      }
+      #zoneBadge {
+        display: none;
       }
     }
 
@@ -473,7 +548,7 @@
       padding: 12px;
     }
 
-    #previewCanvas {
+    #previewCanvas, #welcomePreviewCanvas {
       width: 136px;
       height: 152px;
       border-radius: 8px;
@@ -490,7 +565,7 @@
 
     .mini-btn {
       flex: 1;
-      padding: 5px 8px;
+      padding: 6px 8px;
       border-radius: 7px;
       border: 1px solid var(--border);
       background: rgba(30, 41, 59, 0.8);
@@ -507,7 +582,7 @@
     .form-col {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
 
     .field-label {
@@ -520,19 +595,19 @@
       margin-bottom: 5px;
     }
 
-    #nameInput {
+    .text-input {
       width: 100%;
       padding: 9px 12px;
       border-radius: 9px;
       border: 2px solid rgba(255, 255, 255, 0.16);
       background: #0f1421;
       color: var(--text);
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 600;
       outline: none;
     }
 
-    #nameInput:focus {
+    .text-input:focus {
       border-color: var(--accent);
     }
 
@@ -581,11 +656,11 @@
     }
 
     .studio-footer {
-      margin-top: 18px;
+      margin-top: 4px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
@@ -594,21 +669,102 @@
       color: var(--muted);
     }
 
-    #enterOfficeBtn {
+    .primary-cta {
       padding: 11px 22px;
       border: none;
       border-radius: 10px;
       background: linear-gradient(135deg, #38bdf8, #2563eb);
       color: #ffffff;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.45);
-      transition: transform 0.12s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.42);
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
-    #enterOfficeBtn:hover {
+    .primary-cta:hover:not(:disabled) {
       transform: translateY(-1px);
+    }
+
+    .primary-cta:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .primary-cta.emerald {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.38);
+    }
+
+    .secondary-cta {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .secondary-cta:hover {
+      border-color: var(--accent);
+    }
+
+    .welcome-back-box {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #0f1421;
+      border: 1.5px solid rgba(56, 189, 248, 0.3);
+    }
+
+    @media (max-width: 520px) {
+      .welcome-back-box {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    .wb-meta {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wb-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--warm);
+    }
+
+    .wb-handle {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .wb-coins {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.42);
+      color: #fef08a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 800;
     }
 
     #toast {
@@ -617,7 +773,7 @@
       left: 50%;
       transform: translateX(-50%) translateY(-10px);
       padding: 7px 14px;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       border: 1px solid rgba(253, 230, 138, 0.5);
       border-radius: 999px;
       font-size: 12px;
@@ -645,6 +801,10 @@
         <span id="connDot" class="dot"></span>
         <span id="onlineBadge">0 Online</span>
       </div>
+      <div id="coinsPill" class="hud-pill" title="Your office coin balance">
+        <span>🪙</span>
+        <span id="coinsBadge">100</span>
+      </div>
       <div class="hud-pill">
         <span id="zoneBadge">Entrance Elevator</span>
       </div>
@@ -656,15 +816,18 @@
       <button id="editAvatarBtn" class="hud-btn" type="button" title="Customize avatar">
         🎨 Avatar
       </button>
-      <button id="leaveOfficeBtn" class="hud-btn" type="button" title="Clock out & remove avatar from TV">
+      <button id="leaveOfficeBtn" class="hud-btn" type="button" title="Clock out & step off the TV display">
         🚪 Leave
+      </button>
+      <button id="logoutBtn" class="hud-btn" type="button" title="Log out of your account">
+        ↪ Log Out
       </button>
     </div>
   </div>
 
   <div id="toast"></div>
 
-  <!-- Mobile On-Screen D-Pad (auto-enabled on touch screens) -->
+  <!-- Mobile On-Screen D-Pad -->
   <div id="touchControls" aria-label="Movement controls">
     <div id="dpad" class="dpad">
       <button class="dpad-btn dpad-up" data-dir="up" type="button">▲</button>
@@ -698,17 +861,105 @@
     </div>
   </div>
 
-  <!-- Join / Avatar Studio Modal -->
+  <!-- Account Auth + Avatar Studio Modal -->
   <div id="studioBackdrop">
     <div class="studio-card">
       <div class="studio-header">
         <div>
-          <div class="studio-title">🏢 Office Pixel World</div>
-          <div class="studio-sub">Customize your 16-bit coworker avatar — saved locally for 1-click return</div>
+          <div id="modalOfficeTitle" class="studio-title">🏢 Office Pixel World</div>
+          <div id="modalSubtitle" class="studio-sub">Log in or create a coworker account — synced across all your devices</div>
         </div>
       </div>
 
-      <div class="studio-grid">
+      <div id="authError" class="auth-error"></div>
+
+      <!-- View A: DB Not Initialized Yet -->
+      <div id="uninitView" style="display:none; flex-direction:column; gap:14px;">
+        <div style="padding:14px; border-radius:11px; background:rgba(66,46,14,0.45); border:1px solid rgba(251,191,36,0.45); color:#fef08a; font-size:13px; line-height:1.5;">
+          <strong>⏳ Waiting for Office TV Setup</strong><br />
+          The local office database has not been initialized yet. Ask the TV host to create the office or import a backup on the onboarding page first.
+        </div>
+        <div class="studio-footer">
+          <a href="/" class="primary-cta">🚀 Go to Onboarding Setup (/) →</a>
+        </div>
+      </div>
+
+      <!-- View B: 1-Click Returning Session Welcome Back -->
+      <div id="welcomeBackView" style="display:none; flex-direction:column; gap:14px;">
+        <div class="welcome-back-box">
+          <canvas id="welcomePreviewCanvas" width="136" height="152"></canvas>
+          <div class="wb-meta">
+            <div id="wbDisplayName" class="wb-name">Alex</div>
+            <div id="wbUsername" class="wb-handle">@alex</div>
+            <div class="wb-coins">🪙 <span id="wbCoins">100</span> coins</div>
+            <div id="wbResumeHint" class="hint-text">Ready to continue where you left off.</div>
+          </div>
+        </div>
+        <div class="studio-footer">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="wbEditAvatarBtn" class="secondary-cta" type="button">🎨 Edit Avatar</button>
+            <button id="wbSwitchBtn" class="secondary-cta" type="button">↪ Switch Account</button>
+          </div>
+          <button id="wbEnterBtn" class="primary-cta emerald" type="button">Continue in Office →</button>
+        </div>
+      </div>
+
+      <!-- View C: Login / Register Tabs -->
+      <div id="authView" style="display:none; flex-direction:column; gap:14px;">
+        <div class="auth-tabs" role="tablist">
+          <button id="tabLoginBtn" class="auth-tab active" type="button">🔑 Log In</button>
+          <button id="tabRegisterBtn" class="auth-tab" type="button">✨ Register</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" style="display:flex; flex-direction:column; gap:12px;" autocomplete="on">
+          <div class="cred-grid">
+            <div>
+              <label class="field-label" for="loginUsername">Username</label>
+              <input id="loginUsername" class="text-input" type="text" maxlength="20" autocomplete="username" placeholder="e.g. alex" required />
+            </div>
+            <div>
+              <label class="field-label" for="loginPassword">Password</label>
+              <input id="loginPassword" class="text-input" type="password" maxlength="128" autocomplete="current-password" placeholder="••••••" required />
+            </div>
+          </div>
+          <div class="studio-footer">
+            <span class="hint-text">Resumes your exact avatar, coins & desk on any device</span>
+            <button id="loginSubmitBtn" class="primary-cta" type="submit">Log In & Enter →</button>
+          </div>
+        </form>
+
+        <!-- Register Form + Embedded Avatar Studio -->
+        <form id="registerForm" style="display:none; flex-direction:column; gap:14px;" autocomplete="on">
+          <div class="cred-grid">
+            <div>
+              <label class="field-label" for="regUsername">Username (a-z, 0-9, -, _)</label>
+              <input id="regUsername" class="text-input" type="text" maxlength="20" autocomplete="username" placeholder="e.g. alex" required />
+            </div>
+            <div>
+              <label class="field-label" for="regPassword">Password (4+ chars)</label>
+              <input id="regPassword" class="text-input" type="password" maxlength="128" autocomplete="new-password" placeholder="Choose a password" required />
+            </div>
+          </div>
+          <div id="registerStudioSlot"></div>
+          <div class="studio-footer">
+            <span class="hint-text">New accounts start with 🪙 100 coins</span>
+            <button id="regSubmitBtn" class="primary-cta emerald" type="submit">Create Account & Enter →</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- View D: In-Office Avatar Editor -->
+      <div id="editOnlyView" style="display:none; flex-direction:column; gap:14px;">
+        <div id="editStudioSlot"></div>
+        <div class="studio-footer">
+          <button id="cancelEditBtn" class="secondary-cta" type="button">Cancel</button>
+          <button id="saveAvatarBtn" class="primary-cta" type="button">💾 Save Avatar ✓</button>
+        </div>
+      </div>
+
+      <!-- Reusable Avatar Studio Component (moved dynamically between Register & Edit views) -->
+      <div id="avatarStudioNode" class="studio-grid" style="display:none;">
         <div class="preview-panel">
           <canvas id="previewCanvas" width="136" height="152"></canvas>
           <div class="preview-controls">
@@ -720,7 +971,7 @@
         <div class="form-col">
           <div>
             <label class="field-label" for="nameInput">Display Name</label>
-            <input id="nameInput" type="text" maxlength="18" placeholder="Your name…" />
+            <input id="nameInput" class="text-input" type="text" maxlength="18" placeholder="Your name…" />
           </div>
 
           <div>
@@ -749,11 +1000,6 @@
           </div>
         </div>
       </div>
-
-      <div class="studio-footer">
-        <span class="hint-text">WASD / Arrows / Click floor to walk • Enter to chat</span>
-        <button id="enterOfficeBtn" type="button">Enter Office →</button>
-      </div>
     </div>
   </div>
 
@@ -762,59 +1008,8 @@
     'use strict';
 
     (function () {
-      const STORAGE_KEY = 'office_pixel_avatar_v1';
-      const CLIENT_ID_KEY = 'office_pixel_client_id_v1';
-      const LAST_POS_KEY = 'office_pixel_last_pos_v1';
+      const TOKEN_KEY = 'office_pixel_session_token_v1';
       const opts = OfficeWorld.AVATAR_OPTIONS;
-
-      // Persistent client ID so closing/reopening browser resumes the exact same pixel character
-      function getOrCreateClientId() {
-        try {
-          const existing = localStorage.getItem(CLIENT_ID_KEY);
-          if (existing && /^[a-zA-Z0-9_-]{6,64}$/.test(existing)) return existing;
-        } catch {}
-        const rand =
-          (typeof crypto !== 'undefined' && crypto.randomUUID)
-            ? 'c_' + crypto.randomUUID().replace(/-/g, '').slice(0, 16)
-            : 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
-        try {
-          localStorage.setItem(CLIENT_ID_KEY, rand);
-        } catch {}
-        return rand;
-      }
-      const clientId = getOrCreateClientId();
-
-      function loadLastPos() {
-        try {
-          const raw = localStorage.getItem(LAST_POS_KEY);
-          if (!raw) return null;
-          const p = JSON.parse(raw);
-          if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) return p;
-        } catch {}
-        return null;
-      }
-
-      function saveLastPos(p) {
-        if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
-        try {
-          localStorage.setItem(
-            LAST_POS_KEY,
-            JSON.stringify({
-              x: Math.round(p.x * 10) / 10,
-              y: Math.round(p.y * 10) / 10,
-              dir: p.dir || 'down',
-              state: p.state === 'walk' ? 'idle' : (p.state || 'idle'),
-              deskId: Number.isInteger(p.deskId) ? p.deskId : -1
-            })
-          );
-        } catch {}
-      }
-
-      function clearLastPos() {
-        try {
-          localStorage.removeItem(LAST_POS_KEY);
-        } catch {}
-      }
 
       // Auto-detect touch screens for responsive mobile D-pad & action layout
       const isTouch =
@@ -827,23 +1022,63 @@
       const canvas = document.getElementById('officeCanvas');
       const previewCanvas = document.getElementById('previewCanvas');
       const previewCtx = previewCanvas.getContext('2d');
+      const welcomePreviewCanvas = document.getElementById('welcomePreviewCanvas');
+      const welcomePreviewCtx = welcomePreviewCanvas.getContext('2d');
+
       const studioBackdrop = document.getElementById('studioBackdrop');
+      const modalOfficeTitle = document.getElementById('modalOfficeTitle');
+      const modalSubtitle = document.getElementById('modalSubtitle');
+      const authError = document.getElementById('authError');
+
+      const uninitView = document.getElementById('uninitView');
+      const welcomeBackView = document.getElementById('welcomeBackView');
+      const authView = document.getElementById('authView');
+      const editOnlyView = document.getElementById('editOnlyView');
+      const avatarStudioNode = document.getElementById('avatarStudioNode');
+      const registerStudioSlot = document.getElementById('registerStudioSlot');
+      const editStudioSlot = document.getElementById('editStudioSlot');
+
+      const tabLoginBtn = document.getElementById('tabLoginBtn');
+      const tabRegisterBtn = document.getElementById('tabRegisterBtn');
+      const loginForm = document.getElementById('loginForm');
+      const loginUsername = document.getElementById('loginUsername');
+      const loginPassword = document.getElementById('loginPassword');
+      const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+
+      const registerForm = document.getElementById('registerForm');
+      const regUsername = document.getElementById('regUsername');
+      const regPassword = document.getElementById('regPassword');
+      const regSubmitBtn = document.getElementById('regSubmitBtn');
+
+      const wbDisplayName = document.getElementById('wbDisplayName');
+      const wbUsername = document.getElementById('wbUsername');
+      const wbCoins = document.getElementById('wbCoins');
+      const wbResumeHint = document.getElementById('wbResumeHint');
+      const wbEnterBtn = document.getElementById('wbEnterBtn');
+      const wbEditAvatarBtn = document.getElementById('wbEditAvatarBtn');
+      const wbSwitchBtn = document.getElementById('wbSwitchBtn');
+
+      const cancelEditBtn = document.getElementById('cancelEditBtn');
+      const saveAvatarBtn = document.getElementById('saveAvatarBtn');
+
       const nameInput = document.getElementById('nameInput');
       const hairStyleRow = document.getElementById('hairStyleRow');
       const hairColorRow = document.getElementById('hairColorRow');
       const shirtColorRow = document.getElementById('shirtColorRow');
       const skinColorRow = document.getElementById('skinColorRow');
       const accessoryRow = document.getElementById('accessoryRow');
-      const enterOfficeBtn = document.getElementById('enterOfficeBtn');
       const turnLeftBtn = document.getElementById('turnLeftBtn');
       const randomBtn = document.getElementById('randomBtn');
 
       const connDot = document.getElementById('connDot');
       const onlineBadge = document.getElementById('onlineBadge');
+      const coinsPill = document.getElementById('coinsPill');
+      const coinsBadge = document.getElementById('coinsBadge');
       const zoneBadge = document.getElementById('zoneBadge');
       const cameraToggleBtn = document.getElementById('cameraToggleBtn');
       const editAvatarBtn = document.getElementById('editAvatarBtn');
       const leaveOfficeBtn = document.getElementById('leaveOfficeBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
       const chatBar = document.getElementById('chatBar');
       const chatInput = document.getElementById('chatInput');
       const planePicker = document.getElementById('planePicker');
@@ -861,25 +1096,49 @@
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
 
-      // Toast notifications
+      // Toast helper
       let toastTimer = null;
       function showToast(text) {
         if (!text) return;
         toastEl.textContent = text;
         toastEl.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
       }
 
-      // Avatar state persisted in localStorage
+      function showAuthError(msg) {
+        if (!msg) {
+          authError.classList.remove('show');
+          authError.textContent = '';
+          return;
+        }
+        authError.textContent = msg;
+        authError.classList.add('show');
+      }
+
+      // Token persistence
+      function getStoredToken() {
+        try {
+          return localStorage.getItem(TOKEN_KEY) || '';
+        } catch {
+          return '';
+        }
+      }
+
+      function setStoredToken(token) {
+        try {
+          if (token) localStorage.setItem(TOKEN_KEY, token);
+          else localStorage.removeItem(TOKEN_KEY);
+        } catch {}
+      }
+
       function randomItem(arr) {
         return arr[Math.floor(Math.random() * arr.length)];
       }
 
       function defaultAvatar() {
-        const names = ['Alex', 'Maya', 'Sam', 'Jordan', 'Riley', 'Kai', 'Devon', 'Zoe'];
         return {
-          name: randomItem(names),
+          name: '',
           hairStyle: randomItem(opts.hairStyles).id,
           hairColor: randomItem(opts.hairColors).hex,
           shirtColor: randomItem(opts.shirtColors).hex,
@@ -888,47 +1147,107 @@
         };
       }
 
-      function loadAvatar() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return defaultAvatar();
-          const parsed = JSON.parse(raw);
-          return {
-            name: typeof parsed.name === 'string' && parsed.name.trim() ? parsed.name.trim().slice(0, 18) : 'Coworker',
-            hairStyle: opts.hairStyles.some((h) => h.id === parsed.hairStyle) ? parsed.hairStyle : 'short',
-            hairColor: opts.hairColors.some((c) => c.hex === parsed.hairColor) ? parsed.hairColor : opts.hairColors[0].hex,
-            shirtColor: opts.shirtColors.some((c) => c.hex === parsed.shirtColor) ? parsed.shirtColor : opts.shirtColors[0].hex,
-            skinColor: opts.skinColors.some((c) => c.hex === parsed.skinColor) ? parsed.skinColor : opts.skinColors[1].hex,
-            accessory: opts.accessories.some((a) => a.id === parsed.accessory) ? parsed.accessory : 'none'
-          };
-        } catch {
-          return defaultAvatar();
+      // ---- Account & World State ----
+      let sessionToken = getStoredToken();
+      let currentAccount = null; // { username, avatar, position, coins, inventory }
+      let avatarDraft = defaultAvatar();
+      let editingBeforeEnter = false;
+      let currentModalMode = 'auth'; // 'uninit' | 'welcomeBack' | 'auth' | 'editOnly'
+
+      let ws = null;
+      let worldState = null;
+      let wantsJoin = false;
+      let hasJoined = false;
+      let isSynced = false;
+      let reconnectDelay = 1000;
+      let reconnectTimer = null;
+
+      const localPlayer = {
+        id: null,
+        username: null,
+        name: 'Coworker',
+        hairStyle: 'short',
+        hairColor: '#2b1d14',
+        shirtColor: '#3b7dd8',
+        skinColor: '#f4c7a1',
+        accessory: 'none',
+        x: 168,
+        y: 440,
+        dir: 'right',
+        state: 'idle',
+        deskId: -1,
+        chat: null,
+        emote: null
+      };
+
+      let cameraMode = 'follow';
+      let camX = localPlayer.x;
+      let camY = localPlayer.y;
+
+      function updateCoinsUI(coins) {
+        if (typeof coins === 'number') {
+          coinsBadge.textContent = String(coins);
+          coinsPill.classList.add('show');
+          wbCoins.textContent = String(coins);
         }
       }
 
-      const avatar = loadAvatar();
-      function saveAvatar() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(avatar));
-        } catch {}
+      // ---- Modal View Switcher ----
+      function setModalMode(mode) {
+        currentModalMode = mode;
+        showAuthError('');
+        uninitView.style.display = mode === 'uninit' ? 'flex' : 'none';
+        welcomeBackView.style.display = mode === 'welcomeBack' ? 'flex' : 'none';
+        authView.style.display = mode === 'auth' ? 'flex' : 'none';
+        editOnlyView.style.display = mode === 'editOnly' ? 'flex' : 'none';
+
+        if (mode === 'auth') {
+          registerStudioSlot.appendChild(avatarStudioNode);
+          avatarStudioNode.style.display = 'grid';
+          modalSubtitle.textContent = 'Log in or create a coworker account — synced across all your devices';
+        } else if (mode === 'editOnly') {
+          editStudioSlot.appendChild(avatarStudioNode);
+          avatarStudioNode.style.display = 'grid';
+          modalSubtitle.textContent = 'Customize your 16-bit avatar — saved automatically to the office database';
+        } else if (mode === 'welcomeBack') {
+          avatarStudioNode.style.display = 'none';
+          modalSubtitle.textContent = 'Your coworker session is active — click below to jump right back in';
+        } else if (mode === 'uninit') {
+          avatarStudioNode.style.display = 'none';
+          modalSubtitle.textContent = 'Office setup required before coworkers can join';
+        }
+
+        studioBackdrop.classList.remove('hidden');
       }
 
-      // Build Avatar Studio UI
+      function switchAuthTab(tab) {
+        showAuthError('');
+        const isLogin = tab === 'login';
+        tabLoginBtn.classList.toggle('active', isLogin);
+        tabRegisterBtn.classList.toggle('active', !isLogin);
+        loginForm.style.display = isLogin ? 'flex' : 'none';
+        registerForm.style.display = isLogin ? 'none' : 'flex';
+        if (!isLogin) renderStudioControls();
+      }
+
+      tabLoginBtn.addEventListener('click', () => switchAuthTab('login'));
+      tabRegisterBtn.addEventListener('click', () => switchAuthTab('register'));
+
+      // ---- Avatar Studio Controls ----
       const previewDirs = ['down', 'left', 'up', 'right'];
       let previewDirIdx = 0;
 
       function renderStudioControls() {
-        nameInput.value = avatar.name;
+        nameInput.value = avatarDraft.name || '';
 
         hairStyleRow.innerHTML = '';
         for (const hs of opts.hairStyles) {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'chip-btn' + (avatar.hairStyle === hs.id ? ' selected' : '');
+          btn.className = 'chip-btn' + (avatarDraft.hairStyle === hs.id ? ' selected' : '');
           btn.textContent = hs.label;
           btn.addEventListener('click', () => {
-            avatar.hairStyle = hs.id;
-            saveAvatar();
+            avatarDraft.hairStyle = hs.id;
             renderStudioControls();
           });
           hairStyleRow.appendChild(btn);
@@ -939,11 +1258,10 @@
           const sw = document.createElement('button');
           sw.type = 'button';
           sw.title = hc.name;
-          sw.className = 'swatch' + (avatar.hairColor === hc.hex ? ' selected' : '');
+          sw.className = 'swatch' + (avatarDraft.hairColor === hc.hex ? ' selected' : '');
           sw.style.backgroundColor = hc.hex;
           sw.addEventListener('click', () => {
-            avatar.hairColor = hc.hex;
-            saveAvatar();
+            avatarDraft.hairColor = hc.hex;
             renderStudioControls();
           });
           hairColorRow.appendChild(sw);
@@ -954,11 +1272,10 @@
           const sw = document.createElement('button');
           sw.type = 'button';
           sw.title = sc.name;
-          sw.className = 'swatch' + (avatar.shirtColor === sc.hex ? ' selected' : '');
+          sw.className = 'swatch' + (avatarDraft.shirtColor === sc.hex ? ' selected' : '');
           sw.style.backgroundColor = sc.hex;
           sw.addEventListener('click', () => {
-            avatar.shirtColor = sc.hex;
-            saveAvatar();
+            avatarDraft.shirtColor = sc.hex;
             renderStudioControls();
           });
           shirtColorRow.appendChild(sw);
@@ -969,11 +1286,10 @@
           const sw = document.createElement('button');
           sw.type = 'button';
           sw.title = sk.name;
-          sw.className = 'swatch' + (avatar.skinColor === sk.hex ? ' selected' : '');
+          sw.className = 'swatch' + (avatarDraft.skinColor === sk.hex ? ' selected' : '');
           sw.style.backgroundColor = sk.hex;
           sw.addEventListener('click', () => {
-            avatar.skinColor = sk.hex;
-            saveAvatar();
+            avatarDraft.skinColor = sk.hex;
             renderStudioControls();
           });
           skinColorRow.appendChild(sw);
@@ -983,11 +1299,10 @@
         for (const ac of opts.accessories) {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'chip-btn' + (avatar.accessory === ac.id ? ' selected' : '');
+          btn.className = 'chip-btn' + (avatarDraft.accessory === ac.id ? ' selected' : '');
           btn.textContent = ac.label;
           btn.addEventListener('click', () => {
-            avatar.accessory = ac.id;
-            saveAvatar();
+            avatarDraft.accessory = ac.id;
             renderStudioControls();
           });
           accessoryRow.appendChild(btn);
@@ -995,8 +1310,20 @@
       }
 
       nameInput.addEventListener('input', () => {
-        avatar.name = nameInput.value.slice(0, 18);
-        saveAvatar();
+        avatarDraft.name = nameInput.value.slice(0, 18);
+      });
+
+      regUsername.addEventListener('input', () => {
+        // Suggest display name automatically while user hasn't typed a custom one
+        if (!nameInput.dataset.touched) {
+          const u = regUsername.value.trim();
+          avatarDraft.name = u ? u.charAt(0).toUpperCase() + u.slice(1, 18) : '';
+          nameInput.value = avatarDraft.name;
+        }
+      });
+
+      nameInput.addEventListener('change', () => {
+        nameInput.dataset.touched = '1';
       });
 
       turnLeftBtn.addEventListener('click', () => {
@@ -1005,87 +1332,286 @@
 
       randomBtn.addEventListener('click', () => {
         const keepName = nameInput.value.trim();
-        Object.assign(avatar, defaultAvatar());
-        if (keepName) avatar.name = keepName;
-        saveAvatar();
+        avatarDraft = defaultAvatar();
+        if (keepName) avatarDraft.name = keepName;
         renderStudioControls();
       });
 
       renderStudioControls();
 
-      // ---------------- Local Player & World State ----------------
-      let ws = null;
-      let worldState = null;
-      let wantsJoin = false;
-      let hasJoined = false;
-      let isSynced = false;
-      let reconnectDelay = 1000;
-      let reconnectTimer = null;
-
-      // Local predicted coworker state
-      const savedLastPos = loadLastPos();
-      const localPlayer = {
-        id: clientId,
-        ...avatar,
-        x: savedLastPos ? savedLastPos.x : 168,
-        y: savedLastPos ? savedLastPos.y : 440,
-        dir: savedLastPos ? savedLastPos.dir : 'right',
-        state: savedLastPos ? savedLastPos.state : 'idle',
-        deskId: savedLastPos && Number.isInteger(savedLastPos.deskId) ? savedLastPos.deskId : -1,
-        chat: null,
-        emote: null
-      };
-
-      // Smooth camera tracking
-      let cameraMode = 'follow'; // 'follow' | 'full'
-      let camX = localPlayer.x;
-      let camY = localPlayer.y;
-
-      function updateJoinButtonLabel() {
-        if (hasJoined) {
-          enterOfficeBtn.textContent = 'Save Avatar ✓';
-          return;
+      // ---- Account Auth Handlers ----
+      function applyLoadedAccount(user, officeName) {
+        currentAccount = user;
+        avatarDraft = { ...user.avatar };
+        Object.assign(localPlayer, user.avatar);
+        localPlayer.id = user.username;
+        localPlayer.username = user.username;
+        updateCoinsUI(user.coins);
+        if (officeName) {
+          modalOfficeTitle.textContent = `🏢 ${officeName}`;
         }
-        const serverMe =
-          worldState && Array.isArray(worldState.players)
-            ? worldState.players.find((p) => p.id === clientId)
-            : null;
-        if (serverMe || loadLastPos()) {
-          enterOfficeBtn.textContent = 'Continue in Office →';
-        } else {
-          enterOfficeBtn.textContent = 'Enter Office →';
+        if (user.position) {
+          localPlayer.x = user.position.x;
+          localPlayer.y = user.position.y;
+          localPlayer.dir = user.position.dir || 'down';
+          localPlayer.state = user.position.state || 'idle';
+          localPlayer.deskId = Number.isInteger(user.position.deskId) ? user.position.deskId : -1;
+          camX = localPlayer.x;
+          camY = localPlayer.y;
         }
       }
-      updateJoinButtonLabel();
 
+      function populateWelcomeBack() {
+        if (!currentAccount) return;
+        wbDisplayName.textContent = currentAccount.avatar.name || currentAccount.username;
+        wbUsername.textContent = `@${currentAccount.username}`;
+        wbCoins.textContent = String(currentAccount.coins ?? 100);
+        if (currentAccount.position) {
+          const pos = currentAccount.position;
+          const place =
+            pos.state === 'working' && pos.deskId >= 0
+              ? `Desk #${pos.deskId + 1}`
+              : getZoneName(pos.x, pos.y);
+          wbResumeHint.textContent = `Will resume right at ${place}.`;
+          wbEnterBtn.textContent = 'Continue in Office →';
+        } else {
+          wbResumeHint.textContent = 'Ready to arrive via the entrance elevator.';
+          wbEnterBtn.textContent = 'Enter Office →';
+        }
+      }
+
+      async function bootstrapSession() {
+        try {
+          const stRes = await fetch('/api/db/status', { cache: 'no-store' });
+          const st = await stRes.json();
+          if (st.officeName) modalOfficeTitle.textContent = `🏢 ${st.officeName}`;
+          if (!st.initialized) {
+            setModalMode('uninit');
+            return;
+          }
+        } catch {
+          // Proceed and let WS/auth show error if offline
+        }
+
+        if (sessionToken) {
+          try {
+            const res = await fetch('/api/auth/me', {
+              headers: { Authorization: `Bearer ${sessionToken}` },
+              cache: 'no-store'
+            });
+            if (res.ok) {
+              const data = await res.json();
+              if (data.layout && typeof OfficeWorld.applyLayout === 'function') {
+                OfficeWorld.applyLayout(data.layout);
+              }
+              applyLoadedAccount(data.user, data.officeName);
+              populateWelcomeBack();
+              setModalMode('welcomeBack');
+              return;
+            }
+          } catch {}
+          // Token invalid or expired
+          sessionToken = '';
+          setStoredToken('');
+        }
+
+        setModalMode('auth');
+        switchAuthTab('login');
+      }
+
+      function enterOfficeWithCurrentSession() {
+        if (!sessionToken || !currentAccount) {
+          setModalMode('auth');
+          return;
+        }
+        studioBackdrop.classList.add('hidden');
+        wantsJoin = true;
+        sendJoinPayload(false);
+      }
+
+      wbEnterBtn.addEventListener('click', enterOfficeWithCurrentSession);
+
+      wbEditAvatarBtn.addEventListener('click', () => {
+        if (!currentAccount) return;
+        editingBeforeEnter = true;
+        avatarDraft = { ...currentAccount.avatar };
+        renderStudioControls();
+        setModalMode('editOnly');
+      });
+
+      function performLogOut(toastMessage = 'Logged out.') {
+        sessionToken = '';
+        setStoredToken('');
+        currentAccount = null;
+        wantsJoin = false;
+        hasJoined = false;
+        isSynced = false;
+        walkPath = [];
+        coinsPill.classList.remove('show');
+        // Reconnect socket cleanly (closing keeps character on TV unless user clicked Leave)
+        if (ws) {
+          try { ws.close(); } catch {}
+        }
+        avatarDraft = defaultAvatar();
+        loginPassword.value = '';
+        regPassword.value = '';
+        setModalMode('auth');
+        switchAuthTab('login');
+        if (toastMessage) showToast(toastMessage);
+      }
+
+      wbSwitchBtn.addEventListener('click', () => performLogOut('Switched account — please log in.'));
+      logoutBtn.addEventListener('click', () => performLogOut('Logged out. Your avatar stays in the office!'));
+
+      // Login form submit
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        showAuthError('');
+        const username = loginUsername.value.trim();
+        const password = loginPassword.value;
+        if (!username || !password) {
+          showAuthError('Please enter both username and password.');
+          return;
+        }
+        loginSubmitBtn.disabled = true;
+        loginSubmitBtn.textContent = 'Logging in…';
+        try {
+          const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showAuthError(data.error || 'Login failed.');
+            return;
+          }
+          sessionToken = data.token;
+          setStoredToken(sessionToken);
+          applyLoadedAccount(data.user, data.officeName);
+          enterOfficeWithCurrentSession();
+        } catch {
+          showAuthError('Network error while logging in.');
+        } finally {
+          loginSubmitBtn.disabled = false;
+          loginSubmitBtn.textContent = 'Log In & Enter →';
+        }
+      });
+
+      // Register form submit
+      registerForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        showAuthError('');
+        const username = regUsername.value.trim();
+        const password = regPassword.value;
+        const avatarPayload = {
+          ...avatarDraft,
+          name: (nameInput.value.trim() || username).slice(0, 18)
+        };
+
+        regSubmitBtn.disabled = true;
+        regSubmitBtn.textContent = 'Creating account…';
+        try {
+          const res = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password, avatar: avatarPayload })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showAuthError(data.error || 'Registration failed.');
+            return;
+          }
+          sessionToken = data.token;
+          setStoredToken(sessionToken);
+          applyLoadedAccount(data.user, data.officeName);
+          enterOfficeWithCurrentSession();
+        } catch {
+          showAuthError('Network error while registering.');
+        } finally {
+          regSubmitBtn.disabled = false;
+          regSubmitBtn.textContent = 'Create Account & Enter →';
+        }
+      });
+
+      // In-office Avatar Editor
+      editAvatarBtn.addEventListener('click', () => {
+        if (!currentAccount) return;
+        editingBeforeEnter = !hasJoined;
+        avatarDraft = { ...currentAccount.avatar };
+        renderStudioControls();
+        setModalMode('editOnly');
+      });
+
+      cancelEditBtn.addEventListener('click', () => {
+        if (editingBeforeEnter && !hasJoined) {
+          populateWelcomeBack();
+          setModalMode('welcomeBack');
+        } else {
+          studioBackdrop.classList.add('hidden');
+        }
+      });
+
+      saveAvatarBtn.addEventListener('click', async () => {
+        if (!sessionToken || !currentAccount) return;
+        const updatedAvatar = {
+          ...avatarDraft,
+          name: (nameInput.value.trim() || currentAccount.username).slice(0, 18)
+        };
+        saveAvatarBtn.disabled = true;
+        try {
+          if (hasJoined && ws && ws.readyState === WebSocket.OPEN) {
+            sendWs({ type: 'update_avatar', avatar: updatedAvatar });
+            currentAccount.avatar = updatedAvatar;
+            Object.assign(localPlayer, updatedAvatar);
+            studioBackdrop.classList.add('hidden');
+            showToast('Avatar saved!');
+          } else {
+            const res = await fetch('/api/auth/avatar', {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${sessionToken}`
+              },
+              body: JSON.stringify({ avatar: updatedAvatar })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              showAuthError(data.error || 'Failed to update avatar.');
+              return;
+            }
+            applyLoadedAccount(data.user);
+            populateWelcomeBack();
+            setModalMode('welcomeBack');
+            showToast('Avatar saved!');
+          }
+        } catch {
+          showAuthError('Network error saving avatar.');
+        } finally {
+          saveAvatarBtn.disabled = false;
+        }
+      });
+
+      // Top HUD buttons
       cameraToggleBtn.addEventListener('click', () => {
         cameraMode = cameraMode === 'follow' ? 'full' : 'follow';
         cameraToggleBtn.textContent = cameraMode === 'follow' ? '🔍 Follow Me' : '🗺️ Full Office';
         cameraToggleBtn.classList.toggle('active', cameraMode === 'follow');
       });
 
-      editAvatarBtn.addEventListener('click', () => {
-        updateJoinButtonLabel();
-        renderStudioControls();
-        studioBackdrop.classList.remove('hidden');
-      });
-
       leaveOfficeBtn.addEventListener('click', () => {
         if (!hasJoined && !wantsJoin) return;
         sendWs({ type: 'leave' });
-        clearLastPos();
         wantsJoin = false;
         hasJoined = false;
         isSynced = false;
         walkPath = [];
-        localPlayer.x = 168;
-        localPlayer.y = 440;
-        localPlayer.dir = 'right';
-        localPlayer.state = 'idle';
-        localPlayer.deskId = -1;
-        updateJoinButtonLabel();
-        renderStudioControls();
-        studioBackdrop.classList.remove('hidden');
+        if (currentAccount) {
+          populateWelcomeBack();
+          setModalMode('welcomeBack');
+        } else {
+          setModalMode('auth');
+        }
         showToast('You clocked out of the office.');
       });
 
@@ -1097,33 +1623,12 @@
       }
 
       function sendJoinPayload(silentRejoin = false) {
-        const cleanName = (avatar.name || '').trim() || 'Coworker';
-        avatar.name = cleanName;
-        Object.assign(localPlayer, avatar);
-        saveAvatar();
-
-        const payload = {
+        if (!sessionToken) return;
+        sendWs({
           type: 'join',
-          clientId,
-          name: avatar.name,
-          hairStyle: avatar.hairStyle,
-          hairColor: avatar.hairColor,
-          shirtColor: avatar.shirtColor,
-          skinColor: avatar.skinColor,
-          accessory: avatar.accessory,
+          token: sessionToken,
           silentRejoin
-        };
-        if (isSynced) {
-          payload.x = Math.round(localPlayer.x * 10) / 10;
-          payload.y = Math.round(localPlayer.y * 10) / 10;
-          payload.dir = localPlayer.dir;
-          payload.state = localPlayer.state;
-          payload.deskId = localPlayer.deskId;
-        } else {
-          const fallbackPos = loadLastPos();
-          if (fallbackPos) payload.resumePos = fallbackPos;
-        }
-        sendWs(payload);
+        });
       }
 
       function connectWs() {
@@ -1137,7 +1642,7 @@
         ws.addEventListener('open', () => {
           reconnectDelay = 1000;
           connDot.classList.remove('reconnecting');
-          if (wantsJoin) {
+          if (wantsJoin && sessionToken) {
             sendJoinPayload(isSynced);
           }
         });
@@ -1151,45 +1656,89 @@
           }
 
           if (msg.type === 'init') {
+            if (msg.layout && typeof OfficeWorld.applyLayout === 'function') {
+              OfficeWorld.applyLayout(msg.layout);
+            }
+            if (msg.officeName) modalOfficeTitle.textContent = `🏢 ${msg.officeName}`;
             if (msg.state) {
               worldState = msg.state;
               onlineBadge.textContent = `${msg.state.onlineCount || 0} Online`;
-              if (!isSynced) {
-                const existingMe = (msg.state.players || []).find((p) => p.id === clientId);
-                if (existingMe) {
-                  localPlayer.x = existingMe.x;
-                  localPlayer.y = existingMe.y;
-                  localPlayer.dir = existingMe.dir;
-                  localPlayer.state = existingMe.state;
-                  localPlayer.deskId = existingMe.deskId;
-                  camX = existingMe.x;
-                  camY = existingMe.y;
-                }
-                updateJoinButtonLabel();
-              }
+            }
+          } else if (msg.type === 'db_reloaded') {
+            if (msg.layout && typeof OfficeWorld.applyLayout === 'function') {
+              OfficeWorld.applyLayout(msg.layout);
+            }
+            if (msg.officeName) modalOfficeTitle.textContent = `🏢 ${msg.officeName}`;
+            if (msg.state) {
+              worldState = msg.state;
+              onlineBadge.textContent = `${msg.state.onlineCount || 0} Online`;
+            }
+            isSynced = false;
+            if (wantsJoin && sessionToken) {
+              sendJoinPayload(true);
+              showToast('💾 Office database updated — re-syncing your spot…');
             }
           } else if (msg.type === 'welcome') {
             localPlayer.id = msg.id;
+            localPlayer.username = msg.username || msg.id;
+            if (msg.layout && typeof OfficeWorld.applyLayout === 'function') {
+              OfficeWorld.applyLayout(msg.layout);
+            }
+            if (typeof msg.coins === 'number') {
+              updateCoinsUI(msg.coins);
+              if (currentAccount) currentAccount.coins = msg.coins;
+            }
             const firstSync = !isSynced;
             if (firstSync && msg.player) {
-              localPlayer.x = msg.player.x;
-              localPlayer.y = msg.player.y;
-              localPlayer.dir = msg.player.dir;
-              localPlayer.state = msg.player.state;
+              Object.assign(localPlayer, msg.player);
               localPlayer.deskId = Number.isInteger(msg.player.deskId) ? msg.player.deskId : -1;
               camX = localPlayer.x;
               camY = localPlayer.y;
-              saveLastPos(localPlayer);
             }
             hasJoined = true;
             isSynced = true;
             if (firstSync) {
               showToast(
                 msg.resumed
-                  ? `Welcome back, ${avatar.name}! Resumed where you left off.`
-                  : `Welcome to the office, ${avatar.name}!`
+                  ? `Welcome back, ${localPlayer.name}! Resumed where you left off.`
+                  : `Welcome to ${msg.officeName || 'the office'}, ${localPlayer.name}!`
               );
             }
+          } else if (msg.type === 'account_update') {
+            if (typeof msg.coins === 'number') {
+              updateCoinsUI(msg.coins);
+              if (currentAccount) currentAccount.coins = msg.coins;
+            }
+            if (msg.avatar) {
+              if (currentAccount) currentAccount.avatar = { ...msg.avatar };
+              Object.assign(localPlayer, msg.avatar);
+            }
+          } else if (msg.type === 'auth_error') {
+            wantsJoin = false;
+            hasJoined = false;
+            isSynced = false;
+            if (msg.code === 'DB_UNINITIALIZED') {
+              setModalMode('uninit');
+            } else {
+              sessionToken = '';
+              setStoredToken('');
+              currentAccount = null;
+              setModalMode('auth');
+              switchAuthTab('login');
+              showAuthError(msg.error || 'Please log in to continue.');
+            }
+          } else if (msg.type === 'session_taken') {
+            wantsJoin = false;
+            hasJoined = false;
+            isSynced = false;
+            walkPath = [];
+            if (currentAccount) {
+              populateWelcomeBack();
+              setModalMode('welcomeBack');
+            } else {
+              setModalMode('auth');
+            }
+            showAuthError(msg.message || 'Your account connected on another device.');
           } else if (msg.type === 'state') {
             worldState = msg;
             onlineBadge.textContent = `${msg.onlineCount || 0} Online`;
@@ -1217,16 +1766,10 @@
         });
       }
 
-      // Wake-up & network recovery for phones turning screens off/on
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden && isSynced) {
-          saveLastPos(localPlayer);
-        } else if (!document.hidden && (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING)) {
+        if (!document.hidden && (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING)) {
           connectWs();
         }
-      });
-      window.addEventListener('pagehide', () => {
-        if (isSynced) saveLastPos(localPlayer);
       });
       window.addEventListener('online', () => {
         if (!ws || ws.readyState !== WebSocket.OPEN) connectWs();
@@ -1238,26 +1781,7 @@
       }, 20000);
 
       connectWs();
-
-      function enterOffice() {
-        avatar.name = nameInput.value.trim().slice(0, 18) || 'Coworker';
-        saveAvatar();
-        studioBackdrop.classList.add('hidden');
-        const alreadyIn = isSynced;
-        wantsJoin = true;
-        sendJoinPayload(alreadyIn);
-        if (alreadyIn) {
-          showToast('Avatar updated!');
-        }
-      }
-
-      enterOfficeBtn.addEventListener('click', enterOffice);
-      nameInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          enterOffice();
-        }
-      });
+      bootstrapSession();
 
       // ---------------- Input: Keyboard, Mobile D-Pad & Click-to-Walk ----------------
       const keys = { up: false, down: false, left: false, right: false };
@@ -1307,7 +1831,7 @@
         dpadKeys.up = dpadKeys.down = dpadKeys.left = dpadKeys.right = false;
       });
 
-      // Responsive Touch D-Pad (supports tap AND sliding thumb across directions)
+      // Responsive Touch D-Pad
       const dpadEl = document.getElementById('dpad');
       const dpadBtns = Array.from(dpadEl.querySelectorAll('.dpad-btn'));
 
@@ -1347,7 +1871,7 @@
 
       // Click / Tap on Floor for A* Click-to-Walk Pathing
       canvas.addEventListener('pointerdown', (e) => {
-        if (!hasJoined || !studioBackdrop.classList.contains('hidden')) return;
+        if (!hasJoined || !isSynced || !studioBackdrop.classList.contains('hidden')) return;
         if (e.button !== 0 && e.pointerType === 'mouse') return;
         planePicker.classList.remove('open');
         if (document.activeElement === chatInput) chatInput.blur();
@@ -1357,7 +1881,6 @@
           return;
         }
 
-        // Release current chair cleanly if seated
         if (localPlayer.state === 'working') {
           ignoreDeskId = localPlayer.deskId;
           ignoreDeskUntil = performance.now() + 600;
@@ -1470,7 +1993,6 @@
       // ---------------- Main 60fps Movement & Render Loop ----------------
       let lastFrameTime = performance.now();
       let lastNetSentAt = 0;
-      let lastPosSavedAt = 0;
       let lastZoneLabel = '';
 
       function updateLocalPlayer(dt, now) {
@@ -1478,11 +2000,11 @@
 
         const moveX = (keys.right || dpadKeys.right ? 1 : 0) - (keys.left || dpadKeys.left ? 1 : 0);
         const moveY = (keys.down || dpadKeys.down ? 1 : 0) - (keys.up || dpadKeys.up ? 1 : 0);
-        const speed = 185; // crisp pixels/sec
+        const speed = 185;
         let moving = false;
 
         if (!isModalOrTyping() && (moveX !== 0 || moveY !== 0)) {
-          walkPath = []; // Manual input immediately takes over from click-to-walk
+          walkPath = [];
           if (localPlayer.state === 'working') {
             ignoreDeskId = localPlayer.deskId;
             ignoreDeskUntil = now + 550;
@@ -1553,7 +2075,6 @@
           }
         } else if (!moving) {
           if (localPlayer.state === 'working') {
-            // Stay seated if still on the chair
             const desk = OfficeWorld.DESKS[localPlayer.deskId];
             if (!desk || Math.hypot(localPlayer.x - desk.chairX, localPlayer.y - desk.chairY) > 20) {
               localPlayer.deskId = -1;
@@ -1596,12 +2117,6 @@
             deskId: localPlayer.deskId
           });
         }
-
-        // Persist last position locally as a backup every 600ms
-        if (now - lastPosSavedAt >= 600) {
-          lastPosSavedAt = now;
-          saveLastPos(localPlayer);
-        }
       }
 
       function frameLoop(now) {
@@ -1612,7 +2127,7 @@
 
         const zoom = window.innerWidth < 680 ? 2.25 : 1.85;
         renderer.render(worldState, {
-          localPlayer: hasJoined ? localPlayer : null,
+          localPlayer: hasJoined && isSynced ? localPlayer : null,
           camera: {
             mode: cameraMode,
             x: camX,
@@ -1622,7 +2137,11 @@
         });
 
         if (!studioBackdrop.classList.contains('hidden')) {
-          OfficeWorld.drawAvatarPreview(previewCtx, avatar, now, previewDirs[previewDirIdx]);
+          if (currentModalMode === 'welcomeBack' && currentAccount) {
+            OfficeWorld.drawAvatarPreview(welcomePreviewCtx, currentAccount.avatar, now, 'down');
+          } else if (avatarStudioNode.style.display !== 'none') {
+            OfficeWorld.drawAvatarPreview(previewCtx, avatarDraft, now, previewDirs[previewDirIdx]);
+          }
         }
 
         requestAnimationFrame(frameLoop);

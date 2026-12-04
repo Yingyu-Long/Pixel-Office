@@ -2,7 +2,10 @@
 
 const http = require('http');
 const os = require('os');
+const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+const { DatabaseSync } = require('node:sqlite');
 const express = require('express');
 const { WebSocketServer, WebSocket } = require('ws');
 
@@ -10,6 +13,12 @@ const PORT = parseInt(process.env.PORT, 10) || 3000;
 const TICK_MS = 50; // 20Hz simulation & broadcast rate
 const WORLD_W = 1600;
 const WORLD_H = 900;
+const STARTER_COINS = 100;
+const SQLITE_MAGIC = Buffer.from('SQLite format 3\0', 'ascii');
+const REQUIRED_TABLES = ['office_meta', 'office_layout', 'users', 'user_inventory', 'coin_ledger'];
+const DB_PATH = process.env.DB_PATH
+  ? path.resolve(process.env.DB_PATH)
+  : path.join(__dirname, 'data', 'office.db');
 
 // Allowed avatar options (sanitized server-side)
 const VALID_HAIR_STYLES = new Set(['short', 'spiky', 'bob', 'ponytail', 'curly']);
@@ -19,7 +28,7 @@ const VALID_STATES = new Set(['idle', 'walk', 'working', 'drinking_coffee', 'pla
 const VALID_EMOTES = new Set(['wave', 'heart', 'coffee']);
 
 // Canonical 16 desk positions (matched identically in public/game-world.js)
-const DESKS = (() => {
+function createDefaultDesks() {
   const list = [];
   const cols = [340, 472, 724, 856];
   const rows = [
@@ -46,7 +55,9 @@ const DESKS = (() => {
     }
   }
   return list;
-})();
+}
+
+let DESKS = createDefaultDesks();
 
 // Simplified solid obstacle blocks so Mochi never walks through desks or glass walls
 const NPC_OBSTACLES = [
@@ -100,23 +111,797 @@ function detectLanIp() {
   return candidates.length > 0 ? candidates[0].address : 'localhost';
 }
 
-function getJoinUrl() {
+function getBaseUrl() {
   if (process.env.PUBLIC_URL && process.env.PUBLIC_URL.trim()) {
-    return process.env.PUBLIC_URL.trim().replace(/\/+$/, '');
+    return process.env.PUBLIC_URL.trim().replace(/\/+$/, '').replace(/\/play$/i, '');
   }
   const ip = detectLanIp();
   return `http://${ip}:${PORT}`;
 }
 
-const JOIN_URL = getJoinUrl();
+const BASE_URL = getBaseUrl();
+const JOIN_URL = `${BASE_URL}/play`;
+
+// ---- Crypto & Auth Primitives (Node built-in crypto only) ----
+function hashSecret(plain) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(String(plain), salt, 32).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+function verifySecret(plain, stored) {
+  if (typeof plain !== 'string' || typeof stored !== 'string') return false;
+  const parts = stored.split(':');
+  if (parts.length !== 2) return false;
+  const [salt, expectedHex] = parts;
+  if (!salt || !expectedHex || expectedHex.length !== 64 || !/^[0-9a-f]+$/i.test(expectedHex)) {
+    return false;
+  }
+  try {
+    const derivedBuf = crypto.scryptSync(plain, salt, 32);
+    const expectedBuf = Buffer.from(expectedHex, 'hex');
+    if (derivedBuf.length !== expectedBuf.length) return false;
+    return crypto.timingSafeEqual(derivedBuf, expectedBuf);
+  } catch {
+    return false;
+  }
+}
+
+function isValidHashFormat(val) {
+  return typeof val === 'string' && /^[0-9a-f]{16,64}:[0-9a-f]{64}$/i.test(val);
+}
+
+function normalizeUsername(raw) {
+  if (typeof raw !== 'string') return null;
+  const u = raw.trim().toLowerCase();
+  return /^[a-z0-9_-]{2,20}$/.test(u) ? u : null;
+}
+
+function validateAdminPin(raw) {
+  return typeof raw === 'string' && /^\d{4,6}$/.test(raw.trim()) ? raw.trim() : null;
+}
+
+function sanitizeOfficeName(raw) {
+  if (typeof raw !== 'string') return 'Office Pixel World';
+  const cleaned = raw.replace(/[\r\n\t]+/g, ' ').trim().slice(0, 48);
+  return cleaned || 'Office Pixel World';
+}
+
+// ---- Built-In SQLite Database Layer (node:sqlite -> ./data/office.db) ----
+let sqlite = null;
+let officeMeta = null; // cached { name, adminPinHash, sessionSecret, createdAt, updatedAt }
+const dirtyPositions = new Set(); // usernames with pending batched position writes
+let positionFlushTimer = null;
+
+function isDbInitialized() {
+  return Boolean(sqlite && officeMeta);
+}
+
+function removeSqliteSidecars(filePath) {
+  for (const suffix of ['-wal', '-shm', '-journal']) {
+    try {
+      fs.unlinkSync(`${filePath}${suffix}`);
+    } catch {}
+  }
+}
+
+function configureSqlitePragmas(conn) {
+  conn.exec('PRAGMA journal_mode = WAL;');
+  conn.exec('PRAGMA foreign_keys = ON;');
+  conn.exec('PRAGMA busy_timeout = 5000;');
+}
+
+function createSchema(conn) {
+  conn.exec(`
+    CREATE TABLE IF NOT EXISTS office_meta (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS office_layout (
+      key TEXT PRIMARY KEY,
+      data_json TEXT NOT NULL,
+      updated_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS users (
+      username TEXT PRIMARY KEY,
+      password_hash TEXT NOT NULL,
+      avatar_json TEXT NOT NULL,
+      x REAL,
+      y REAL,
+      dir TEXT,
+      state TEXT,
+      desk_id INTEGER DEFAULT -1,
+      coins INTEGER NOT NULL DEFAULT 100,
+      in_office INTEGER NOT NULL DEFAULT 0,
+      created_at INTEGER NOT NULL,
+      last_seen_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS user_inventory (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      username TEXT NOT NULL REFERENCES users(username) ON DELETE CASCADE,
+      item_id TEXT NOT NULL,
+      item_type TEXT NOT NULL,
+      equipped INTEGER NOT NULL DEFAULT 0,
+      metadata_json TEXT NOT NULL DEFAULT '{}',
+      acquired_at INTEGER NOT NULL,
+      UNIQUE(username, item_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS coin_ledger (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      username TEXT NOT NULL REFERENCES users(username) ON DELETE CASCADE,
+      delta INTEGER NOT NULL,
+      balance_after INTEGER NOT NULL,
+      reason TEXT NOT NULL,
+      ref_id TEXT,
+      metadata_json TEXT NOT NULL DEFAULT '{}',
+      created_at INTEGER NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_coin_ledger_user_time
+      ON coin_ledger(username, created_at DESC);
+  `);
+}
+
+function runInTransaction(conn, fn) {
+  conn.exec('BEGIN IMMEDIATE');
+  try {
+    const res = fn();
+    if (res && res.ok === false) {
+      conn.exec('ROLLBACK');
+      return res;
+    }
+    conn.exec('COMMIT');
+    return res;
+  } catch (err) {
+    try {
+      conn.exec('ROLLBACK');
+    } catch {}
+    throw err;
+  }
+}
+
+function setMetaValue(conn, key, value) {
+  conn
+    .prepare('INSERT INTO office_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+    .run(key, String(value));
+}
+
+function touchOfficeUpdatedAt(conn = sqlite, ts = Date.now()) {
+  if (!conn) return;
+  setMetaValue(conn, 'updatedAt', ts);
+  if (conn === sqlite && officeMeta) {
+    officeMeta.updatedAt = ts;
+  }
+}
+
+function readOfficeMeta(conn) {
+  const rows = conn.prepare('SELECT key, value FROM office_meta').all();
+  const map = {};
+  for (const r of rows) map[r.key] = r.value;
+  if (!isValidHashFormat(map.adminPinHash)) return null;
+  const now = Date.now();
+  let sessionSecret = map.sessionSecret;
+  if (typeof sessionSecret !== 'string' || sessionSecret.length < 32) {
+    sessionSecret = crypto.randomBytes(32).toString('hex');
+    setMetaValue(conn, 'sessionSecret', sessionSecret);
+  }
+  return {
+    schemaVersion: parseInt(map.schemaVersion, 10) || 2,
+    name: sanitizeOfficeName(map.officeName),
+    adminPinHash: map.adminPinHash,
+    sessionSecret,
+    createdAt: parseInt(map.createdAt, 10) || now,
+    updatedAt: parseInt(map.updatedAt, 10) || now
+  };
+}
+
+function closeSqliteSafely() {
+  if (positionFlushTimer) {
+    clearTimeout(positionFlushTimer);
+    positionFlushTimer = null;
+  }
+  dirtyPositions.clear();
+  if (sqlite) {
+    try {
+      sqlite.exec('PRAGMA wal_checkpoint(TRUNCATE);');
+    } catch {}
+    try {
+      sqlite.close();
+    } catch {}
+    sqlite = null;
+  }
+  officeMeta = null;
+}
+
+function getRegisteredUserCount() {
+  if (!isDbInitialized()) return 0;
+  const row = sqlite.prepare('SELECT COUNT(*) AS cnt FROM users').get();
+  return row ? Number(row.cnt) : 0;
+}
+
+function getUserInventory(username) {
+  if (!isDbInitialized()) return [];
+  const rows = sqlite
+    .prepare(
+      'SELECT item_id, item_type, equipped, metadata_json, acquired_at FROM user_inventory WHERE username = ? ORDER BY acquired_at ASC, id ASC'
+    )
+    .all(username);
+  return rows.map((r) => {
+    let metadata = {};
+    try {
+      metadata = JSON.parse(r.metadata_json || '{}');
+    } catch {}
+    return {
+      itemId: r.item_id,
+      itemType: r.item_type,
+      equipped: Boolean(r.equipped),
+      metadata,
+      acquiredAt: Number(r.acquired_at)
+    };
+  });
+}
+
+function rowToUserRecord(row) {
+  if (!row) return null;
+  let parsedAvatar = {};
+  try {
+    parsedAvatar = JSON.parse(row.avatar_json || '{}');
+  } catch {}
+  const position =
+    row.x !== null && row.y !== null && Number.isFinite(row.x) && Number.isFinite(row.y)
+      ? {
+          x: Number(row.x),
+          y: Number(row.y),
+          dir: VALID_DIRS.has(row.dir) ? row.dir : 'down',
+          state: VALID_STATES.has(row.state) ? (row.state === 'walk' ? 'idle' : row.state) : 'idle',
+          deskId: Number.isInteger(row.desk_id) ? row.desk_id : -1
+        }
+      : null;
+
+  return {
+    username: row.username,
+    passwordHash: row.password_hash,
+    avatar: sanitizeAvatar(parsedAvatar, row.username),
+    position,
+    coins: Number(row.coins),
+    inventory: getUserInventory(row.username),
+    inOffice: Boolean(row.in_office),
+    createdAt: Number(row.created_at),
+    lastSeenAt: Number(row.last_seen_at)
+  };
+}
+
+function getUserByUsername(username) {
+  if (!isDbInitialized() || !username) return null;
+  const row = sqlite.prepare('SELECT * FROM users WHERE username = ?').get(username);
+  return rowToUserRecord(row);
+}
+
+function createSessionToken(username) {
+  if (!isDbInitialized() || !officeMeta.sessionSecret) return null;
+  const payloadStr = JSON.stringify({ u: username, iat: Date.now() });
+  const payloadB64 = Buffer.from(payloadStr, 'utf8').toString('base64url');
+  const sigB64 = crypto
+    .createHmac('sha256', officeMeta.sessionSecret)
+    .update(payloadB64)
+    .digest('base64url');
+  return `${payloadB64}.${sigB64}`;
+}
+
+function verifySessionToken(token) {
+  if (!isDbInitialized() || !officeMeta.sessionSecret || typeof token !== 'string') return null;
+  const dot = token.indexOf('.');
+  if (dot <= 0 || dot !== token.lastIndexOf('.')) return null;
+  const payloadB64 = token.slice(0, dot);
+  const sigB64 = token.slice(dot + 1);
+  if (!payloadB64 || !sigB64) return null;
+
+  try {
+    const expectedSig = crypto
+      .createHmac('sha256', officeMeta.sessionSecret)
+      .update(payloadB64)
+      .digest();
+    const providedSig = Buffer.from(sigB64, 'base64url');
+    if (expectedSig.length !== providedSig.length) return null;
+    if (!crypto.timingSafeEqual(expectedSig, providedSig)) return null;
+
+    const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+    if (!payload || typeof payload.u !== 'string') return null;
+    return getUserByUsername(payload.u);
+  } catch {
+    return null;
+  }
+}
+
+function extractBearerToken(req) {
+  const auth = req.headers.authorization;
+  if (typeof auth !== 'string') return null;
+  const match = auth.match(/^Bearer\s+(.+)$/i);
+  return match ? match[1].trim() : null;
+}
+
+function extractAdminPin(req) {
+  const headerPin = req.headers['x-admin-pin'];
+  if (typeof headerPin === 'string' && headerPin.trim()) return headerPin.trim();
+  if (req.body && !Buffer.isBuffer(req.body) && typeof req.body.adminPin === 'string' && req.body.adminPin.trim()) {
+    return req.body.adminPin.trim();
+  }
+  return '';
+}
+
+function getActiveLayout() {
+  if (!isDbInitialized()) {
+    return { desks: DESKS, decor: [], notes: [] };
+  }
+  const rows = sqlite.prepare('SELECT key, data_json FROM office_layout').all();
+  const map = {};
+  for (const r of rows) {
+    try {
+      map[r.key] = JSON.parse(r.data_json);
+    } catch {}
+  }
+  return {
+    desks: Array.isArray(map.desks) && map.desks.length > 0 ? map.desks : DESKS,
+    decor: Array.isArray(map.decor) ? map.decor : [],
+    notes: Array.isArray(map.notes) ? map.notes : []
+  };
+}
+
+function sanitizeAvatar(raw, fallbackName = 'Coworker') {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const fallback =
+    typeof fallbackName === 'string' && fallbackName.trim()
+      ? fallbackName.trim().charAt(0).toUpperCase() + fallbackName.trim().slice(1, 18)
+      : 'Coworker';
+  const name =
+    typeof src.name === 'string' && src.name.replace(/[\r\n\t]/g, ' ').trim()
+      ? src.name.replace(/[\r\n\t]/g, ' ').trim().slice(0, 18)
+      : fallback;
+  return {
+    name,
+    hairStyle: VALID_HAIR_STYLES.has(src.hairStyle) ? src.hairStyle : 'short',
+    hairColor: sanitizeColor(src.hairColor, '#2b1d14'),
+    shirtColor: sanitizeColor(src.shirtColor, '#3b7dd8'),
+    skinColor: sanitizeColor(src.skinColor, '#f4c7a1'),
+    accessory: VALID_ACCESSORIES.has(src.accessory) ? src.accessory : 'none'
+  };
+}
+
+function sanitizePosition(raw, desksList = DESKS) {
+  if (!raw || typeof raw !== 'object') return null;
+  if (!Number.isFinite(raw.x) || !Number.isFinite(raw.y)) return null;
+  const x = Math.max(40, Math.min(WORLD_W - 40, Math.round(raw.x * 10) / 10));
+  const y = Math.max(100, Math.min(WORLD_H - 40, Math.round(raw.y * 10) / 10));
+  const dir = VALID_DIRS.has(raw.dir) ? raw.dir : 'down';
+  let state = VALID_STATES.has(raw.state) ? raw.state : 'idle';
+  if (state === 'walk') state = 'idle';
+  let deskId = Number.isInteger(raw.deskId) && raw.deskId >= 0 && raw.deskId < desksList.length ? raw.deskId : -1;
+  if (state !== 'working') deskId = -1;
+  if (state === 'working' && deskId < 0) state = 'idle';
+  return { x, y, dir, state, deskId };
+}
+
+function publicUserProfile(user) {
+  return {
+    username: user.username,
+    avatar: { ...user.avatar },
+    position: user.position ? { ...user.position } : null,
+    coins: user.coins,
+    inventory: Array.isArray(user.inventory) ? [...user.inventory] : [],
+    inOffice: !!user.inOffice,
+    createdAt: user.createdAt,
+    lastSeenAt: user.lastSeenAt
+  };
+}
+
+// Validate & normalize JSON backups (supports both schemaVersion 2 and legacy schemaVersion 1)
+function validateAndNormalizeJsonBackup(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ok: false, error: 'Backup file must be a JSON object.' };
+  }
+  if (raw.schemaVersion !== 1 && raw.schemaVersion !== 2) {
+    return { ok: false, error: `Unsupported schemaVersion: ${String(raw.schemaVersion)} (expected 1 or 2).` };
+  }
+  if (!raw.office || typeof raw.office !== 'object') {
+    return { ok: false, error: 'Missing "office" metadata section.' };
+  }
+  if (!isValidHashFormat(raw.office.adminPinHash)) {
+    return { ok: false, error: 'Invalid or missing "office.adminPinHash".' };
+  }
+  if (!raw.layout || typeof raw.layout !== 'object') {
+    return { ok: false, error: 'Missing "layout" section.' };
+  }
+  if (!raw.users || typeof raw.users !== 'object' || Array.isArray(raw.users)) {
+    return { ok: false, error: 'Missing or invalid "users" object.' };
+  }
+
+  const now = Date.now();
+  let normalizedDesks = createDefaultDesks();
+  if (Array.isArray(raw.layout.desks) && raw.layout.desks.length > 0) {
+    const parsedDesks = [];
+    for (let i = 0; i < raw.layout.desks.length; i++) {
+      const d = raw.layout.desks[i];
+      if (
+        !d ||
+        typeof d !== 'object' ||
+        !Number.isFinite(d.x) ||
+        !Number.isFinite(d.y) ||
+        !Number.isFinite(d.w) ||
+        !Number.isFinite(d.h) ||
+        !Number.isFinite(d.chairX) ||
+        !Number.isFinite(d.chairY)
+      ) {
+        return { ok: false, error: `Invalid desk entry at layout.desks[${i}].` };
+      }
+      parsedDesks.push({
+        id: Number.isInteger(d.id) ? d.id : i,
+        x: d.x,
+        y: d.y,
+        w: d.w,
+        h: d.h,
+        centerX: Number.isFinite(d.centerX) ? d.centerX : d.x + d.w / 2,
+        centerY: Number.isFinite(d.centerY) ? d.centerY : d.y + d.h / 2,
+        chairX: d.chairX,
+        chairY: d.chairY,
+        sitDir: VALID_DIRS.has(d.sitDir) ? d.sitDir : 'down'
+      });
+    }
+    normalizedDesks = parsedDesks;
+  }
+
+  const normalizedUsers = {};
+  const normalizedInventory = [];
+  for (const [key, u] of Object.entries(raw.users)) {
+    if (!u || typeof u !== 'object') {
+      return { ok: false, error: `Invalid user record for "${key}".` };
+    }
+    const uname = normalizeUsername(u.username || key);
+    if (!uname) {
+      return { ok: false, error: `Invalid username "${key}" in backup.` };
+    }
+    if (!isValidHashFormat(u.passwordHash)) {
+      return { ok: false, error: `Invalid passwordHash for user "${uname}".` };
+    }
+    const coins = Number.isInteger(u.coins) && u.coins >= 0 ? u.coins : STARTER_COINS;
+    const createdAt = Number.isFinite(u.createdAt) ? u.createdAt : now;
+    const lastSeenAt = Number.isFinite(u.lastSeenAt) ? u.lastSeenAt : now;
+
+    normalizedUsers[uname] = {
+      username: uname,
+      passwordHash: u.passwordHash,
+      avatar: sanitizeAvatar(u.avatar, uname),
+      position: sanitizePosition(u.position, normalizedDesks),
+      coins,
+      inOffice: u.inOffice === undefined ? !!u.position : !!u.inOffice,
+      createdAt,
+      lastSeenAt
+    };
+
+    if (Array.isArray(u.inventory)) {
+      const seenItems = new Set();
+      for (const item of u.inventory.slice(0, 200)) {
+        let itemId = null;
+        let itemType = 'misc';
+        let equipped = 0;
+        let metadata = {};
+        let acquiredAt = createdAt;
+        if (typeof item === 'string' && item.trim()) {
+          itemId = item.trim().slice(0, 64);
+        } else if (item && typeof item === 'object' && typeof (item.itemId || item.item_id) === 'string') {
+          itemId = String(item.itemId || item.item_id).trim().slice(0, 64);
+          itemType = String(item.itemType || item.item_type || 'misc').trim().slice(0, 40) || 'misc';
+          equipped = item.equipped ? 1 : 0;
+          metadata = item.metadata && typeof item.metadata === 'object' ? item.metadata : {};
+          acquiredAt = Number.isFinite(item.acquiredAt || item.acquired_at)
+            ? Number(item.acquiredAt || item.acquired_at)
+            : createdAt;
+        }
+        if (itemId && !seenItems.has(itemId)) {
+          seenItems.add(itemId);
+          normalizedInventory.push({
+            username: uname,
+            itemId,
+            itemType,
+            equipped,
+            metadata,
+            acquiredAt
+          });
+        }
+      }
+    }
+  }
+
+  // Normalize coin ledger (or synthesize starter_bonus entries for v1 backups without a ledger)
+  const normalizedLedger = [];
+  if (Array.isArray(raw.coinLedger)) {
+    for (const entry of raw.coinLedger) {
+      if (!entry || typeof entry !== 'object') continue;
+      const uname = normalizeUsername(entry.username);
+      if (!uname || !normalizedUsers[uname]) continue;
+      if (!Number.isInteger(entry.delta) || !Number.isInteger(entry.balanceAfter ?? entry.balance_after)) continue;
+      normalizedLedger.push({
+        username: uname,
+        delta: entry.delta,
+        balanceAfter: entry.balanceAfter ?? entry.balance_after,
+        reason: String(entry.reason || 'adjustment').slice(0, 64),
+        refId: entry.refId != null ? String(entry.refId).slice(0, 80) : entry.ref_id != null ? String(entry.ref_id).slice(0, 80) : null,
+        metadata: entry.metadata && typeof entry.metadata === 'object' ? entry.metadata : {},
+        createdAt: Number.isFinite(entry.createdAt || entry.created_at)
+          ? Number(entry.createdAt || entry.created_at)
+          : now
+      });
+    }
+  } else {
+    for (const u of Object.values(normalizedUsers)) {
+      normalizedLedger.push({
+        username: u.username,
+        delta: u.coins,
+        balanceAfter: u.coins,
+        reason: 'starter_bonus',
+        refId: 'migrated_v1',
+        metadata: { migratedFromSchema: raw.schemaVersion },
+        createdAt: u.createdAt
+      });
+    }
+  }
+
+  return {
+    ok: true,
+    data: {
+      schemaVersion: 2,
+      office: {
+        name: sanitizeOfficeName(raw.office.name),
+        adminPinHash: raw.office.adminPinHash,
+        sessionSecret:
+          typeof raw.office.sessionSecret === 'string' && raw.office.sessionSecret.length >= 32
+            ? raw.office.sessionSecret
+            : crypto.randomBytes(32).toString('hex'),
+        createdAt: Number.isFinite(raw.office.createdAt) ? raw.office.createdAt : now,
+        updatedAt: Number.isFinite(raw.office.updatedAt) ? raw.office.updatedAt : now
+      },
+      layout: {
+        desks: normalizedDesks,
+        decor: Array.isArray(raw.layout.decor) ? raw.layout.decor.slice(0, 500) : [],
+        notes: Array.isArray(raw.layout.notes) ? raw.layout.notes.slice(0, 500) : []
+      },
+      users: normalizedUsers,
+      inventory: normalizedInventory,
+      coinLedger: normalizedLedger
+    }
+  };
+}
+
+function writeNormalizedDataIntoSqlite(conn, normalized) {
+  const now = Date.now();
+  runInTransaction(conn, () => {
+    conn.exec('DELETE FROM coin_ledger;');
+    conn.exec('DELETE FROM user_inventory;');
+    conn.exec('DELETE FROM users;');
+    conn.exec('DELETE FROM office_layout;');
+    conn.exec('DELETE FROM office_meta;');
+
+    setMetaValue(conn, 'schemaVersion', '2');
+    setMetaValue(conn, 'officeName', normalized.office.name);
+    setMetaValue(conn, 'adminPinHash', normalized.office.adminPinHash);
+    setMetaValue(conn, 'sessionSecret', normalized.office.sessionSecret);
+    setMetaValue(conn, 'createdAt', normalized.office.createdAt);
+    setMetaValue(conn, 'updatedAt', normalized.office.updatedAt || now);
+
+    const insLayout = conn.prepare(
+      'INSERT INTO office_layout (key, data_json, updated_at) VALUES (?, ?, ?)'
+    );
+    insLayout.run('desks', JSON.stringify(normalized.layout.desks), now);
+    insLayout.run('decor', JSON.stringify(normalized.layout.decor), now);
+    insLayout.run('notes', JSON.stringify(normalized.layout.notes), now);
+
+    const insUser = conn.prepare(`
+      INSERT INTO users (
+        username, password_hash, avatar_json,
+        x, y, dir, state, desk_id,
+        coins, in_office, created_at, last_seen_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    for (const u of Object.values(normalized.users)) {
+      const p = u.position;
+      insUser.run(
+        u.username,
+        u.passwordHash,
+        JSON.stringify(u.avatar),
+        p ? p.x : null,
+        p ? p.y : null,
+        p ? p.dir : null,
+        p ? p.state : null,
+        p ? p.deskId : -1,
+        u.coins,
+        u.inOffice ? 1 : 0,
+        u.createdAt,
+        u.lastSeenAt
+      );
+    }
+
+    const insInv = conn.prepare(`
+      INSERT INTO user_inventory (username, item_id, item_type, equipped, metadata_json, acquired_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `);
+    for (const item of normalized.inventory) {
+      insInv.run(
+        item.username,
+        item.itemId,
+        item.itemType,
+        item.equipped ? 1 : 0,
+        JSON.stringify(item.metadata || {}),
+        item.acquiredAt
+      );
+    }
+
+    const insLedger = conn.prepare(`
+      INSERT INTO coin_ledger (username, delta, balance_after, reason, ref_id, metadata_json, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `);
+    for (const entry of normalized.coinLedger) {
+      insLedger.run(
+        entry.username,
+        entry.delta,
+        entry.balanceAfter,
+        entry.reason,
+        entry.refId,
+        JSON.stringify(entry.metadata || {}),
+        entry.createdAt
+      );
+    }
+  });
+}
+
+function buildJsonBackupSnapshot() {
+  const layout = getActiveLayout();
+  const userRows = sqlite.prepare('SELECT * FROM users ORDER BY created_at ASC').all();
+  const usersObj = {};
+  for (const row of userRows) {
+    const u = rowToUserRecord(row);
+    usersObj[u.username] = {
+      username: u.username,
+      passwordHash: u.passwordHash,
+      avatar: u.avatar,
+      position: u.position,
+      coins: u.coins,
+      inventory: u.inventory,
+      inOffice: u.inOffice,
+      createdAt: u.createdAt,
+      lastSeenAt: u.lastSeenAt
+    };
+  }
+  const ledgerRows = sqlite
+    .prepare(
+      'SELECT id, username, delta, balance_after, reason, ref_id, metadata_json, created_at FROM coin_ledger ORDER BY id ASC'
+    )
+    .all();
+
+  return {
+    schemaVersion: 2,
+    office: {
+      name: officeMeta.name,
+      adminPinHash: officeMeta.adminPinHash,
+      sessionSecret: officeMeta.sessionSecret,
+      createdAt: officeMeta.createdAt,
+      updatedAt: officeMeta.updatedAt
+    },
+    layout,
+    users: usersObj,
+    coinLedger: ledgerRows.map((r) => {
+      let metadata = {};
+      try {
+        metadata = JSON.parse(r.metadata_json || '{}');
+      } catch {}
+      return {
+        id: Number(r.id),
+        username: r.username,
+        delta: Number(r.delta),
+        balanceAfter: Number(r.balance_after),
+        reason: r.reason,
+        refId: r.ref_id,
+        metadata,
+        createdAt: Number(r.created_at)
+      };
+    })
+  };
+}
+
+function validateTempSqliteFile(tmpPath) {
+  let tempDb = null;
+  try {
+    tempDb = new DatabaseSync(tmpPath);
+    const qc = tempDb.prepare('PRAGMA quick_check').get();
+    if (!qc || qc.quick_check !== 'ok') {
+      return { ok: false, error: 'SQLite integrity check failed.' };
+    }
+
+    const tables = new Set(
+      tempDb
+        .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
+        .all()
+        .map((r) => r.name)
+    );
+    for (const reqTable of REQUIRED_TABLES) {
+      if (!tables.has(reqTable)) {
+        return { ok: false, error: `Uploaded SQLite file is missing required table "${reqTable}".` };
+      }
+    }
+
+    const meta = readOfficeMeta(tempDb);
+    if (!meta) {
+      return { ok: false, error: 'Uploaded SQLite file has invalid or missing office_meta/adminPinHash.' };
+    }
+
+    // Verify users table & office_layout readability
+    tempDb.prepare('SELECT username, password_hash, avatar_json, coins FROM users LIMIT 1').all();
+    const desksRow = tempDb.prepare("SELECT data_json FROM office_layout WHERE key = 'desks'").get();
+    if (!desksRow) {
+      tempDb
+        .prepare('INSERT INTO office_layout (key, data_json, updated_at) VALUES (?, ?, ?)')
+        .run('desks', JSON.stringify(createDefaultDesks()), Date.now());
+    } else {
+      const parsed = JSON.parse(desksRow.data_json);
+      if (!Array.isArray(parsed)) {
+        return { ok: false, error: 'Uploaded SQLite file has corrupted office_layout desks.' };
+      }
+    }
+
+    // Collapse WAL into single file cleanly before closing & swapping
+    tempDb.exec('PRAGMA journal_mode = DELETE;');
+    tempDb.close();
+    tempDb = null;
+    removeSqliteSidecars(tmpPath);
+    return { ok: true };
+  } catch (err) {
+    if (tempDb) {
+      try {
+        tempDb.close();
+      } catch {}
+    }
+    removeSqliteSidecars(tmpPath);
+    return { ok: false, error: `Invalid SQLite database file: ${err.message}` };
+  }
+}
+
+function openSqliteAt(filePath) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  const conn = new DatabaseSync(filePath);
+  configureSqlitePragmas(conn);
+  createSchema(conn);
+  const meta = readOfficeMeta(conn);
+  if (!meta) {
+    conn.close();
+    return false;
+  }
+  sqlite = conn;
+  officeMeta = meta;
+  return true;
+}
 
 // Express App & Static Hosting
 const app = express();
 const publicDir = path.join(__dirname, 'public');
 
-app.use(express.static(publicDir));
+// Support binary SQLite .db uploads on /api/db/import alongside JSON bodies
+app.use(
+  '/api/db/import',
+  express.raw({
+    type: ['application/octet-stream', 'application/x-sqlite3', 'application/vnd.sqlite3'],
+    limit: '25mb'
+  })
+);
+app.use(express.json({ limit: '25mb' }));
+app.use(express.static(publicDir, { index: false }));
 
 app.get('/', (req, res) => {
+  res.sendFile(path.join(publicDir, 'onboarding.html'));
+});
+
+app.get('/play', (req, res) => {
   res.sendFile(path.join(publicDir, 'index.html'));
 });
 
@@ -127,8 +912,451 @@ app.get('/tv', (req, res) => {
 app.get('/api/config', (req, res) => {
   res.json({
     joinUrl: JOIN_URL,
+    baseUrl: BASE_URL,
     onlineCount: players.size,
+    initialized: isDbInitialized(),
+    officeName: officeMeta ? officeMeta.name : 'Office Pixel World',
+    userCount: getRegisteredUserCount(),
     serverTime: Date.now()
+  });
+});
+
+// ---- Admin & Portable Database Endpoints (SQLite .db + JSON) ----
+app.get('/api/db/status', (req, res) => {
+  if (!isDbInitialized()) {
+    return res.json({
+      initialized: false,
+      officeName: null,
+      userCount: 0,
+      updatedAt: null,
+      createdAt: null,
+      storageEngine: 'sqlite'
+    });
+  }
+  res.json({
+    initialized: true,
+    officeName: officeMeta.name,
+    userCount: getRegisteredUserCount(),
+    updatedAt: officeMeta.updatedAt,
+    createdAt: officeMeta.createdAt,
+    storageEngine: 'sqlite'
+  });
+});
+
+app.post('/api/db/init', (req, res) => {
+  const { officeName, adminPin } = req.body || {};
+
+  // If already initialized, require existing valid Admin PIN
+  if (isDbInitialized()) {
+    const existingPin = extractAdminPin(req);
+    if (!verifySecret(existingPin, officeMeta.adminPinHash)) {
+      return res.status(401).json({ error: 'Office is already initialized. Valid Admin PIN required.' });
+    }
+  }
+
+  const validPin = validateAdminPin(adminPin);
+  if (!validPin) {
+    return res.status(400).json({ error: 'Admin PIN must be 4 to 6 numeric digits.' });
+  }
+
+  const now = Date.now();
+  const normalized = {
+    schemaVersion: 2,
+    office: {
+      name: sanitizeOfficeName(officeName),
+      adminPinHash: hashSecret(validPin),
+      sessionSecret: crypto.randomBytes(32).toString('hex'),
+      createdAt: now,
+      updatedAt: now
+    },
+    layout: {
+      desks: createDefaultDesks(),
+      decor: [],
+      notes: []
+    },
+    users: {},
+    inventory: [],
+    coinLedger: []
+  };
+
+  try {
+    closeSqliteSafely();
+    fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+    removeSqliteSidecars(DB_PATH);
+    try {
+      fs.unlinkSync(DB_PATH);
+    } catch {}
+
+    const conn = new DatabaseSync(DB_PATH);
+    configureSqlitePragmas(conn);
+    createSchema(conn);
+    writeNormalizedDataIntoSqlite(conn, normalized);
+    sqlite = conn;
+    officeMeta = readOfficeMeta(conn);
+    hydrateWorldFromDb(true);
+  } catch (err) {
+    console.error('[DB] SQLite init failed:', err);
+    return res.status(500).json({ error: 'Failed to initialize SQLite database.' });
+  }
+
+  res.status(201).json({
+    ok: true,
+    initialized: true,
+    officeName: officeMeta.name,
+    userCount: 0,
+    updatedAt: officeMeta.updatedAt
+  });
+});
+
+app.post('/api/db/verify-pin', (req, res) => {
+  if (!isDbInitialized()) {
+    return res.status(404).json({ error: 'Office database is not initialized yet.' });
+  }
+  const pin = extractAdminPin(req);
+  if (!verifySecret(pin, officeMeta.adminPinHash)) {
+    return res.status(401).json({ error: 'Incorrect Admin PIN.' });
+  }
+  res.json({
+    ok: true,
+    officeName: officeMeta.name,
+    userCount: getRegisteredUserCount(),
+    updatedAt: officeMeta.updatedAt
+  });
+});
+
+app.get('/api/db/export', (req, res) => {
+  if (!isDbInitialized()) {
+    return res.status(404).json({ error: 'Office database is not initialized yet.' });
+  }
+  const pin = extractAdminPin(req);
+  if (!verifySecret(pin, officeMeta.adminPinHash)) {
+    return res.status(401).json({ error: 'Invalid or missing Admin PIN.' });
+  }
+
+  // Ensure every moving coworker's latest position is persisted before export
+  flushDirtyPositions();
+
+  const format = String(req.query.format || 'sqlite').toLowerCase();
+  const dateStr = new Date().toISOString().slice(0, 10);
+
+  if (format === 'json') {
+    const snapshot = buildJsonBackupSnapshot();
+    const filename = `office-pixel-world-backup-${dateStr}.json`;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    return res.send(JSON.stringify(snapshot, null, 2));
+  }
+
+  if (format !== 'sqlite') {
+    return res.status(400).json({ error: 'Unsupported export format. Use "sqlite" or "json".' });
+  }
+
+  // Compact, WAL-free snapshot via VACUUM INTO (never raw-copy a live WAL DB!)
+  const tempExportPath = path.join(
+    path.dirname(DB_PATH),
+    `.office-export-${Date.now()}-${process.pid}-${crypto.randomBytes(4).toString('hex')}.db`
+  );
+  try {
+    sqlite.prepare('VACUUM INTO ?').run(tempExportPath);
+    const bytes = fs.readFileSync(tempExportPath);
+    const filename = `office-pixel-world-backup-${dateStr}.db`;
+    res.setHeader('Content-Type', 'application/x-sqlite3');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Content-Length', String(bytes.length));
+    return res.send(bytes);
+  } catch (err) {
+    console.error('[DB] SQLite VACUUM INTO export failed:', err);
+    return res.status(500).json({ error: 'Failed to export SQLite backup.' });
+  } finally {
+    try {
+      fs.unlinkSync(tempExportPath);
+    } catch {}
+    removeSqliteSidecars(tempExportPath);
+  }
+});
+
+app.post('/api/db/import', (req, res) => {
+  // Require Admin PIN if DB already exists; allow without PIN during first-time onboarding
+  if (isDbInitialized()) {
+    const pin = extractAdminPin(req);
+    if (!verifySecret(pin, officeMeta.adminPinHash)) {
+      return res.status(401).json({ error: 'Invalid or missing Admin PIN.' });
+    }
+  }
+
+  // Detect binary SQLite .db payload (raw Buffer OR JSON { sqliteBase64 })
+  let sqliteBuffer = null;
+  if (Buffer.isBuffer(req.body)) {
+    sqliteBuffer = req.body;
+  } else if (req.body && typeof req.body === 'object' && typeof req.body.sqliteBase64 === 'string') {
+    try {
+      sqliteBuffer = Buffer.from(req.body.sqliteBase64, 'base64');
+    } catch {
+      return res.status(400).json({ error: 'Invalid base64 SQLite payload.' });
+    }
+  }
+
+  if (sqliteBuffer) {
+    if (sqliteBuffer.length < 100 || !sqliteBuffer.subarray(0, 16).equals(SQLITE_MAGIC)) {
+      return res.status(400).json({ error: 'Uploaded file is not a valid SQLite 3 database.' });
+    }
+
+    fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+    const tmpPath = `${DB_PATH}.import.${Date.now()}.${process.pid}.tmp`;
+    try {
+      fs.writeFileSync(tmpPath, sqliteBuffer);
+      const check = validateTempSqliteFile(tmpPath);
+      if (!check.ok) {
+        try {
+          fs.unlinkSync(tmpPath);
+        } catch {}
+        return res.status(400).json({ error: check.error });
+      }
+
+      // Close live DB, clean old WAL/SHM, atomically swap in validated DB, reopen & hydrate
+      closeSqliteSafely();
+      removeSqliteSidecars(DB_PATH);
+      fs.renameSync(tmpPath, DB_PATH);
+      if (!openSqliteAt(DB_PATH)) {
+        return res.status(500).json({ error: 'Imported database could not be reopened.' });
+      }
+      hydrateWorldFromDb(true);
+    } catch (err) {
+      try {
+        fs.unlinkSync(tmpPath);
+      } catch {}
+      removeSqliteSidecars(tmpPath);
+      console.error('[DB] SQLite import failed:', err);
+      return res.status(500).json({ error: 'Failed to import SQLite database.' });
+    }
+
+    return res.json({
+      ok: true,
+      initialized: true,
+      format: 'sqlite',
+      officeName: officeMeta.name,
+      userCount: getRegisteredUserCount(),
+      updatedAt: officeMeta.updatedAt
+    });
+  }
+
+  // Otherwise handle JSON backup (supports both schemaVersion 2 & legacy schemaVersion 1)
+  const rawPayload =
+    req.body && req.body.backup && typeof req.body.backup === 'object' ? req.body.backup : req.body;
+  const result = validateAndNormalizeJsonBackup(rawPayload);
+  if (!result.ok) {
+    return res.status(400).json({ error: result.error });
+  }
+
+  try {
+    if (!sqlite) {
+      fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+      const conn = new DatabaseSync(DB_PATH);
+      configureSqlitePragmas(conn);
+      createSchema(conn);
+      sqlite = conn;
+    }
+    writeNormalizedDataIntoSqlite(sqlite, result.data);
+    officeMeta = readOfficeMeta(sqlite);
+    hydrateWorldFromDb(true);
+  } catch (err) {
+    console.error('[DB] JSON import into SQLite failed:', err);
+    return res.status(500).json({ error: 'Failed to import JSON backup into SQLite.' });
+  }
+
+  return res.json({
+    ok: true,
+    initialized: true,
+    format: 'json',
+    officeName: officeMeta.name,
+    userCount: getRegisteredUserCount(),
+    updatedAt: officeMeta.updatedAt
+  });
+});
+
+// ---- Coworker Account Auth & Coins Ledger Endpoints ----
+app.post('/api/auth/register', (req, res) => {
+  if (!isDbInitialized()) {
+    return res.status(503).json({
+      error: 'Office database is not initialized yet. Ask the TV host to set up the office first.'
+    });
+  }
+
+  const { username: rawUser, password, avatar: rawAvatar } = req.body || {};
+  const username = normalizeUsername(rawUser);
+  if (!username) {
+    return res.status(400).json({
+      error: 'Username must be 2–20 characters using only letters, numbers, "-" or "_".'
+    });
+  }
+  if (typeof password !== 'string' || password.length < 4 || password.length > 128) {
+    return res.status(400).json({ error: 'Password must be at least 4 characters long.' });
+  }
+
+  const avatar = sanitizeAvatar(rawAvatar, username);
+  const passwordHash = hashSecret(password);
+  const now = Date.now();
+
+  try {
+    // Strictly server-authoritative starter coins (100) + coin_ledger starter_bonus entry
+    const outcome = runInTransaction(sqlite, () => {
+      const exists = sqlite.prepare('SELECT 1 FROM users WHERE username = ?').get(username);
+      if (exists) {
+        return { ok: false, status: 409, error: `Username "${username}" is already registered.` };
+      }
+      sqlite
+        .prepare(`
+          INSERT INTO users (
+            username, password_hash, avatar_json,
+            x, y, dir, state, desk_id,
+            coins, in_office, created_at, last_seen_at
+          ) VALUES (?, ?, ?, NULL, NULL, NULL, NULL, -1, ?, 0, ?, ?)
+        `)
+        .run(username, passwordHash, JSON.stringify(avatar), STARTER_COINS, now, now);
+
+      sqlite
+        .prepare(`
+          INSERT INTO coin_ledger (username, delta, balance_after, reason, ref_id, metadata_json, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?)
+        `)
+        .run(username, STARTER_COINS, STARTER_COINS, 'starter_bonus', null, '{}', now);
+
+      touchOfficeUpdatedAt(sqlite, now);
+      return { ok: true };
+    });
+
+    if (!outcome.ok) {
+      return res.status(outcome.status || 400).json({ error: outcome.error });
+    }
+  } catch (err) {
+    console.error('[DB] Register failed:', err);
+    return res.status(500).json({ error: 'Failed to create account.' });
+  }
+
+  const user = getUserByUsername(username);
+  const token = createSessionToken(username);
+  res.status(201).json({
+    token,
+    user: publicUserProfile(user),
+    officeName: officeMeta.name
+  });
+});
+
+app.post('/api/auth/login', (req, res) => {
+  if (!isDbInitialized()) {
+    return res.status(503).json({
+      error: 'Office database is not initialized yet. Ask the TV host to set up the office first.'
+    });
+  }
+
+  const { username: rawUser, password } = req.body || {};
+  const username = normalizeUsername(rawUser);
+  if (!username || typeof password !== 'string') {
+    return res.status(400).json({ error: 'Please enter a valid username and password.' });
+  }
+
+  const user = getUserByUsername(username);
+  if (!user || !verifySecret(password, user.passwordHash)) {
+    return res.status(401).json({ error: 'Invalid username or password.' });
+  }
+
+  const now = Date.now();
+  sqlite.prepare('UPDATE users SET last_seen_at = ? WHERE username = ?').run(now, username);
+  user.lastSeenAt = now;
+
+  const token = createSessionToken(username);
+  res.json({
+    token,
+    user: publicUserProfile(user),
+    officeName: officeMeta.name
+  });
+});
+
+app.get('/api/auth/me', (req, res) => {
+  if (!isDbInitialized()) {
+    return res.status(503).json({ error: 'Office database is not initialized yet.' });
+  }
+  const token = extractBearerToken(req);
+  const user = verifySessionToken(token);
+  if (!user) {
+    return res.status(401).json({ error: 'Session expired or invalid. Please log in.' });
+  }
+
+  res.json({
+    user: publicUserProfile(user),
+    officeName: officeMeta.name,
+    layout: getActiveLayout()
+  });
+});
+
+app.patch('/api/auth/avatar', (req, res) => {
+  if (!isDbInitialized()) {
+    return res.status(503).json({ error: 'Office database is not initialized yet.' });
+  }
+  const token = extractBearerToken(req);
+  const user = verifySessionToken(token);
+  if (!user) {
+    return res.status(401).json({ error: 'Unauthorized.' });
+  }
+
+  const newAvatar = sanitizeAvatar(req.body && req.body.avatar ? req.body.avatar : req.body, user.username);
+  const now = Date.now();
+
+  runInTransaction(sqlite, () => {
+    sqlite
+      .prepare('UPDATE users SET avatar_json = ?, last_seen_at = ? WHERE username = ?')
+      .run(JSON.stringify(newAvatar), now, user.username);
+    touchOfficeUpdatedAt(sqlite, now);
+  });
+
+  const live = players.get(user.username);
+  if (live) {
+    live.name = newAvatar.name;
+    live.hairStyle = newAvatar.hairStyle;
+    live.hairColor = newAvatar.hairColor;
+    live.shirtColor = newAvatar.shirtColor;
+    live.skinColor = newAvatar.skinColor;
+    live.accessory = newAvatar.accessory;
+  }
+
+  res.json({ user: publicUserProfile(getUserByUsername(user.username)) });
+});
+
+app.get('/api/coins/ledger', (req, res) => {
+  if (!isDbInitialized()) {
+    return res.status(503).json({ error: 'Office database is not initialized yet.' });
+  }
+  const token = extractBearerToken(req);
+  const user = verifySessionToken(token);
+  if (!user) {
+    return res.status(401).json({ error: 'Unauthorized.' });
+  }
+
+  const rawLimit = parseInt(req.query.limit, 10);
+  const limit = Number.isInteger(rawLimit) ? Math.max(1, Math.min(100, rawLimit)) : 30;
+  const rows = sqlite
+    .prepare(
+      'SELECT id, delta, balance_after, reason, ref_id, metadata_json, created_at FROM coin_ledger WHERE username = ? ORDER BY created_at DESC, id DESC LIMIT ?'
+    )
+    .all(user.username, limit);
+
+  res.json({
+    coins: user.coins,
+    transactions: rows.map((r) => {
+      let metadata = {};
+      try {
+        metadata = JSON.parse(r.metadata_json || '{}');
+      } catch {}
+      return {
+        id: Number(r.id),
+        delta: Number(r.delta),
+        balanceAfter: Number(r.balance_after),
+        reason: r.reason,
+        refId: r.ref_id,
+        metadata,
+        createdAt: Number(r.created_at)
+      };
+    })
   });
 });
 
@@ -528,8 +1756,421 @@ function isDeskOccupied(deskId, excludePlayerId) {
   return false;
 }
 
-// Tracks currently connected WebSocket per persistent player ID
+// Tracks currently connected WebSocket per persistent player username
 const playerSockets = new Map();
+
+function persistSinglePlayerPosition(player, inOfficeFlag = null) {
+  if (!isDbInitialized() || !player) return;
+  const now = Date.now();
+  const state = player.state === 'walk' ? 'idle' : player.state;
+  const deskId = state === 'working' && Number.isInteger(player.deskId) ? player.deskId : -1;
+  const x = Math.round(player.x * 10) / 10;
+  const y = Math.round(player.y * 10) / 10;
+
+  try {
+    if (inOfficeFlag === null) {
+      sqlite
+        .prepare(
+          'UPDATE users SET x = ?, y = ?, dir = ?, state = ?, desk_id = ?, last_seen_at = ? WHERE username = ?'
+        )
+        .run(x, y, player.dir, state, deskId, now, player.id);
+    } else {
+      sqlite
+        .prepare(
+          'UPDATE users SET x = ?, y = ?, dir = ?, state = ?, desk_id = ?, in_office = ?, last_seen_at = ? WHERE username = ?'
+        )
+        .run(x, y, player.dir, state, deskId, inOfficeFlag ? 1 : 0, now, player.id);
+    }
+    dirtyPositions.delete(player.id);
+  } catch (err) {
+    console.error('[DB] Failed persisting player position:', err.message);
+  }
+}
+
+function flushDirtyPositions() {
+  if (positionFlushTimer) {
+    clearTimeout(positionFlushTimer);
+    positionFlushTimer = null;
+  }
+  if (!isDbInitialized() || dirtyPositions.size === 0) {
+    dirtyPositions.clear();
+    return;
+  }
+  const names = Array.from(dirtyPositions);
+  dirtyPositions.clear();
+  const now = Date.now();
+
+  try {
+    runInTransaction(sqlite, () => {
+      const stmt = sqlite.prepare(
+        'UPDATE users SET x = ?, y = ?, dir = ?, state = ?, desk_id = ?, last_seen_at = ? WHERE username = ?'
+      );
+      for (const uname of names) {
+        const p = players.get(uname);
+        if (!p) continue;
+        const state = p.state === 'walk' ? 'idle' : p.state;
+        const deskId = state === 'working' && Number.isInteger(p.deskId) ? p.deskId : -1;
+        stmt.run(
+          Math.round(p.x * 10) / 10,
+          Math.round(p.y * 10) / 10,
+          p.dir,
+          state,
+          deskId,
+          now,
+          uname
+        );
+      }
+      touchOfficeUpdatedAt(sqlite, now);
+    });
+  } catch (err) {
+    console.error('[DB] Batched position flush failed:', err.message);
+  }
+}
+
+function syncUserPositionFromPlayer(player, immediate = false) {
+  if (!isDbInitialized() || !player) return;
+  if (immediate) {
+    persistSinglePlayerPosition(player, null);
+    touchOfficeUpdatedAt(sqlite, Date.now());
+    return;
+  }
+  dirtyPositions.add(player.id);
+  if (!positionFlushTimer) {
+    positionFlushTimer = setTimeout(() => {
+      positionFlushTimer = null;
+      flushDirtyPositions();
+    }, 3500);
+    if (typeof positionFlushTimer.unref === 'function') positionFlushTimer.unref();
+  }
+}
+
+function notifyAccountUpdate(username) {
+  const activeWs = playerSockets.get(username);
+  if (!activeWs) return;
+  const user = getUserByUsername(username);
+  if (!user) return;
+  sendJson(activeWs, {
+    type: 'account_update',
+    coins: user.coins,
+    inventory: user.inventory,
+    avatar: user.avatar
+  });
+}
+
+// ---- Transactional Coin & Inventory Primitives (Server-Authoritative) ----
+function adjustUserCoins(
+  username,
+  delta,
+  reason = 'adjustment',
+  { refId = null, metadata = {}, allowNegative = false } = {}
+) {
+  if (!isDbInitialized()) return { ok: false, error: 'Database not initialized' };
+  const uname = normalizeUsername(username);
+  if (!uname) return { ok: false, error: 'Invalid username' };
+  if (!Number.isInteger(delta)) return { ok: false, error: 'Coin delta must be an integer' };
+  const cleanReason = typeof reason === 'string' && reason.trim() ? reason.trim().slice(0, 64) : 'adjustment';
+  const now = Date.now();
+
+  const result = runInTransaction(sqlite, () => {
+    const row = sqlite.prepare('SELECT coins FROM users WHERE username = ?').get(uname);
+    if (!row) return { ok: false, error: 'User not found' };
+    const nextBalance = Number(row.coins) + delta;
+    if (delta < 0 && !allowNegative && nextBalance < 0) {
+      return { ok: false, error: 'Insufficient coins' };
+    }
+
+    sqlite.prepare('UPDATE users SET coins = ?, last_seen_at = ? WHERE username = ?').run(nextBalance, now, uname);
+    const info = sqlite
+      .prepare(`
+        INSERT INTO coin_ledger (username, delta, balance_after, reason, ref_id, metadata_json, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `)
+      .run(
+        uname,
+        delta,
+        nextBalance,
+        cleanReason,
+        refId != null ? String(refId).slice(0, 80) : null,
+        JSON.stringify(metadata || {}),
+        now
+      );
+    touchOfficeUpdatedAt(sqlite, now);
+    return {
+      ok: true,
+      coins: nextBalance,
+      delta,
+      ledgerId: Number(info.lastInsertRowid)
+    };
+  });
+
+  if (result.ok) notifyAccountUpdate(uname);
+  return result;
+}
+
+function transferCoins(fromUsername, toUsername, amount, reason = 'tip') {
+  if (!isDbInitialized()) return { ok: false, error: 'Database not initialized' };
+  const from = normalizeUsername(fromUsername);
+  const to = normalizeUsername(toUsername);
+  if (!from || !to) return { ok: false, error: 'Invalid username' };
+  if (from === to) return { ok: false, error: 'Cannot transfer coins to yourself' };
+  if (!Number.isInteger(amount) || amount <= 0) {
+    return { ok: false, error: 'Transfer amount must be a positive integer' };
+  }
+
+  const baseReason = typeof reason === 'string' && reason.trim() ? reason.trim().slice(0, 48) : 'tip';
+  const sentReason = baseReason === 'tip' ? 'tip_sent' : `${baseReason}_sent`;
+  const recvReason = baseReason === 'tip' ? 'tip_received' : `${baseReason}_received`;
+  const now = Date.now();
+
+  const result = runInTransaction(sqlite, () => {
+    const sender = sqlite.prepare('SELECT coins FROM users WHERE username = ?').get(from);
+    const receiver = sqlite.prepare('SELECT coins FROM users WHERE username = ?').get(to);
+    if (!sender) return { ok: false, error: 'Sender not found' };
+    if (!receiver) return { ok: false, error: 'Recipient not found' };
+
+    const senderBefore = Number(sender.coins);
+    if (senderBefore < amount) {
+      return { ok: false, error: 'Insufficient coins' };
+    }
+
+    const senderAfter = senderBefore - amount;
+    const receiverAfter = Number(receiver.coins) + amount;
+
+    sqlite.prepare('UPDATE users SET coins = ?, last_seen_at = ? WHERE username = ?').run(senderAfter, now, from);
+    sqlite.prepare('UPDATE users SET coins = ?, last_seen_at = ? WHERE username = ?').run(receiverAfter, now, to);
+
+    const insLedger = sqlite.prepare(`
+      INSERT INTO coin_ledger (username, delta, balance_after, reason, ref_id, metadata_json, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `);
+    insLedger.run(from, -amount, senderAfter, sentReason, to, JSON.stringify({ to }), now);
+    insLedger.run(to, amount, receiverAfter, recvReason, from, JSON.stringify({ from }), now);
+
+    touchOfficeUpdatedAt(sqlite, now);
+    return {
+      ok: true,
+      fromCoins: senderAfter,
+      toCoins: receiverAfter,
+      amount
+    };
+  });
+
+  if (result.ok) {
+    notifyAccountUpdate(from);
+    notifyAccountUpdate(to);
+  }
+  return result;
+}
+
+function purchaseInventoryItem(username, { itemId, itemType, price, metadata = {} } = {}) {
+  if (!isDbInitialized()) return { ok: false, error: 'Database not initialized' };
+  const uname = normalizeUsername(username);
+  if (!uname) return { ok: false, error: 'Invalid username' };
+  const cleanItemId = typeof itemId === 'string' && itemId.trim() ? itemId.trim().slice(0, 64) : null;
+  const cleanItemType = typeof itemType === 'string' && itemType.trim() ? itemType.trim().slice(0, 40) : null;
+  if (!cleanItemId || !cleanItemType) {
+    return { ok: false, error: 'itemId and itemType are required' };
+  }
+  if (!Number.isInteger(price) || price < 0) {
+    return { ok: false, error: 'Item price must be a non-negative integer' };
+  }
+
+  const now = Date.now();
+  const result = runInTransaction(sqlite, () => {
+    const userRow = sqlite.prepare('SELECT coins FROM users WHERE username = ?').get(uname);
+    if (!userRow) return { ok: false, error: 'User not found' };
+
+    const owned = sqlite
+      .prepare('SELECT id FROM user_inventory WHERE username = ? AND item_id = ?')
+      .get(uname, cleanItemId);
+    if (owned) return { ok: false, error: 'Item already owned' };
+
+    const currentCoins = Number(userRow.coins);
+    if (currentCoins < price) {
+      return { ok: false, error: 'Insufficient coins' };
+    }
+
+    const nextBalance = currentCoins - price;
+    sqlite.prepare('UPDATE users SET coins = ?, last_seen_at = ? WHERE username = ?').run(nextBalance, now, uname);
+    sqlite
+      .prepare(`
+        INSERT INTO user_inventory (username, item_id, item_type, equipped, metadata_json, acquired_at)
+        VALUES (?, ?, ?, 0, ?, ?)
+      `)
+      .run(uname, cleanItemId, cleanItemType, JSON.stringify(metadata || {}), now);
+
+    sqlite
+      .prepare(`
+        INSERT INTO coin_ledger (username, delta, balance_after, reason, ref_id, metadata_json, created_at)
+        VALUES (?, ?, ?, 'shop_purchase', ?, ?, ?)
+      `)
+      .run(
+        uname,
+        -price,
+        nextBalance,
+        cleanItemId,
+        JSON.stringify({ itemType: cleanItemType, ...metadata }),
+        now
+      );
+
+    touchOfficeUpdatedAt(sqlite, now);
+    return {
+      ok: true,
+      coins: nextBalance,
+      item: {
+        itemId: cleanItemId,
+        itemType: cleanItemType,
+        equipped: false,
+        metadata: metadata || {},
+        acquiredAt: now
+      }
+    };
+  });
+
+  if (result.ok) notifyAccountUpdate(uname);
+  return result;
+}
+
+function hydrateWorldFromDb(shouldBroadcast = false) {
+  if (!isDbInitialized()) return;
+  const layout = getActiveLayout();
+  DESKS =
+    Array.isArray(layout.desks) && layout.desks.length > 0
+      ? layout.desks.map((d) => ({ ...d }))
+      : createDefaultDesks();
+
+  // Detach existing socket bindings cleanly before rebuilding live players
+  for (const sock of playerSockets.values()) {
+    sock.playerId = null;
+  }
+  playerSockets.clear();
+  players.clear();
+  dirtyPositions.clear();
+  planes.length = 0;
+
+  const now = Date.now();
+  const rows = sqlite.prepare('SELECT * FROM users WHERE in_office = 1 ORDER BY last_seen_at ASC').all();
+  for (const row of rows) {
+    const user = rowToUserRecord(row);
+    if (!user || !user.position) continue;
+    const pos = sanitizePosition(user.position, DESKS);
+    if (!pos) continue;
+    let state = pos.state;
+    let deskId = pos.deskId;
+    if (state === 'working' && isDeskOccupied(deskId, user.username)) {
+      state = 'idle';
+      deskId = -1;
+    }
+    players.set(user.username, {
+      id: user.username,
+      username: user.username,
+      name: user.avatar.name,
+      hairStyle: user.avatar.hairStyle,
+      hairColor: user.avatar.hairColor,
+      shirtColor: user.avatar.shirtColor,
+      skinColor: user.avatar.skinColor,
+      accessory: user.avatar.accessory,
+      x: pos.x,
+      y: pos.y,
+      dir: pos.dir,
+      state,
+      deskId,
+      connected: false,
+      lastSeenAt: user.lastSeenAt || now,
+      chat: null,
+      emote: null
+    });
+  }
+
+  if (shouldBroadcast) {
+    broadcast({
+      type: 'db_reloaded',
+      initialized: true,
+      officeName: officeMeta.name,
+      userCount: getRegisteredUserCount(),
+      updatedAt: officeMeta.updatedAt,
+      layout: getActiveLayout(),
+      state: serializeState(now)
+    });
+  }
+}
+
+function loadDbFromDisk(options = {}) {
+  const silent = Boolean(options && options.silent);
+  if (fs.existsSync(DB_PATH)) {
+    try {
+      if (!openSqliteAt(DB_PATH)) {
+        const msg = `Existing SQLite DB at ${DB_PATH} is missing valid office_meta.`;
+        if (!silent) console.error(`[DB] ${msg}`);
+        closeSqliteSafely();
+        return { status: 'error', error: msg };
+      }
+      hydrateWorldFromDb(false);
+      const accountCount = getRegisteredUserCount();
+      const inOfficeCount = players.size;
+      if (!silent) {
+        console.log(
+          `[DB] Loaded SQLite "${officeMeta.name}" (${accountCount} accounts, ${inOfficeCount} in office) from ${DB_PATH}`
+        );
+      }
+      return {
+        status: 'loaded',
+        officeName: officeMeta.name,
+        accountCount,
+        inOfficeCount
+      };
+    } catch (err) {
+      if (!silent) console.error(`[DB] Failed to open SQLite DB ${DB_PATH}:`, err.message);
+      closeSqliteSafely();
+      return { status: 'error', error: err.message };
+    }
+  }
+
+  // Auto-migrate legacy ./data/office-db.json if present alongside DB_PATH
+  const legacyJsonPath = path.join(path.dirname(DB_PATH), 'office-db.json');
+  if (fs.existsSync(legacyJsonPath)) {
+    try {
+      const rawText = fs.readFileSync(legacyJsonPath, 'utf8');
+      const parsed = JSON.parse(rawText);
+      const validated = validateAndNormalizeJsonBackup(parsed);
+      if (validated.ok) {
+        fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+        const conn = new DatabaseSync(DB_PATH);
+        configureSqlitePragmas(conn);
+        createSchema(conn);
+        writeNormalizedDataIntoSqlite(conn, validated.data);
+        sqlite = conn;
+        officeMeta = readOfficeMeta(conn);
+        hydrateWorldFromDb(false);
+
+        const migratedPath = `${legacyJsonPath}.migrated`;
+        fs.renameSync(legacyJsonPath, migratedPath);
+        const accountCount = getRegisteredUserCount();
+        if (!silent) {
+          console.log(
+            `[DB] Auto-migrated legacy ${legacyJsonPath} -> ${DB_PATH} (${accountCount} accounts) and renamed legacy file to ${path.basename(migratedPath)}`
+          );
+        }
+        return {
+          status: 'migrated',
+          officeName: officeMeta.name,
+          accountCount,
+          inOfficeCount: players.size
+        };
+      } else {
+        if (!silent) console.error(`[DB] Legacy JSON at ${legacyJsonPath} failed validation: ${validated.error}`);
+      }
+    } catch (err) {
+      if (!silent) console.error(`[DB] Failed migrating legacy ${legacyJsonPath}:`, err.message);
+      closeSqliteSafely();
+    }
+  }
+
+  if (!silent) {
+    console.log(`[DB] No SQLite database found at ${DB_PATH} — awaiting onboarding setup at /`);
+  }
+  return { status: 'awaiting_onboarding' };
+}
 
 function serializeState(now) {
   let meetingCount = 0;
@@ -637,10 +2278,14 @@ wss.on('connection', (ws) => {
     ws.isAlive = true;
   });
 
-  // Immediately deliver recent ticker & current snapshot
+  // Immediately deliver recent ticker, layout, office status & current snapshot
   sendJson(ws, {
     type: 'init',
     joinUrl: JOIN_URL,
+    initialized: isDbInitialized(),
+    officeName: officeMeta ? officeMeta.name : 'Office Pixel World',
+    userCount: getRegisteredUserCount(),
+    layout: getActiveLayout(),
     recentEvents: recentEvents.filter((e) => !e.silent),
     state: serializeState(Date.now())
   });
@@ -667,19 +2312,45 @@ wss.on('connection', (ws) => {
     }
 
     if (msg.type === 'join') {
-      const requestedId = sanitizeClientId(msg.clientId);
-      const id =
-        ws.playerId && players.has(ws.playerId)
-          ? ws.playerId
-          : requestedId || `p_${nextPlayerSeq++}`;
-      const existing = players.get(id);
-      const wasExisting = !!existing;
-      const wasDisconnected = wasExisting && existing.connected === false;
+      if (!isDbInitialized()) {
+        sendJson(ws, {
+          type: 'auth_error',
+          code: 'DB_UNINITIALIZED',
+          error: 'Office is not initialized yet. Ask the TV host to set up the office first.'
+        });
+        return;
+      }
 
-      // Transfer socket ownership cleanly if reconnecting from a new tab/browser session
+      const user = verifySessionToken(msg.token);
+      if (!user) {
+        sendJson(ws, {
+          type: 'auth_error',
+          code: 'UNAUTHORIZED',
+          error: 'Please log in with your coworker account to enter the office.'
+        });
+        return;
+      }
+
+      const id = user.username;
+      const existingLive = players.get(id);
+      const wasInOffice = !!existingLive;
+      const wasDisconnected = wasInOffice && existingLive.connected === false;
+
+      // Update avatar if explicitly sent by client (ignoring any client-sent coins/inventory)
+      let avatarChanged = false;
+      if (msg.avatar && typeof msg.avatar === 'object') {
+        user.avatar = sanitizeAvatar(msg.avatar, user.username);
+        avatarChanged = true;
+      }
+
+      // Transfer socket ownership cleanly when logging in from another device/tab
       const prevWs = playerSockets.get(id);
       if (prevWs && prevWs !== ws) {
         prevWs.playerId = null;
+        sendJson(prevWs, {
+          type: 'session_taken',
+          message: 'Your account connected from another device or tab.'
+        });
       }
 
       let x;
@@ -687,56 +2358,45 @@ wss.on('connection', (ws) => {
       let dir;
       let state;
       let deskId;
-      let resumedFromLocal = false;
+      let resumed = false;
 
-      if (existing) {
-        // Always continue at the exact place where they stayed in the office
-        x = existing.x;
-        y = existing.y;
-        dir = existing.dir;
-        state = existing.state;
-        deskId = existing.deskId;
-      } else if (
-        msg.resumePos &&
-        Number.isFinite(msg.resumePos.x) &&
-        Number.isFinite(msg.resumePos.y)
-      ) {
-        // Fallback if server restarted while they were away: restore saved spot
-        x = Math.max(40, Math.min(WORLD_W - 40, msg.resumePos.x));
-        y = Math.max(100, Math.min(WORLD_H - 40, msg.resumePos.y));
-        dir = VALID_DIRS.has(msg.resumePos.dir) ? msg.resumePos.dir : 'down';
-        let savedState = VALID_STATES.has(msg.resumePos.state) ? msg.resumePos.state : 'idle';
-        if (savedState === 'walk') savedState = 'idle';
-        let savedDeskId = Number.isInteger(msg.resumePos.deskId) ? msg.resumePos.deskId : -1;
-        if (savedState === 'working' && isDeskOccupied(savedDeskId, id)) {
-          savedState = 'idle';
-          savedDeskId = -1;
+      if (existingLive) {
+        x = existingLive.x;
+        y = existingLive.y;
+        dir = existingLive.dir;
+        state = existingLive.state;
+        deskId = existingLive.deskId;
+        resumed = true;
+      } else if (user.position) {
+        const saved = sanitizePosition(user.position, DESKS);
+        x = saved.x;
+        y = saved.y;
+        dir = saved.dir;
+        state = saved.state;
+        deskId = saved.deskId;
+        if (state === 'working' && isDeskOccupied(deskId, id)) {
+          state = 'idle';
+          deskId = -1;
         }
-        state = savedState;
-        deskId = savedDeskId;
-        resumedFromLocal = true;
+        resumed = true;
       } else {
-        x =
-          Number.isFinite(msg.x) && msg.x >= 40 && msg.x <= WORLD_W - 40
-            ? msg.x
-            : 168 + (Math.random() - 0.5) * 34;
-        y =
-          Number.isFinite(msg.y) && msg.y >= 100 && msg.y <= WORLD_H - 40
-            ? msg.y
-            : 440 + (Math.random() - 0.5) * 44;
-        dir = VALID_DIRS.has(msg.dir) ? msg.dir : 'right';
-        state = VALID_STATES.has(msg.state) ? msg.state : 'idle';
-        deskId = Number.isInteger(msg.deskId) ? msg.deskId : -1;
+        x = 168 + (Math.random() - 0.5) * 34;
+        y = 440 + (Math.random() - 0.5) * 44;
+        dir = 'right';
+        state = 'idle';
+        deskId = -1;
+        resumed = false;
       }
 
       const player = {
         id,
-        name: sanitizeName(msg.name),
-        hairStyle: VALID_HAIR_STYLES.has(msg.hairStyle) ? msg.hairStyle : 'short',
-        hairColor: sanitizeColor(msg.hairColor, '#2b1d14'),
-        shirtColor: sanitizeColor(msg.shirtColor, '#3b7dd8'),
-        skinColor: sanitizeColor(msg.skinColor, '#f4c7a1'),
-        accessory: VALID_ACCESSORIES.has(msg.accessory) ? msg.accessory : 'none',
+        username: id,
+        name: user.avatar.name,
+        hairStyle: user.avatar.hairStyle,
+        hairColor: user.avatar.hairColor,
+        shirtColor: user.avatar.shirtColor,
+        skinColor: user.avatar.skinColor,
+        accessory: user.avatar.accessory,
         x,
         y,
         dir,
@@ -744,26 +2404,77 @@ wss.on('connection', (ws) => {
         deskId,
         connected: true,
         lastSeenAt: now,
-        chat: existing ? existing.chat : null,
-        emote: existing ? existing.emote : null
+        chat: existingLive ? existingLive.chat : null,
+        emote: existingLive ? existingLive.emote : null
       };
 
       players.set(id, player);
       playerSockets.set(id, ws);
       ws.playerId = id;
 
+      // Persist join state & avatar immediately in SQLite
+      try {
+        runInTransaction(sqlite, () => {
+          const settledState = state === 'walk' ? 'idle' : state;
+          const persistedDesk = settledState === 'working' ? deskId : -1;
+          if (avatarChanged) {
+            sqlite
+              .prepare(`
+                UPDATE users
+                SET avatar_json = ?, x = ?, y = ?, dir = ?, state = ?, desk_id = ?, in_office = 1, last_seen_at = ?
+                WHERE username = ?
+              `)
+              .run(
+                JSON.stringify(user.avatar),
+                Math.round(x * 10) / 10,
+                Math.round(y * 10) / 10,
+                dir,
+                settledState,
+                persistedDesk,
+                now,
+                id
+              );
+          } else {
+            sqlite
+              .prepare(`
+                UPDATE users
+                SET x = ?, y = ?, dir = ?, state = ?, desk_id = ?, in_office = 1, last_seen_at = ?
+                WHERE username = ?
+              `)
+              .run(
+                Math.round(x * 10) / 10,
+                Math.round(y * 10) / 10,
+                dir,
+                settledState,
+                persistedDesk,
+                now,
+                id
+              );
+          }
+          touchOfficeUpdatedAt(sqlite, now);
+        });
+        dirtyPositions.delete(id);
+      } catch (err) {
+        console.error('[DB] Join persistence failed:', err.message);
+      }
+
       sendJson(ws, {
         type: 'welcome',
         id,
+        username: id,
         player,
-        resumed: wasExisting || resumedFromLocal,
+        coins: user.coins,
+        inventory: [...(user.inventory || [])],
+        resumed,
+        officeName: officeMeta.name,
+        layout: getActiveLayout(),
         joinUrl: JOIN_URL
       });
 
-      if (!wasExisting && !resumedFromLocal && !msg.silentRejoin) {
+      if (!resumed && !msg.silentRejoin) {
         elevatorOpenUntil = now + 2600;
         pushEvent('join', `${player.name} arrived on the elevator!`, { playerId: id });
-      } else if ((wasDisconnected || resumedFromLocal) && !msg.silentRejoin) {
+      } else if ((wasDisconnected || !wasInOffice) && !msg.silentRejoin) {
         pushEvent('rejoin', `${player.name} is back in the office!`, { playerId: id });
       }
       return;
@@ -771,21 +2482,50 @@ wss.on('connection', (ws) => {
 
     if (msg.type === 'leave') {
       if (ws.playerId && players.has(ws.playerId)) {
-        const leaving = players.get(ws.playerId);
-        players.delete(ws.playerId);
-        if (playerSockets.get(ws.playerId) === ws) {
-          playerSockets.delete(ws.playerId);
+        const id = ws.playerId;
+        const leaving = players.get(id);
+        persistSinglePlayerPosition(leaving, false);
+        touchOfficeUpdatedAt(sqlite, now);
+        players.delete(id);
+        if (playerSockets.get(id) === ws) {
+          playerSockets.delete(id);
         }
         ws.playerId = null;
-        pushEvent('leave', `${leaving.name} left the office.`);
+        pushEvent('leave', `${leaving.name} clocked out of the office.`);
         sendJson(ws, { type: 'left' });
       }
       return;
     }
 
-    // All subsequent commands require a joined player
+    // All subsequent commands require an authenticated, joined coworker
     const player = ws.playerId ? players.get(ws.playerId) : null;
     if (!player) return;
+
+    if (msg.type === 'update_avatar') {
+      if (!isDbInitialized()) return;
+      const newAvatar = sanitizeAvatar(msg.avatar || msg, player.id);
+
+      player.name = newAvatar.name;
+      player.hairStyle = newAvatar.hairStyle;
+      player.hairColor = newAvatar.hairColor;
+      player.shirtColor = newAvatar.shirtColor;
+      player.skinColor = newAvatar.skinColor;
+      player.accessory = newAvatar.accessory;
+
+      try {
+        runInTransaction(sqlite, () => {
+          sqlite
+            .prepare('UPDATE users SET avatar_json = ?, last_seen_at = ? WHERE username = ?')
+            .run(JSON.stringify(newAvatar), now, player.id);
+          touchOfficeUpdatedAt(sqlite, now);
+        });
+      } catch (err) {
+        console.error('[DB] Avatar update failed:', err.message);
+      }
+
+      notifyAccountUpdate(player.id);
+      return;
+    }
 
     if (msg.type === 'move') {
       if (Number.isFinite(msg.x)) {
@@ -796,7 +2536,11 @@ wss.on('connection', (ws) => {
       }
       if (VALID_DIRS.has(msg.dir)) player.dir = msg.dir;
       if (VALID_STATES.has(msg.state)) player.state = msg.state;
-      player.deskId = Number.isInteger(msg.deskId) ? msg.deskId : -1;
+      player.deskId =
+        player.state === 'working' && Number.isInteger(msg.deskId) && msg.deskId >= 0 && msg.deskId < DESKS.length
+          ? msg.deskId
+          : -1;
+      syncUserPositionFromPlayer(player, false);
       return;
     }
 
@@ -907,17 +2651,17 @@ wss.on('connection', (ws) => {
   });
 
   ws.on('close', () => {
-    // Keep the coworker's pixel avatar right where they left it on TV mode!
+    // Keep the coworker's pixel avatar right where they left it on TV mode & persist immediately
     if (ws.playerId && players.has(ws.playerId)) {
       if (playerSockets.get(ws.playerId) === ws) {
         playerSockets.delete(ws.playerId);
         const p = players.get(ws.playerId);
         p.connected = false;
         p.lastSeenAt = Date.now();
-        // If they closed the browser mid-stride, settle cleanly to idle at their spot
         if (p.state === 'walk') {
           p.state = 'idle';
         }
+        persistSinglePlayerPosition(p, true);
       }
     }
   });
@@ -934,6 +2678,7 @@ const heartbeatInterval = setInterval(() => {
     ws.ping();
   }
 }, 15000);
+if (typeof heartbeatInterval.unref === 'function') heartbeatInterval.unref();
 
 // 20Hz Simulation & World State Broadcast Loop
 let lastTick = Date.now();
@@ -951,19 +2696,60 @@ const simInterval = setInterval(() => {
     broadcast(serializeState(now));
   }
 }, TICK_MS);
+if (typeof simInterval.unref === 'function') simInterval.unref();
 
 wss.on('close', () => {
   clearInterval(heartbeatInterval);
   clearInterval(simInterval);
 });
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log('');
-  console.log('===============================================');
-  console.log('   🏢 Office Pixel World is running!');
-  console.log(`   🖥️  Coworker Client : ${JOIN_URL}/`);
-  console.log(`   📺 Macro TV Display : ${JOIN_URL}/tv`);
-  console.log(`   ⚙️  Localhost       : http://localhost:${PORT}`);
-  console.log('===============================================');
-  console.log('');
-});
+// Load persistent SQLite database (or auto-migrate legacy office-db.json)
+const startupDbInfo = loadDbFromDisk({ silent: require.main === module });
+
+// Graceful shutdown: flush positions, WAL checkpoint TRUNCATE, and close SQLite cleanly
+function gracefulShutdown(signal) {
+  console.log(`\n[Server] Received ${signal}, flushing SQLite database...`);
+  try {
+    flushDirtyPositions();
+    closeSqliteSafely();
+  } catch (err) {
+    console.error('[DB] Shutdown flush failed:', err.message);
+  }
+  clearInterval(heartbeatInterval);
+  clearInterval(simInterval);
+  wss.close(() => {
+    server.close(() => process.exit(0));
+  });
+  setTimeout(() => process.exit(0), 2000).unref();
+}
+
+if (require.main === module) {
+  process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+  process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+
+  server.listen(PORT, '0.0.0.0', () => {
+    const { showStartupDashboard } = require('./banner');
+    showStartupDashboard({
+      port: PORT,
+      baseUrl: BASE_URL,
+      joinUrl: JOIN_URL,
+      dbPath: DB_PATH,
+      dbInfo: startupDbInfo
+    });
+  });
+}
+
+module.exports = {
+  app,
+  server,
+  wss,
+  DB_PATH,
+  loadDbFromDisk,
+  closeSqliteSafely,
+  flushDirtyPositions,
+  adjustUserCoins,
+  transferCoins,
+  purchaseInventoryItem,
+  getUserByUsername,
+  getUserInventory
+};
