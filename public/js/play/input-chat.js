@@ -73,12 +73,15 @@ export function initInputAndChat(ctx) {
     if (e.key === "Escape") {
       dom.planePicker.classList.remove("open");
       if (typeof actions.closeSocialPopovers === "function") actions.closeSocialPopovers();
+      if (typeof actions.closeMobileMenu === "function") actions.closeMobileMenu();
+      setChatOpen(false);
       if (document.activeElement === dom.chatInput) dom.chatInput.blur();
       return;
     }
 
     if (e.key === "Enter" && !isTextInputFocused()) {
       e.preventDefault();
+      setChatOpen(true);
       dom.chatInput.focus();
       return;
     }
@@ -102,47 +105,130 @@ export function initInputAndChat(ctx) {
 
   window.addEventListener("blur", () => {
     state.keys.up = state.keys.down = state.keys.left = state.keys.right = false;
-    state.dpadKeys.up = state.dpadKeys.down = state.dpadKeys.left = state.dpadKeys.right = false;
+    resetJoystick();
   });
 
-  // Responsive Touch D-Pad
-  const dpadBtns = Array.from(dom.dpadEl.querySelectorAll(".dpad-btn"));
-
-  function clearDpad() {
-    state.dpadKeys.up = state.dpadKeys.down = state.dpadKeys.left = state.dpadKeys.right = false;
-    dpadBtns.forEach((b) => b.classList.remove("pressed"));
+  // ---- Mobile Keyboard VisualViewport Anchoring & Collapsible Chat ----
+  function syncKeyboardInset() {
+    if (!window.visualViewport) {
+      document.documentElement.style.setProperty("--kb-offset", "0px");
+      return;
+    }
+    const vv = window.visualViewport;
+    const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    document.documentElement.style.setProperty("--kb-offset", `${kb}px`);
   }
 
-  function updateDpadFromPoint(clientX, clientY) {
-    const rect = dom.dpadEl.getBoundingClientRect();
-    const dx = clientX - (rect.left + rect.width / 2);
-    const dy = clientY - (rect.top + rect.height / 2);
-    clearDpad();
-    if (Math.hypot(dx, dy) < 12) return;
-    const dead = 14;
-    if (dy < -dead) state.dpadKeys.up = true;
-    if (dy > dead) state.dpadKeys.down = true;
-    if (dx < -dead) state.dpadKeys.left = true;
-    if (dx > dead) state.dpadKeys.right = true;
-    dpadBtns.forEach((b) => {
-      if (state.dpadKeys[b.dataset.dir]) b.classList.add("pressed");
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncKeyboardInset);
+    window.visualViewport.addEventListener("scroll", syncKeyboardInset);
+    syncKeyboardInset();
+  }
+
+  function setChatOpen(open) {
+    const next = Boolean(open);
+    state.chatOpen = next;
+    document.body.classList.toggle("chat-open", next);
+    if (dom.chatToggleBtn) {
+      dom.chatToggleBtn.setAttribute("aria-expanded", next ? "true" : "false");
+    }
+    if (next) {
+      dom.planePicker.classList.remove("open");
+      if (typeof actions.closeSocialPopovers === "function") actions.closeSocialPopovers();
+      if (typeof actions.closeMobileMenu === "function") actions.closeMobileMenu();
+      resetJoystick();
+      setTimeout(() => {
+        if (dom.chatInput) dom.chatInput.focus();
+        syncKeyboardInset();
+      }, 20);
+    } else if (document.activeElement === dom.chatInput) {
+      dom.chatInput.blur();
+    }
+  }
+
+  if (dom.chatToggleBtn) {
+    dom.chatToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!state.hasJoined) return;
+      setChatOpen(true);
     });
   }
 
-  dom.dpadEl.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    dom.dpadEl.setPointerCapture(e.pointerId);
-    updateDpadFromPoint(e.clientX, e.clientY);
-  });
-  dom.dpadEl.addEventListener("pointermove", (e) => {
-    if (e.buttons === 0 && e.pointerType === "mouse") return;
-    e.preventDefault();
-    updateDpadFromPoint(e.clientX, e.clientY);
-  });
-  dom.dpadEl.addEventListener("pointerup", clearDpad);
-  dom.dpadEl.addEventListener("pointercancel", clearDpad);
+  if (dom.chatCloseBtn) {
+    dom.chatCloseBtn.addEventListener("click", () => setChatOpen(false));
+  }
 
-  // Canvas pointer interaction (Build Mode Drag & Place OR A* Click-to-Walk)
+  // ---- Smooth 360° Analog Virtual Joystick ----
+  let joystickPointerId = null;
+
+  function resetJoystick() {
+    joystickPointerId = null;
+    state.joystickVec = { x: 0, y: 0 };
+    if (dom.joystickBase) dom.joystickBase.classList.remove("active");
+    if (dom.joystickKnob) dom.joystickKnob.style.transform = "translate3d(0, 0, 0)";
+  }
+
+  function updateJoystickFromPoint(clientX, clientY) {
+    if (!dom.joystickBase || !dom.joystickKnob) return;
+    const rect = dom.joystickBase.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = clientX - cx;
+    const dy = clientY - cy;
+    const maxR = Math.max(24, rect.width * 0.36);
+    const dist = Math.hypot(dx, dy);
+    const clampedDist = Math.min(dist, maxR);
+    const nx = dist > 0.001 ? dx / dist : 0;
+    const ny = dist > 0.001 ? dy / dist : 0;
+
+    dom.joystickKnob.style.transform = `translate3d(${(nx * clampedDist).toFixed(1)}px, ${(ny * clampedDist).toFixed(1)}px, 0)`;
+
+    const ratio = clampedDist / maxR;
+    const deadzone = 0.14;
+    if (ratio < deadzone) {
+      state.joystickVec = { x: 0, y: 0 };
+      return;
+    }
+    const strength = Math.min(1, (ratio - deadzone) / (1 - deadzone));
+    state.joystickVec = { x: nx * strength, y: ny * strength };
+  }
+
+  if (dom.joystickBase) {
+    dom.joystickBase.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (joystickPointerId !== null) return;
+      joystickPointerId = e.pointerId;
+      try {
+        dom.joystickBase.setPointerCapture(e.pointerId);
+      } catch {}
+      dom.joystickBase.classList.add("active");
+      updateJoystickFromPoint(e.clientX, e.clientY);
+    });
+    dom.joystickBase.addEventListener("pointermove", (e) => {
+      if (e.pointerId !== joystickPointerId) return;
+      e.preventDefault();
+      updateJoystickFromPoint(e.clientX, e.clientY);
+    });
+    dom.joystickBase.addEventListener("pointerup", (e) => {
+      if (e.pointerId !== joystickPointerId) return;
+      resetJoystick();
+    });
+    dom.joystickBase.addEventListener("pointercancel", (e) => {
+      if (e.pointerId !== joystickPointerId) return;
+      resetJoystick();
+    });
+  }
+
+  // ---- Canvas Pointer Interaction (Build Mode Drag/Pan/Pinch-Zoom OR A* Tap-to-Walk) ----
+  const buildPointers = new Map();
+  let pinchState = null;
+  let panState = null;
+
+  function getTwoPointers() {
+    const pts = [...buildPointers.values()];
+    return pts.length >= 2 ? [pts[0], pts[1]] : null;
+  }
+
   dom.canvas.addEventListener("pointerdown", async (e) => {
     if (
       !state.hasJoined ||
@@ -156,19 +242,36 @@ export function initInputAndChat(ctx) {
     if (e.button !== 0 && e.pointerType === "mouse") return;
     dom.planePicker.classList.remove("open");
     if (typeof actions.closeSocialPopovers === "function") actions.closeSocialPopovers();
-    if (document.activeElement === dom.chatInput) dom.chatInput.blur();
-
-    const worldPt = renderer.screenToWorld(e.clientX, e.clientY);
-    if (
-      worldPt.x < 24 ||
-      worldPt.x > OfficeWorld.WORLD_W - 24 ||
-      worldPt.y < 92 ||
-      worldPt.y > OfficeWorld.WORLD_H - 24
-    ) {
+    if (typeof actions.closeMobileMenu === "function") actions.closeMobileMenu();
+    if (state.chatOpen) {
+      setChatOpen(false);
       return;
     }
+    if (document.activeElement === dom.chatInput) dom.chatInput.blur();
 
     if (state.buildMode) {
+      buildPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (buildPointers.size >= 2) {
+        // Begin 2-finger pinch-to-zoom + pan
+        state.dragState = null;
+        state.buildHoverGhost = null;
+        panState = null;
+        document.body.classList.remove("dragging-item");
+        actions.syncBuildOverlay();
+        const [p1, p2] = getTwoPointers();
+        pinchState = {
+          startDist: Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y)),
+          startZoom: state.buildCamera.zoom,
+          lastMidX: (p1.x + p2.x) / 2,
+          lastMidY: (p1.y + p2.y) / 2,
+        };
+        try {
+          dom.canvas.setPointerCapture(e.pointerId);
+        } catch {}
+        return;
+      }
+
+      const worldPt = renderer.screenToWorld(e.clientX, e.clientY);
       if (state.buildTool === "select") {
         const hit = OfficeWorld.hitTestLayout(worldPt.x, worldPt.y);
         if (hit) {
@@ -189,12 +292,31 @@ export function initInputAndChat(ctx) {
           try {
             dom.canvas.setPointerCapture(e.pointerId);
           } catch {}
+          actions.renderBuildInspector();
+          actions.syncBuildOverlay();
         } else {
-          state.selectedItem = null;
-          state.dragState = null;
+          // One-finger pan on empty floor (or tap to deselect if not dragged)
+          panState = {
+            pointerId: e.pointerId,
+            startClientX: e.clientX,
+            startClientY: e.clientY,
+            lastClientX: e.clientX,
+            lastClientY: e.clientY,
+            moved: false,
+          };
+          try {
+            dom.canvas.setPointerCapture(e.pointerId);
+          } catch {}
         }
-        actions.renderBuildInspector();
-        actions.syncBuildOverlay();
+        return;
+      }
+
+      if (
+        worldPt.x < 24 ||
+        worldPt.x > OfficeWorld.WORLD_W - 24 ||
+        worldPt.y < 92 ||
+        worldPt.y > OfficeWorld.WORLD_H - 24
+      ) {
         return;
       }
 
@@ -276,6 +398,16 @@ export function initInputAndChat(ctx) {
       return;
     }
 
+    const worldPt = renderer.screenToWorld(e.clientX, e.clientY);
+    if (
+      worldPt.x < 24 ||
+      worldPt.x > OfficeWorld.WORLD_W - 24 ||
+      worldPt.y < 92 ||
+      worldPt.y > OfficeWorld.WORLD_H - 24
+    ) {
+      return;
+    }
+
     if (state.localPlayer.state === "working") {
       state.ignoreDeskId = state.localPlayer.deskId;
       state.ignoreDeskUntil = performance.now() + 600;
@@ -293,6 +425,42 @@ export function initInputAndChat(ctx) {
 
   dom.canvas.addEventListener("pointermove", (e) => {
     if (!state.buildMode) return;
+    if (buildPointers.has(e.pointerId)) {
+      buildPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+
+    if (buildPointers.size >= 2 && pinchState) {
+      const [p1, p2] = getTwoPointers();
+      const curDist = Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+      const midX = (p1.x + p2.x) / 2;
+      const midY = (p1.y + p2.y) / 2;
+      const prevW = renderer.screenToWorld(pinchState.lastMidX, pinchState.lastMidY);
+      const curW = renderer.screenToWorld(midX, midY);
+      state.buildCamera.zoom = pinchState.startZoom * (curDist / pinchState.startDist);
+      state.buildCamera.x -= curW.x - prevW.x;
+      state.buildCamera.y -= curW.y - prevW.y;
+      pinchState.lastMidX = midX;
+      pinchState.lastMidY = midY;
+      actions.clampBuildCamera();
+      return;
+    }
+
+    if (panState && panState.pointerId === e.pointerId) {
+      if (!panState.moved && Math.hypot(e.clientX - panState.startClientX, e.clientY - panState.startClientY) > 6) {
+        panState.moved = true;
+      }
+      if (panState.moved) {
+        const prevW = renderer.screenToWorld(panState.lastClientX, panState.lastClientY);
+        const curW = renderer.screenToWorld(e.clientX, e.clientY);
+        state.buildCamera.x -= curW.x - prevW.x;
+        state.buildCamera.y -= curW.y - prevW.y;
+        panState.lastClientX = e.clientX;
+        panState.lastClientY = e.clientY;
+        actions.clampBuildCamera();
+      }
+      return;
+    }
+
     const worldPt = renderer.screenToWorld(e.clientX, e.clientY);
     if (state.dragState) {
       const sx = snap20(worldPt.x - state.dragState.offsetX);
@@ -322,7 +490,28 @@ export function initInputAndChat(ctx) {
     }
   });
 
-  async function finishBuildDrag(e) {
+  async function finishBuildPointer(e) {
+    if (e && e.pointerId !== undefined) {
+      buildPointers.delete(e.pointerId);
+    }
+    if (buildPointers.size < 2) {
+      pinchState = null;
+    }
+
+    if (panState && e && panState.pointerId === e.pointerId) {
+      const wasMoved = panState.moved;
+      panState = null;
+      try {
+        dom.canvas.releasePointerCapture(e.pointerId);
+      } catch {}
+      if (!wasMoved && state.buildMode && state.buildTool === "select") {
+        state.selectedItem = null;
+        actions.renderBuildInspector();
+        actions.syncBuildOverlay();
+      }
+      return;
+    }
+
     if (!state.dragState) return;
     const d = state.dragState;
     state.dragState = null;
@@ -343,8 +532,17 @@ export function initInputAndChat(ctx) {
     }
   }
 
-  dom.canvas.addEventListener("pointerup", finishBuildDrag);
-  dom.canvas.addEventListener("pointercancel", finishBuildDrag);
+  dom.canvas.addEventListener("pointerup", finishBuildPointer);
+  dom.canvas.addEventListener("pointercancel", finishBuildPointer);
+  dom.canvas.addEventListener(
+    "wheel",
+    (e) => {
+      if (!state.buildMode) return;
+      e.preventDefault();
+      actions.setBuildZoom(state.buildCamera.zoom + (e.deltaY < 0 ? 0.2 : -0.2));
+    },
+    { passive: false },
+  );
   dom.canvas.addEventListener("pointerleave", () => {
     if (state.buildMode && !state.dragState && state.buildHoverGhost) {
       state.buildHoverGhost = null;
@@ -360,6 +558,7 @@ export function initInputAndChat(ctx) {
       actions.sendWs({ type: "chat", text });
       dom.chatInput.value = "";
     }
+    setChatOpen(false);
     dom.chatInput.blur();
   });
 
@@ -438,5 +637,7 @@ export function initInputAndChat(ctx) {
   Object.assign(actions, {
     isModalOrTyping,
     populatePlaneTargets,
+    setChatOpen,
+    resetJoystick,
   });
 }

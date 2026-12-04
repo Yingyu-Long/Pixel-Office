@@ -27,12 +27,17 @@ function updateLocalPlayer(dt, now) {
   if (!state.hasJoined || !state.isSynced) return;
 
   const lp = state.localPlayer;
-  const moveX = (state.keys.right || state.dpadKeys.right ? 1 : 0) - (state.keys.left || state.dpadKeys.left ? 1 : 0);
-  const moveY = (state.keys.down || state.dpadKeys.down ? 1 : 0) - (state.keys.up || state.dpadKeys.up ? 1 : 0);
+  const keyX = (state.keys.right ? 1 : 0) - (state.keys.left ? 1 : 0);
+  const keyY = (state.keys.down ? 1 : 0) - (state.keys.up ? 1 : 0);
+  const joyX = state.joystickVec ? state.joystickVec.x : 0;
+  const joyY = state.joystickVec ? state.joystickVec.y : 0;
+  const moveX = keyX + joyX;
+  const moveY = keyY + joyY;
+  const moveMag = Math.hypot(moveX, moveY);
   const speed = 185;
   let moving = false;
 
-  if (!actions.isModalOrTyping() && (moveX !== 0 || moveY !== 0)) {
+  if (!actions.isModalOrTyping() && moveMag > 0.01) {
     state.walkPath = [];
     if (lp.state === "working") {
       state.ignoreDeskId = lp.deskId;
@@ -40,12 +45,12 @@ function updateLocalPlayer(dt, now) {
       lp.deskId = -1;
     }
 
-    const len = Math.hypot(moveX, moveY) || 1;
+    const clampedMag = Math.min(1, moveMag);
     const next = OfficeWorld.resolveMovement(
       lp.x,
       lp.y,
-      (moveX / len) * speed * dt,
-      (moveY / len) * speed * dt,
+      (moveX / moveMag) * clampedMag * speed * dt,
+      (moveY / moveMag) * clampedMag * speed * dt,
     );
     lp.x = next.x;
     lp.y = next.y;
@@ -138,14 +143,22 @@ function frameLoop(now) {
   updateLocalPlayer(dt, now);
 
   const zoom = window.innerWidth < 680 ? 2.25 : 1.85;
+  const cameraOpt = state.buildMode
+    ? {
+        mode: "build",
+        x: state.buildCamera.x,
+        y: state.buildCamera.y,
+        zoom: state.buildCamera.zoom,
+      }
+    : {
+        mode: state.cameraMode,
+        x: state.camX,
+        y: state.camY,
+        zoom,
+      };
   renderer.render(state.worldState, {
     localPlayer: state.hasJoined && state.isSynced ? state.localPlayer : null,
-    camera: {
-      mode: state.cameraMode,
-      x: state.camX,
-      y: state.camY,
-      zoom,
-    },
+    camera: cameraOpt,
   });
 
   if (!dom.studioBackdrop.classList.contains("hidden")) {

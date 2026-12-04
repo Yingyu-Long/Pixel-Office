@@ -530,6 +530,36 @@ export function initBuildMode(ctx) {
     syncBuildOverlay();
   }
 
+  function clampBuildCamera() {
+    const worldW = OfficeWorld.WORLD_W;
+    const worldH = OfficeWorld.WORLD_H;
+    const bc = state.buildCamera;
+    bc.zoom = Math.max(1.0, Math.min(3.0, Number.isFinite(bc.zoom) ? bc.zoom : 1.0));
+    const cw = dom.canvas.width || window.innerWidth || 1;
+    const ch = dom.canvas.height || window.innerHeight || 1;
+    const fitScale = Math.min(cw / worldW, ch / worldH);
+    const scale = Math.max(0.0001, fitScale * bc.zoom);
+    const minX = bc.zoom > 1.001 ? Math.min(worldW / 2, cw / (2 * scale)) : worldW / 2;
+    const minY = bc.zoom > 1.001 ? Math.min(worldH / 2, ch / (2 * scale)) : worldH / 2;
+    bc.x = Math.max(minX, Math.min(worldW - minX, Number.isFinite(bc.x) ? bc.x : worldW / 2));
+    bc.y = Math.max(minY, Math.min(worldH - minY, Number.isFinite(bc.y) ? bc.y : worldH / 2));
+    if (dom.buildZoomResetBtn) {
+      dom.buildZoomResetBtn.textContent = `${Math.round(bc.zoom * 100)}%`;
+    }
+  }
+
+  function setBuildZoom(nextZoom) {
+    state.buildCamera.zoom = nextZoom;
+    clampBuildCamera();
+  }
+
+  function resetBuildCamera() {
+    state.buildCamera.zoom = 1.0;
+    state.buildCamera.x = OfficeWorld.WORLD_W / 2;
+    state.buildCamera.y = OfficeWorld.WORLD_H / 2;
+    clampBuildCamera();
+  }
+
   function setBuildMode(enabled) {
     const next = Boolean(enabled);
     if (next === state.buildMode) return;
@@ -545,14 +575,28 @@ export function initBuildMode(ctx) {
       actions.closeShopModal();
       if (typeof actions.closeBankModal === "function") actions.closeBankModal();
       if (typeof actions.closeSocialPopovers === "function") actions.closeSocialPopovers();
+      if (typeof actions.closeMobileMenu === "function") actions.closeMobileMenu();
+      if (typeof actions.setChatOpen === "function") actions.setChatOpen(false);
       dom.planePicker.classList.remove("open");
       state.walkPath = [];
+      state.joystickVec = { x: 0, y: 0 };
       state.prevCameraModeBeforeBuild = state.cameraMode;
       state.cameraMode = "full";
       dom.cameraToggleBtn.textContent = "🗺️ Full Office";
       dom.cameraToggleBtn.classList.remove("active");
+      const isCompact = window.innerWidth <= 768 || document.body.classList.contains("is-touch");
+      if (isCompact) {
+        state.buildCamera = { x: state.localPlayer.x, y: state.localPlayer.y, zoom: 1.85 };
+      } else {
+        state.buildCamera = { x: OfficeWorld.WORLD_W / 2, y: OfficeWorld.WORLD_H / 2, zoom: 1.0 };
+      }
+      clampBuildCamera();
       setBuildTool("select");
-      showToast("Build Mode: click items to drag, rename, rotate (R), or place new ones.");
+      showToast(
+        isCompact
+          ? "Build Mode: drag empty floor or pinch to pan/zoom; tap items to edit."
+          : "Build Mode: click items to drag, rename, rotate (R), or place new ones.",
+      );
     } else {
       state.selectedItem = null;
       state.buildHoverGhost = null;
@@ -628,6 +672,15 @@ export function initBuildMode(ctx) {
 
   dom.buildToggleBtn.addEventListener("click", () => setBuildMode(!state.buildMode));
   dom.buildDoneBtn.addEventListener("click", () => setBuildMode(false));
+  if (dom.buildZoomInBtn) {
+    dom.buildZoomInBtn.addEventListener("click", () => setBuildZoom(state.buildCamera.zoom + 0.35));
+  }
+  if (dom.buildZoomOutBtn) {
+    dom.buildZoomOutBtn.addEventListener("click", () => setBuildZoom(state.buildCamera.zoom - 0.35));
+  }
+  if (dom.buildZoomResetBtn) {
+    dom.buildZoomResetBtn.addEventListener("click", () => resetBuildCamera());
+  }
   dom.buildPalette.addEventListener("click", (e) => {
     const btn = e.target.closest(".build-tool-btn[data-tool]");
     if (!btn) return;
@@ -644,5 +697,8 @@ export function initBuildMode(ctx) {
     rotateSelectedDesk,
     deleteSelectedItem,
     computePlacementGhost,
+    clampBuildCamera,
+    setBuildZoom,
+    resetBuildCamera,
   });
 }

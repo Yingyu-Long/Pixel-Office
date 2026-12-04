@@ -12,7 +12,7 @@
 
   <!-- Top HUD -->
   <div id="topBar">
-    <div class="hud-group">
+    <div id="hudLeftGroup" class="hud-group hud-left">
       <div class="hud-pill">
         <span id="connDot" class="dot"></span>
         <span id="onlineBadge">0 Online</span>
@@ -23,18 +23,18 @@
       </button>
       <button id="bankPill" class="hud-pill" type="button" title="Open Company Piggy Bank & Rooftop Terrace">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18"/><path d="M5 10v8h14v-8"/><path d="M12 3 3 8v2h18V8l-9-5Z"/><path d="M9 14v4M15 14v4"/></svg>
-        <span>Bank</span>
+        <span class="bank-pill-label">Bank</span>
         <span id="bankBadge">0</span>
       </button>
       <div id="hudCpiPill" class="hud-pill cpi-pill" title="Live Office Coin Inflation">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 9 11l4 4 8-8"/><path d="M15 7h6v6"/></svg>
         <span id="hudCpiText">1.0x</span>
       </div>
-      <div class="hud-pill">
+      <div id="zonePill" class="hud-pill">
         <span id="zoneBadge">Entrance Elevator</span>
       </div>
     </div>
-    <div class="hud-group">
+    <div id="hudRightGroup" class="hud-group hud-right">
       <button id="shopBtn" class="hud-btn" type="button" title="Open Pixel Shop">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
         Shop
@@ -55,7 +55,21 @@
       <button id="logoutBtn" class="hud-btn" type="button" title="Log out of your account">
         ↪ Log Out
       </button>
+      <button id="mobileMenuBtn" class="hud-btn mobile-menu-btn" type="button" aria-label="Open office menu" aria-expanded="false" aria-controls="mobileHudMenu" title="More controls">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
     </div>
+  </div>
+
+  <!-- Mobile Overflow HUD Menu (<= 768px) -->
+  <div id="mobileHudMenu" role="menu" aria-label="Office controls menu">
+    <div id="mobileMenuStatusSlot" class="mobile-menu-status"></div>
+    <div id="mobileMenuActionsSlot" class="mobile-menu-actions"></div>
+    <div class="mobile-menu-divider" aria-hidden="true"></div>
+    <button id="toggleJoystickBtn" class="hud-btn mobile-menu-item" type="button">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+      <span id="toggleJoystickLabel">On-Screen Joystick: On</span>
+    </button>
   </div>
 
   <div id="toast"></div>
@@ -77,13 +91,12 @@
     <button id="rallyJoinBtn" class="rally-join-btn" type="button">I'm In</button>
   </div>
 
-  <!-- Mobile On-Screen D-Pad -->
+  <!-- Mobile Smooth 360° Analog Virtual Joystick -->
   <div id="touchControls" aria-label="Movement controls">
-    <div id="dpad" class="dpad">
-      <button class="dpad-btn dpad-up" data-dir="up" type="button">▲</button>
-      <button class="dpad-btn dpad-down" data-dir="down" type="button">▼</button>
-      <button class="dpad-btn dpad-left" data-dir="left" type="button">◀</button>
-      <button class="dpad-btn dpad-right" data-dir="right" type="button">▶</button>
+    <div id="joystickBase" class="joystick-base" aria-label="Virtual movement joystick">
+      <div class="joystick-ring" aria-hidden="true"></div>
+      <div class="joystick-cross" aria-hidden="true"></div>
+      <div id="joystickKnob" class="joystick-knob" aria-hidden="true"></div>
     </div>
   </div>
 
@@ -208,10 +221,18 @@
 
   <!-- Bottom Chat & Quick Action Bar -->
   <div id="bottomDock">
-    <form id="chatBar" autocomplete="off">
-      <input id="chatInput" type="text" maxlength="100" placeholder="Press Enter to say something… (6s speech bubble)" />
-      <button id="chatSendBtn" type="submit">Send</button>
-    </form>
+    <div id="chatDockRow">
+      <form id="chatBar" autocomplete="off">
+        <input id="chatInput" type="text" maxlength="100" placeholder="Press Enter to say something… (6s speech bubble)" />
+        <button id="chatSendBtn" type="submit">Send</button>
+        <button id="chatCloseBtn" type="button" aria-label="Close chat" title="Close chat">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </form>
+      <button id="chatToggleBtn" type="button" aria-label="Open chat" aria-expanded="false" title="Say something">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </button>
+    </div>
     <div id="actionBar">
       <button class="act-btn" data-action="wave" type="button">👋 Wave</button>
       <button class="act-btn" data-action="heart" type="button">❤️ Heart</button>
@@ -238,6 +259,15 @@
   <div id="buildDock" aria-label="Office Architect Build Mode">
     <div id="buildInspector" class="build-bar"></div>
     <div id="buildSubOptions" class="build-bar"></div>
+    <div id="buildZoomBar" class="build-bar build-zoom-bar" aria-label="Build camera zoom">
+      <button id="buildZoomOutBtn" class="build-zoom-btn" type="button" aria-label="Zoom out" title="Zoom out">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+      </button>
+      <button id="buildZoomResetBtn" class="build-zoom-reset" type="button" title="Reset view">100%</button>
+      <button id="buildZoomInBtn" class="build-zoom-btn" type="button" aria-label="Zoom in" title="Zoom in">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
     <div id="buildPalette" class="build-bar">
       <button class="build-tool-btn active" data-tool="select" type="button">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 3 14 9-6 1.5L10 20 5 3Z"/></svg>
@@ -307,10 +337,12 @@
       <div class="shop-body">
         <div class="shop-preview-col">
           <canvas id="shopPreviewCanvas" width="156" height="174"></canvas>
-          <div id="tryOnTag" class="tryon-tag">Current Look</div>
-          <div class="preview-controls">
-            <button id="shopTurnBtn" class="mini-btn" type="button">Turn</button>
-            <button id="shopResetPreviewBtn" class="mini-btn" type="button">Reset</button>
+          <div class="shop-preview-meta">
+            <div id="tryOnTag" class="tryon-tag">Current Look</div>
+            <div class="preview-controls">
+              <button id="shopTurnBtn" class="mini-btn" type="button">Turn</button>
+              <button id="shopResetPreviewBtn" class="mini-btn" type="button">Reset</button>
+            </div>
           </div>
           <div class="shop-tip">
             Earn +145 coins daily with Check-In and +20 coins every 3 min while working at a desk (up to 240/day).

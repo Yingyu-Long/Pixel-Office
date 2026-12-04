@@ -14,7 +14,115 @@ export function initAuthStudio(ctx) {
     updateCoinsUI,
     updateEconomyAndCompanyUI,
     setStoredToken,
+    setStoredJoystickPref,
   } = ctx;
+
+  // ---- Mobile Overflow HUD Menu (<= 768px) & Joystick Visibility Toggle ----
+  function syncJoystickToggleUI() {
+    const enabled = Boolean(state.joystickEnabled);
+    document.body.classList.toggle("joystick-hidden", !enabled);
+    if (dom.toggleJoystickLabel) {
+      dom.toggleJoystickLabel.textContent = `On-Screen Joystick: ${enabled ? "On" : "Off"}`;
+    }
+    if (dom.toggleJoystickBtn) {
+      dom.toggleJoystickBtn.classList.toggle("active", enabled);
+    }
+  }
+  syncJoystickToggleUI();
+
+  function setMobileMenuOpen(open) {
+    const next = Boolean(open);
+    state.mobileMenuOpen = next;
+    if (dom.mobileHudMenu) dom.mobileHudMenu.classList.toggle("open", next);
+    if (dom.mobileMenuBtn) {
+      dom.mobileMenuBtn.classList.toggle("active", next);
+      dom.mobileMenuBtn.setAttribute("aria-expanded", next ? "true" : "false");
+    }
+  }
+
+  function closeMobileMenu() {
+    setMobileMenuOpen(false);
+  }
+
+  const mobileMq = window.matchMedia ? window.matchMedia("(max-width: 768px)") : null;
+  function syncResponsiveTopBar() {
+    const isMobile = mobileMq ? mobileMq.matches : window.innerWidth <= 768;
+    if (!dom.hudLeftGroup || !dom.hudRightGroup || !dom.mobileMenuStatusSlot || !dom.mobileMenuActionsSlot) return;
+    if (isMobile) {
+      if (dom.zonePill) dom.mobileMenuStatusSlot.appendChild(dom.zonePill);
+      if (dom.hudCpiPill) dom.mobileMenuStatusSlot.appendChild(dom.hudCpiPill);
+      for (const btn of [
+        dom.buildToggleBtn,
+        dom.cameraToggleBtn,
+        dom.editAvatarBtn,
+        dom.leaveOfficeBtn,
+        dom.logoutBtn,
+      ]) {
+        if (btn) dom.mobileMenuActionsSlot.appendChild(btn);
+      }
+    } else {
+      closeMobileMenu();
+      if (dom.hudCpiPill) dom.hudLeftGroup.appendChild(dom.hudCpiPill);
+      if (dom.zonePill) dom.hudLeftGroup.appendChild(dom.zonePill);
+      for (const btn of [
+        dom.buildToggleBtn,
+        dom.cameraToggleBtn,
+        dom.editAvatarBtn,
+        dom.leaveOfficeBtn,
+        dom.logoutBtn,
+      ]) {
+        if (btn) dom.hudRightGroup.insertBefore(btn, dom.mobileMenuBtn || null);
+      }
+    }
+  }
+  syncResponsiveTopBar();
+  if (mobileMq && typeof mobileMq.addEventListener === "function") {
+    mobileMq.addEventListener("change", syncResponsiveTopBar);
+  } else {
+    window.addEventListener("resize", syncResponsiveTopBar);
+  }
+
+  if (dom.mobileMenuBtn) {
+    dom.mobileMenuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!state.mobileMenuOpen) {
+        dom.planePicker.classList.remove("open");
+        if (typeof actions.closeSocialPopovers === "function") actions.closeSocialPopovers();
+      }
+      setMobileMenuOpen(!state.mobileMenuOpen);
+    });
+  }
+
+  if (dom.mobileMenuActionsSlot) {
+    dom.mobileMenuActionsSlot.addEventListener("click", (e) => {
+      if (e.target.closest(".hud-btn")) {
+        closeMobileMenu();
+      }
+    });
+  }
+
+  if (dom.toggleJoystickBtn) {
+    dom.toggleJoystickBtn.addEventListener("click", () => {
+      state.joystickEnabled = !state.joystickEnabled;
+      setStoredJoystickPref(state.joystickEnabled);
+      if (!state.joystickEnabled) {
+        state.joystickVec = { x: 0, y: 0 };
+      }
+      syncJoystickToggleUI();
+      showToast(state.joystickEnabled ? "On-screen joystick enabled." : "On-screen joystick hidden — tap floor to walk.");
+    });
+  }
+
+  document.addEventListener("pointerdown", (e) => {
+    if (!state.mobileMenuOpen) return;
+    if (
+      (dom.mobileHudMenu && dom.mobileHudMenu.contains(e.target)) ||
+      (dom.mobileMenuBtn && dom.mobileMenuBtn.contains(e.target))
+    ) {
+      return;
+    }
+    closeMobileMenu();
+  });
 
   function setModalMode(mode) {
     state.currentModalMode = mode;
@@ -293,10 +401,12 @@ export function initAuthStudio(ctx) {
   });
 
   function performLogOut(toastMessage = "Logged out.") {
+    closeMobileMenu();
     actions.setBuildMode(false);
     actions.closeShopModal();
     if (typeof actions.closeBankModal === "function") actions.closeBankModal();
     if (typeof actions.closeSocialPopovers === "function") actions.closeSocialPopovers();
+    if (typeof actions.setChatOpen === "function") actions.setChatOpen(false);
     state.sessionToken = "";
     setStoredToken("");
     state.currentAccount = null;
@@ -460,10 +570,12 @@ export function initAuthStudio(ctx) {
 
   dom.leaveOfficeBtn.addEventListener("click", () => {
     if (!state.hasJoined && !state.wantsJoin) return;
+    closeMobileMenu();
     actions.setBuildMode(false);
     actions.closeShopModal();
     if (typeof actions.closeBankModal === "function") actions.closeBankModal();
     if (typeof actions.closeSocialPopovers === "function") actions.closeSocialPopovers();
+    if (typeof actions.setChatOpen === "function") actions.setChatOpen(false);
     actions.sendWs({ type: "leave" });
     state.wantsJoin = false;
     state.hasJoined = false;
@@ -484,5 +596,7 @@ export function initAuthStudio(ctx) {
     renderStudioControls,
     populateWelcomeBack,
     bootstrapSession,
+    setMobileMenuOpen,
+    closeMobileMenu,
   });
 }

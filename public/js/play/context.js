@@ -1,7 +1,23 @@
 import { OfficeWorld } from "../world/index.js";
 
 export const TOKEN_KEY = "office_pixel_session_token_v1";
+export const JOYSTICK_PREF_KEY = "office_pixel_joystick_enabled_v1";
 export const PREVIEW_DIRS = ["down", "left", "up", "right"];
+
+export function getStoredJoystickPref() {
+  try {
+    const val = localStorage.getItem(JOYSTICK_PREF_KEY);
+    return val === null ? true : val !== "0";
+  } catch {
+    return true;
+  }
+}
+
+export function setStoredJoystickPref(enabled) {
+  try {
+    localStorage.setItem(JOYSTICK_PREF_KEY, enabled ? "1" : "0");
+  } catch {}
+}
 
 export function randomItem(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
@@ -104,6 +120,9 @@ export function createPlayContext() {
     turnLeftBtn: document.getElementById("turnLeftBtn"),
     randomBtn: document.getElementById("randomBtn"),
     editOpenShopBtn: document.getElementById("editOpenShopBtn"),
+    hudLeftGroup: document.getElementById("hudLeftGroup"),
+    hudRightGroup: document.getElementById("hudRightGroup"),
+    zonePill: document.getElementById("zonePill"),
     connDot: document.getElementById("connDot"),
     onlineBadge: document.getElementById("onlineBadge"),
     coinsPill: document.getElementById("coinsPill"),
@@ -113,6 +132,12 @@ export function createPlayContext() {
     hudCpiPill: document.getElementById("hudCpiPill"),
     hudCpiText: document.getElementById("hudCpiText"),
     zoneBadge: document.getElementById("zoneBadge"),
+    mobileMenuBtn: document.getElementById("mobileMenuBtn"),
+    mobileHudMenu: document.getElementById("mobileHudMenu"),
+    mobileMenuStatusSlot: document.getElementById("mobileMenuStatusSlot"),
+    mobileMenuActionsSlot: document.getElementById("mobileMenuActionsSlot"),
+    toggleJoystickBtn: document.getElementById("toggleJoystickBtn"),
+    toggleJoystickLabel: document.getElementById("toggleJoystickLabel"),
     treatCostBadge: document.getElementById("treatCostBadge"),
     mealCostBadge: document.getElementById("mealCostBadge"),
     // Meal Rally Banner & Social Popovers
@@ -157,11 +182,14 @@ export function createPlayContext() {
     logoutBtn: document.getElementById("logoutBtn"),
     chatBar: document.getElementById("chatBar"),
     chatInput: document.getElementById("chatInput"),
+    chatToggleBtn: document.getElementById("chatToggleBtn"),
+    chatCloseBtn: document.getElementById("chatCloseBtn"),
     planePicker: document.getElementById("planePicker"),
     pickerCloseBtn: document.getElementById("pickerCloseBtn"),
     targetList: document.getElementById("targetList"),
     toastEl: document.getElementById("toast"),
-    dpadEl: document.getElementById("dpad"),
+    joystickBase: document.getElementById("joystickBase"),
+    joystickKnob: document.getElementById("joystickKnob"),
     actionBar: document.getElementById("actionBar"),
     // Pixel Shop DOM
     shopBackdrop: document.getElementById("shopBackdrop"),
@@ -191,6 +219,10 @@ export function createPlayContext() {
     // Build Mode DOM
     buildInspector: document.getElementById("buildInspector"),
     buildSubOptions: document.getElementById("buildSubOptions"),
+    buildZoomBar: document.getElementById("buildZoomBar"),
+    buildZoomOutBtn: document.getElementById("buildZoomOutBtn"),
+    buildZoomResetBtn: document.getElementById("buildZoomResetBtn"),
+    buildZoomInBtn: document.getElementById("buildZoomInBtn"),
     buildPalette: document.getElementById("buildPalette"),
     buildDoneBtn: document.getElementById("buildDoneBtn"),
   };
@@ -199,10 +231,16 @@ export function createPlayContext() {
 
   function resizeCanvas() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(window.innerWidth * dpr);
-    canvas.height = Math.round(window.innerHeight * dpr);
+    const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
+    const cssW = rect && rect.width > 0 ? rect.width : window.innerWidth;
+    const cssH = rect && rect.height > 0 ? rect.height : window.innerHeight;
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
   }
   window.addEventListener("resize", resizeCanvas);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", resizeCanvas);
+  }
   resizeCanvas();
 
   let toastTimer = null;
@@ -276,7 +314,10 @@ export function createPlayContext() {
     camX: 168,
     camY: 440,
     keys: { up: false, down: false, left: false, right: false },
-    dpadKeys: { up: false, down: false, left: false, right: false },
+    joystickVec: { x: 0, y: 0 },
+    joystickEnabled: getStoredJoystickPref(),
+    mobileMenuOpen: false,
+    chatOpen: false,
     walkPath: [],
     ignoreDeskId: -1,
     ignoreDeskUntil: 0,
@@ -297,6 +338,7 @@ export function createPlayContext() {
     // Build Mode state
     buildMode: false,
     prevCameraModeBeforeBuild: "follow",
+    buildCamera: { x: 800, y: 450, zoom: 1.0 },
     buildTool: "select",
     buildOpts: {
       deskDir: "down",
@@ -439,5 +481,6 @@ export function createPlayContext() {
     applyCompanySnapshot,
     getStoredToken,
     setStoredToken,
+    setStoredJoystickPref,
   };
 }

@@ -181,6 +181,8 @@ export function initNetwork(ctx) {
       } else if (msg.type === "force_logout") {
         actions.setBuildMode(false);
         actions.closeShopModal();
+        if (typeof actions.closeMobileMenu === "function") actions.closeMobileMenu();
+        if (typeof actions.setChatOpen === "function") actions.setChatOpen(false);
         if (typeof actions.closeBankModal === "function") actions.closeBankModal();
         if (typeof actions.closeSocialPopovers === "function") actions.closeSocialPopovers();
         if (typeof actions.hideMealRallyBanner === "function") actions.hideMealRallyBanner();

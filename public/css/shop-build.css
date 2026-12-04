@@ -18,7 +18,7 @@
 
 .shop-card {
   width: min(820px, 100%);
-  max-height: calc(100vh - 28px);
+  max-height: calc(100dvh - 28px);
   display: flex;
   flex-direction: column;
   background: #121826;
@@ -178,6 +178,13 @@
   border: 1.5px solid rgba(255, 255, 255, 0.14);
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+}
+
+.shop-preview-meta {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .tryon-tag {
@@ -839,6 +846,36 @@ body.build-mode.dragging-item #officeCanvas {
   background: rgba(255, 255, 255, 0.14);
 }
 
+.build-zoom-bar {
+  padding: 4px 6px;
+  gap: 4px;
+  align-self: flex-end;
+}
+
+.build-zoom-btn,
+.build-zoom-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(24, 33, 52, 0.88);
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.build-zoom-btn:hover,
+.build-zoom-reset:hover {
+  border-color: rgba(56, 189, 248, 0.65);
+  color: #ffffff;
+}
+
 /* ---------------- Company Piggy Bank, Inflation Badges & Social Popovers ---------------- */
 #bankPill {
   border-color: rgba(52, 211, 153, 0.42);
@@ -1189,7 +1226,7 @@ body.build-mode.dragging-item #officeCanvas {
 
 .bank-card {
   width: min(740px, 100%);
-  max-height: calc(100vh - 28px);
+  max-height: calc(100dvh - 28px);
   display: flex;
   flex-direction: column;
   background: #121826;
@@ -1345,4 +1382,298 @@ body.build-mode.dragging-item #officeCanvas {
   border-radius: 8px;
   background: rgba(20, 28, 44, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* ---------------- Responsive Bottom Sheets, Mobile Build Mode & Popovers ---------------- */
+@media (max-width: 768px) {
+  #mealRallyBanner {
+    top: calc(max(8px, env(safe-area-inset-top)) + 54px);
+    width: calc(100vw - 20px);
+    padding: 9px 11px;
+  }
+
+  .social-popover {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: calc(100vw - 24px);
+    max-width: 420px;
+    max-height: 55dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px;
+  }
+
+  .meal-preset-btn {
+    min-height: 38px;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .meal-bell-form .shop-btn {
+    min-height: 44px;
+  }
+
+  /* Touch-Friendly Build Mode Layout */
+  #buildDock {
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    transform: none;
+    width: auto;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  #buildInspector {
+    position: fixed;
+    top: calc(max(8px, env(safe-area-inset-top)) + 52px);
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    z-index: 36;
+    max-height: 32dvh;
+    overflow-y: auto;
+    padding: 8px 10px;
+    justify-content: flex-start;
+  }
+
+  #buildSubOptions {
+    max-height: 26dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    justify-content: flex-start;
+  }
+
+  #buildPalette {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 7px 8px;
+  }
+
+  #buildPalette::-webkit-scrollbar {
+    display: none;
+  }
+
+  #buildPalette .build-tool-btn {
+    flex-shrink: 0;
+    min-height: 42px;
+    white-space: nowrap;
+  }
+
+  .build-zoom-btn,
+  .build-zoom-reset {
+    min-width: 40px;
+    height: 38px;
+  }
+}
+
+@media (max-width: 700px) {
+  /* Pixel Shop -> 94dvh Native Bottom Sheet with Compact Horizontal Preview Header */
+  #shopBackdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .shop-card {
+    width: 100%;
+    height: 94dvh;
+    max-height: 94dvh;
+    border-radius: 16px 16px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .shop-head {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  .shop-sub {
+    display: none;
+  }
+
+  .shop-icon-box {
+    width: 30px;
+    height: 30px;
+  }
+
+  .shop-title {
+    font-size: 15px;
+  }
+
+  .shop-head-right {
+    gap: 6px;
+  }
+
+  .shop-coin-badge,
+  .shop-bank-badge,
+  .checkin-btn {
+    padding: 5px 8px;
+    font-size: 11px;
+    min-height: 34px;
+  }
+
+  .icon-close-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .shop-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .shop-preview-col {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 14px;
+    gap: 12px;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+  }
+
+  #shopPreviewCanvas {
+    width: 88px;
+    height: 98px;
+    flex-shrink: 0;
+  }
+
+  .shop-preview-meta {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .shop-preview-meta .mini-btn {
+    min-height: 38px;
+  }
+
+  .shop-tip {
+    display: none;
+  }
+
+  .shop-catalog-col {
+    flex: 1;
+    min-height: 0;
+    padding: 10px 12px 12px;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .shop-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 5px;
+    padding: 4px;
+  }
+
+  .shop-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .shop-tab {
+    flex: 0 0 auto;
+    padding: 8px 11px;
+    white-space: nowrap;
+    min-height: 36px;
+  }
+
+  .shop-filter-bar {
+    gap: 6px;
+  }
+
+  .shop-filter-pill {
+    min-height: 34px;
+    padding: 5px 10px;
+  }
+
+  .shop-search-wrap {
+    max-width: none;
+    min-width: 120px;
+  }
+
+  #shopGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    flex: 1;
+    min-height: 0;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 2px;
+  }
+
+  .shop-item {
+    padding: 9px;
+    gap: 8px;
+  }
+
+  .shop-item-name {
+    font-size: 12px;
+  }
+
+  .shop-btn {
+    min-height: 38px;
+    padding: 7px 8px;
+    font-size: 11px;
+  }
+
+  #ledgerList {
+    flex: 1;
+    min-height: 0;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Company Piggy Bank -> Mobile Bottom Sheet with 1-Column Grid & 44px Tap Targets */
+  #bankBackdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .bank-card {
+    width: 100%;
+    max-height: 92dvh;
+    border-radius: 16px 16px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .bank-body {
+    padding: 12px 14px 16px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .bank-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .bank-preset {
+    flex: 1;
+    justify-content: center;
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  .bank-deposit-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .bank-deposit-form .build-input,
+  #bankDepositBtn,
+  #bankOpenShopBtn,
+  #unlockTerraceBtn {
+    width: 100% !important;
+    min-height: 44px;
+  }
 }

@@ -368,6 +368,8 @@ export function initShopModal(ctx) {
       return;
     }
     dom.planePicker.classList.remove("open");
+    if (typeof actions.closeMobileMenu === "function") actions.closeMobileMenu();
+    if (typeof actions.setChatOpen === "function") actions.setChatOpen(false);
     if (typeof actions.closeSocialPopovers === "function") actions.closeSocialPopovers();
     if (typeof actions.closeBankModal === "function") actions.closeBankModal();
     actions.setBuildMode(false);

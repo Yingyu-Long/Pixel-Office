@@ -93,31 +93,37 @@ export class OfficeRenderer {
     const cam = options.camera;
     if (
       cam &&
-      cam.mode === "follow" &&
+      (cam.mode === "follow" || cam.mode === "build") &&
       Number.isFinite(cam.x) &&
       Number.isFinite(cam.y)
     ) {
-      const desiredZoom = cam.zoom || 1.9;
-      scale = fitScale * desiredZoom;
-      const viewW = cw / scale;
-      const viewH = ch / scale;
-      const halfW = viewW / 2;
-      const halfH = viewH / 2;
+      const desiredZoom = Math.max(1, cam.zoom || (cam.mode === "build" ? 1 : 1.9));
+      if (desiredZoom > 1.001) {
+        scale = fitScale * desiredZoom;
+        const viewW = cw / scale;
+        const viewH = ch / scale;
+        const halfW = viewW / 2;
+        const halfH = viewH / 2;
 
-      const clampedX =
-        viewW >= worldW
-          ? worldW / 2
-          : Math.max(halfW, Math.min(worldW - halfW, cam.x));
-      const clampedY =
-        viewH >= WORLD_H
-          ? WORLD_H / 2
-          : Math.max(halfH, Math.min(WORLD_H - halfH, cam.y));
-      offsetX = cw / 2 - clampedX * scale;
-      offsetY = ch / 2 - clampedY * scale;
+        const clampedX =
+          viewW >= worldW
+            ? worldW / 2
+            : Math.max(halfW, Math.min(worldW - halfW, cam.x));
+        const clampedY =
+          viewH >= WORLD_H
+            ? WORLD_H / 2
+            : Math.max(halfH, Math.min(WORLD_H - halfH, cam.y));
+        offsetX = cw / 2 - clampedX * scale;
+        offsetY = ch / 2 - clampedY * scale;
+      }
     }
 
     // Store last transform for accurate click-to-walk screen->world projection
     this.lastTransform = { scale, offsetX, offsetY };
+    this.lastViewHalf = {
+      x: Math.min(worldW / 2, cw / (2 * scale)),
+      y: Math.min(WORLD_H / 2, ch / (2 * scale)),
+    };
 
     ctx.save();
     ctx.translate(offsetX, offsetY);

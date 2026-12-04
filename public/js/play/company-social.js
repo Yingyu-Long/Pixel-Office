@@ -205,6 +205,8 @@ export function initCompanyAndSocial(ctx) {
       return;
     }
     dom.planePicker.classList.remove("open");
+    if (typeof actions.closeMobileMenu === "function") actions.closeMobileMenu();
+    if (typeof actions.setChatOpen === "function") actions.setChatOpen(false);
     closeSocialPopovers();
     actions.closeShopModal();
     actions.setBuildMode(false);
