@@ -588,9 +588,512 @@ const SHOP_CATALOG = [
     value: 'flames',
     name: 'Rocket Flames',
     price: 1280,
+    animated: true,
     description: 'Vibrant amber-to-white fiery pixel embers bursting behind each step.'
+  },
+
+  // ---- Expansion #2: 8 Fancy Outfits (4 Static + 4 Animated) ----
+  {
+    id: 'outfit_velvet_suit',
+    itemType: 'outfit',
+    value: 'velvet_suit',
+    name: 'Royal Velvet Suit',
+    price: 540,
+    animated: false,
+    description: 'Deep burgundy velvet jacket with gold lapel trim, white lace cravat, and brass cuff buttons.'
+  },
+  {
+    id: 'outfit_steampunk',
+    itemType: 'outfit',
+    value: 'steampunk',
+    name: 'Clockwork Coat',
+    price: 620,
+    animated: false,
+    description: 'Copper-brown Victorian tailcoat with brass gear clasps, leather cross-straps, and gold pocket-watch chain.'
+  },
+  {
+    id: 'outfit_hanfu',
+    itemType: 'outfit',
+    value: 'hanfu',
+    name: 'Cloud Silk Hanfu',
+    price: 660,
+    animated: false,
+    description: 'Flowing crossover jade-and-cream silk robes with wide draped sleeves and a hanging jade waist pendant.'
+  },
+  {
+    id: 'outfit_pharaoh',
+    itemType: 'outfit',
+    value: 'pharaoh',
+    name: 'Pharaoh Regalia',
+    price: 760,
+    animated: false,
+    description: 'Crisp white pleated linen tunic with a broad gold-and-lapis collar and royal gold sash.'
+  },
+  {
+    id: 'outfit_cyber_samurai',
+    itemType: 'outfit',
+    value: 'cyber_samurai',
+    name: 'Neon Ronin Armor',
+    price: 1280,
+    animated: true,
+    description: 'Matte-obsidian armor inlaid with oscillating cyan-to-rose energy seams and a blinking katana hilt.'
+  },
+  {
+    id: 'outfit_celestial_robe',
+    itemType: 'outfit',
+    value: 'celestial_robe',
+    name: 'Nebula Starweaver Robe',
+    price: 1450,
+    animated: true,
+    description: 'Midnight-indigo cloak trimmed in violet with independently twinkling constellation stars.'
+  },
+  {
+    id: 'outfit_lava_plate',
+    itemType: 'outfit',
+    value: 'lava_plate',
+    name: 'Molten Dragonplate',
+    price: 1680,
+    animated: true,
+    description: 'Cracked basalt armor glowing with pulsing magma veins and rising ember sparks.'
+  },
+  {
+    id: 'outfit_hologram_suit',
+    itemType: 'outfit',
+    value: 'hologram_suit',
+    name: 'Prismatic Holo-Suit',
+    price: 1950,
+    animated: true,
+    description: 'Iridescent cyan-and-violet cyber suit with a sweeping scanline and periodic holographic glitch.'
+  },
+
+  // ---- Expansion #2: 8 Fancy Accessories & Animated Wings (3 Static + 5 Animated) ----
+  {
+    id: 'acc_opera_mask',
+    itemType: 'accessory',
+    value: 'opera_mask',
+    name: 'Phantom Half-Mask',
+    price: 420,
+    animated: false,
+    description: 'Porcelain-white masquerade half-mask covering the right half of the face with gold trim.'
+  },
+  {
+    id: 'acc_steampunk_goggles',
+    itemType: 'accessory',
+    value: 'steampunk_goggles',
+    name: 'Brass Aviator Goggles',
+    price: 480,
+    animated: false,
+    description: 'Forehead-strapped brass goggles fitted with emerald-green asymmetrical lenses.'
+  },
+  {
+    id: 'acc_laurel_wreath',
+    itemType: 'accessory',
+    value: 'laurel_wreath',
+    name: 'Golden Laurel Wreath',
+    price: 560,
+    animated: false,
+    description: 'Sculpted golden olive-leaf crown wrapping cleanly around the head in all directions.'
+  },
+  {
+    id: 'acc_butterfly_wings',
+    itemType: 'accessory',
+    value: 'butterfly_wings',
+    name: 'Morpho Fairy Wings',
+    price: 1180,
+    animated: true,
+    description: 'Azure-and-violet pixel wings fluttering smoothly behind your shoulders.'
+  },
+  {
+    id: 'acc_angel_wings',
+    itemType: 'accessory',
+    value: 'angel_wings',
+    name: 'Seraphim Feather Wings',
+    price: 1350,
+    animated: true,
+    description: 'Crisp layered white feather wings that flap softly and shed drifting feathers as you walk.'
+  },
+  {
+    id: 'acc_floating_candles',
+    itemType: 'accessory',
+    value: 'floating_candles',
+    name: 'Arcane Floating Candles',
+    price: 1420,
+    animated: true,
+    description: 'Three miniature wax candles orbiting above your head with flickering golden flames.'
+  },
+  {
+    id: 'acc_storm_cloud',
+    itemType: 'accessory',
+    value: 'storm_cloud',
+    name: 'Personal Raincloud',
+    price: 1520,
+    animated: true,
+    description: 'Puffy slate raincloud bobbing overhead with falling raindrops and periodic yellow lightning flashes.'
+  },
+  {
+    id: 'acc_cyber_wings',
+    itemType: 'accessory',
+    value: 'cyber_wings',
+    name: 'Hard-Light Neon Wings',
+    price: 1650,
+    animated: true,
+    description: 'Six detached floating neon-cyan energy blades hovering in a V-spread behind your back.'
+  },
+
+  // ---- Expansion #2: 16 Static Designer Furniture & Floor Pieces ----
+  {
+    id: 'furn_sakura_bonsai',
+    itemType: 'furniture',
+    value: 'sakura_bonsai',
+    name: 'Pink Sakura Bonsai',
+    price: 340,
+    animated: false,
+    description: 'Twisted dark trunk in a cobalt ceramic pot topped with layered pink blossom clusters.'
+  },
+  {
+    id: 'furn_golden_monstera',
+    itemType: 'furniture',
+    value: 'golden_monstera',
+    name: 'Golden Pot Monstera',
+    price: 360,
+    animated: false,
+    description: 'Variegated emerald-and-cream split leaves planted in a brushed-gold cylinder pot.'
+  },
+  {
+    id: 'furn_checkered_rug',
+    itemType: 'furniture',
+    value: 'checkered_rug',
+    name: 'Retro Checker Rug',
+    price: 380,
+    animated: false,
+    description: 'Walkable monochrome and pastel-mint checkerboard floor mat.'
+  },
+  {
+    id: 'furn_bamboo_screen',
+    itemType: 'furniture',
+    value: 'bamboo_screen',
+    name: 'Zen Bamboo Divider',
+    price: 420,
+    animated: false,
+    description: 'Honey-bamboo partition screen with shoji lattice panels for carving out desk pods.'
+  },
+  {
+    id: 'furn_glass_partition',
+    itemType: 'furniture',
+    value: 'glass_partition',
+    name: 'Frosted Glass Divider',
+    price: 460,
+    animated: false,
+    description: 'Matte-black frame with translucent cyan glass and crisp specular sheen.'
+  },
+  {
+    id: 'furn_persian_rug',
+    itemType: 'furniture',
+    value: 'persian_rug',
+    name: 'Royal Persian Carpet',
+    price: 480,
+    animated: false,
+    description: 'Walkable crimson, navy, and gold medallion rug finished with knotted fringe.'
+  },
+  {
+    id: 'furn_marble_table',
+    itemType: 'furniture',
+    value: 'marble_table',
+    name: 'Carrara Marble Table',
+    price: 520,
+    animated: false,
+    description: 'White veined marble lounge table on gold legs styled with an art book and vase.'
+  },
+  {
+    id: 'furn_velvet_sofa',
+    itemType: 'furniture',
+    value: 'velvet_sofa',
+    name: 'Emerald Velvet Loveseat',
+    price: 540,
+    animated: false,
+    description: 'Tufted emerald velvet sofa with brass legs and mustard throw pillows.'
+  },
+  {
+    id: 'furn_zen_sand_garden',
+    itemType: 'furniture',
+    value: 'zen_sand_garden',
+    name: 'Zen Sand & Stone Mat',
+    price: 540,
+    animated: false,
+    description: 'Walkable timber-framed raked cream gravel bed with concentric ripples and mossy stones.'
+  },
+  {
+    id: 'furn_bookshelf_grand',
+    itemType: 'furniture',
+    value: 'bookshelf_grand',
+    name: 'Mahogany Library Case',
+    price: 560,
+    animated: false,
+    description: 'Tall mahogany bookcase packed with colorful books, a brass rail, and a mini globe.'
+  },
+  {
+    id: 'furn_leather_chesterfield',
+    itemType: 'furniture',
+    value: 'leather_chesterfield',
+    name: 'Cognac Leather Sofa',
+    price: 580,
+    animated: false,
+    description: 'Vintage button-tufted cognac leather couch with classic rolled arms.'
+  },
+  {
+    id: 'furn_kotatsu',
+    itemType: 'furniture',
+    value: 'kotatsu',
+    name: 'Cozy Kotatsu Table',
+    price: 620,
+    animated: false,
+    description: 'Low table draped in a crimson quilted blanket with mandarins and floor cushions.'
+  },
+  {
+    id: 'furn_trophy_cabinet',
+    itemType: 'furniture',
+    value: 'trophy_cabinet',
+    name: 'Glass Trophy Case',
+    price: 640,
+    animated: false,
+    description: 'Illuminated glass cabinet displaying golden trophies, medals, and team plaques.'
+  },
+  {
+    id: 'furn_cat_tree',
+    itemType: 'furniture',
+    value: 'cat_tree',
+    name: 'Multi-Tier Cat Condo',
+    price: 660,
+    animated: false,
+    description: 'Sisal scratching posts, cream plush perches, dangling pom-pom, and cozy cubby.'
+  },
+  {
+    id: 'furn_snack_vending',
+    itemType: 'furniture',
+    value: 'snack_vending',
+    name: 'Retro Snack Machine',
+    price: 680,
+    animated: false,
+    description: 'Coral-and-cream vending machine stocked with snacks, sodas, and a dispenser slot.'
+  },
+  {
+    id: 'furn_espresso_cart',
+    itemType: 'furniture',
+    value: 'espresso_cart',
+    name: 'Artisan Coffee Cart',
+    price: 720,
+    animated: false,
+    description: 'Striped-awning wooden barista cart with brass grinder, carafes, and chalk menu.'
+  },
+
+  // ---- Expansion #2: 18 Animated High-Tier Showpiece Furniture & Decor ----
+  {
+    id: 'furn_lava_lamp',
+    itemType: 'furniture',
+    value: 'lava_lamp',
+    name: 'Giant Retro Lava Lamp',
+    price: 880,
+    animated: true,
+    description: 'Chrome retro lamp with rising neon-orange wax blobs casting a soft pink evening glow.'
+  },
+  {
+    id: 'furn_neon_flamingo',
+    itemType: 'furniture',
+    value: 'neon_flamingo',
+    name: 'Neon Flamingo Stand',
+    price: 920,
+    animated: true,
+    description: 'Pedestal-mounted hot-pink neon tube flamingo with smooth breathing glow and tube flicker.'
+  },
+  {
+    id: 'furn_kinetic_sculpture',
+    itemType: 'furniture',
+    value: 'kinetic_sculpture',
+    name: "Giant Newton's Cradle",
+    price: 960,
+    animated: true,
+    description: 'Steel desk sculpture with five silver spheres swinging in endless momentum arcs.'
+  },
+  {
+    id: 'furn_grandfather_clock',
+    itemType: 'furniture',
+    value: 'grandfather_clock',
+    name: 'Grandfather Clock',
+    price: 1040,
+    animated: true,
+    description: 'Carved walnut tower showing live clock time with a rhythmic golden swinging pendulum.'
+  },
+  {
+    id: 'furn_vinyl_jukebox',
+    itemType: 'furniture',
+    value: 'vinyl_jukebox',
+    name: 'Neon Vinyl Jukebox',
+    price: 1180,
+    animated: true,
+    description: 'Arch-top rainbow neon jukebox with a spinning vinyl record and drifting music notes.'
+  },
+  {
+    id: 'furn_pixel_fireplace',
+    itemType: 'furniture',
+    value: 'pixel_fireplace',
+    name: 'Cozy Brick Hearth',
+    price: 1250,
+    animated: true,
+    description: 'Red-brick fireplace with dancing 3-tier flames, rising sparks, and a warm night light pool.'
+  },
+  {
+    id: 'furn_server_rack',
+    itemType: 'furniture',
+    value: 'server_rack',
+    name: 'Blinking AI Server Rack',
+    price: 1320,
+    animated: true,
+    description: 'Six-blade compute cabinet with asynchronous blinking status LEDs and cyan cooling bar.'
+  },
+  {
+    id: 'furn_arcane_rug',
+    itemType: 'furniture',
+    value: 'arcane_rug',
+    name: 'Glowing Runic Portal Rug',
+    price: 1360,
+    animated: true,
+    description: 'Walkable arcane floor sigil with counter-rotating rune circles and rising mana motes.'
+  },
+  {
+    id: 'furn_indoor_firepit',
+    itemType: 'furniture',
+    value: 'indoor_firepit',
+    name: 'Sunken Glass Firepit',
+    price: 1380,
+    animated: true,
+    description: 'Circular fire bowl with translucent wind guard, 5 dancing flame tongues, and golden glow.'
+  },
+  {
+    id: 'furn_dance_floor',
+    itemType: 'furniture',
+    value: 'dance_floor',
+    name: 'LED Disco Dance Floor',
+    price: 1420,
+    animated: true,
+    description: 'Interactive walkable 7x5 neon glass grid that flashes bright white beneath footsteps.'
+  },
+  {
+    id: 'furn_coral_aquarium',
+    itemType: 'furniture',
+    value: 'coral_aquarium',
+    name: 'Panoramic Reef Aquarium',
+    price: 1480,
+    animated: true,
+    description: 'Teak-framed reef tank with swaying kelp, rising air bubbles, and three swimming fish.'
+  },
+  {
+    id: 'furn_marble_fountain',
+    itemType: 'furniture',
+    value: 'marble_fountain',
+    name: 'Tiered Plaza Fountain',
+    price: 1560,
+    animated: true,
+    description: 'Circular white-stone fountain with cascading water arcs and expanding basin ripples.'
+  },
+  {
+    id: 'furn_indoor_koi_pond',
+    itemType: 'furniture',
+    value: 'indoor_koi_pond',
+    name: 'Indoor Zen Koi Pond',
+    price: 1620,
+    animated: true,
+    description: 'Stone-rimmed emerald basin with lily pads and two koi gliding along smooth figure-8 paths.'
+  },
+  {
+    id: 'furn_desk_train_set',
+    itemType: 'furniture',
+    value: 'desk_train_set',
+    name: 'Model Pixel Train Table',
+    price: 1680,
+    animated: true,
+    description: 'Miniature alpine railway table with a chugging 3-car pixel train puffing white steam.'
+  },
+  {
+    id: 'furn_tesla_coil',
+    itemType: 'furniture',
+    value: 'tesla_coil',
+    name: 'Lab Tesla Coil',
+    price: 1740,
+    animated: true,
+    description: 'Copper coil tower firing procedural jagged lightning arcs with violet electric glow.'
+  },
+  {
+    id: 'furn_hologram_table',
+    itemType: 'furniture',
+    value: 'hologram_table',
+    name: 'Sci-Fi Hologram War Table',
+    price: 1850,
+    animated: true,
+    description: 'Hexagonal metal console projecting a rotating holographic pixel globe and orbiting satellite.'
+  },
+  {
+    id: 'furn_indoor_sakura_tree',
+    itemType: 'furniture',
+    value: 'indoor_sakura_tree',
+    name: 'Grand Indoor Sakura Tree',
+    price: 2100,
+    animated: true,
+    description: 'Sculptural courtyard cherry tree with gently swaying canopy and falling pink blossom petals.'
+  },
+  {
+    id: 'furn_golden_mochi_statue',
+    itemType: 'furniture',
+    value: 'golden_mochi_statue',
+    name: 'Golden Mochi Shrine Fountain',
+    price: 2600,
+    animated: true,
+    description: '24k pixel-gold beckoning Mochi cat shrine with sparkling jade cascade and sweeping shine.'
   }
-].map((item) => ({ ...item, rarity: getShopRarity(item.price) }));
+].map((item) => ({
+  ...item,
+  animated: Boolean(item.animated),
+  rarity: getShopRarity(item.price)
+}));
+
+// Canonical Purchasable Furniture Specifications (34 designer & animated showpiece items)
+const FURNITURE_SPECS = {
+  // 16 Static Designer Pieces
+  sakura_bonsai: { itemId: 'furn_sakura_bonsai', name: 'Pink Sakura Bonsai', w: 28, h: 28, collides: true, layer: 'sorted', animated: false },
+  golden_monstera: { itemId: 'furn_golden_monstera', name: 'Golden Pot Monstera', w: 28, h: 28, collides: true, layer: 'sorted', animated: false },
+  checkered_rug: { itemId: 'furn_checkered_rug', name: 'Retro Checker Rug', w: 140, h: 100, collides: false, layer: 'floor', animated: false },
+  bamboo_screen: { itemId: 'furn_bamboo_screen', name: 'Zen Bamboo Divider', w: 80, h: 20, collides: true, layer: 'sorted', animated: false },
+  glass_partition: { itemId: 'furn_glass_partition', name: 'Frosted Glass Divider', w: 80, h: 18, collides: true, layer: 'sorted', animated: false },
+  persian_rug: { itemId: 'furn_persian_rug', name: 'Royal Persian Carpet', w: 160, h: 120, collides: false, layer: 'floor', animated: false },
+  marble_table: { itemId: 'furn_marble_table', name: 'Carrara Marble Table', w: 88, h: 48, collides: true, layer: 'sorted', animated: false },
+  velvet_sofa: { itemId: 'furn_velvet_sofa', name: 'Emerald Velvet Loveseat', w: 96, h: 44, collides: true, layer: 'sorted', animated: false },
+  zen_sand_garden: { itemId: 'furn_zen_sand_garden', name: 'Zen Sand & Stone Mat', w: 140, h: 100, collides: false, layer: 'floor', animated: false },
+  bookshelf_grand: { itemId: 'furn_bookshelf_grand', name: 'Mahogany Library Case', w: 96, h: 36, collides: true, layer: 'sorted', animated: false },
+  leather_chesterfield: { itemId: 'furn_leather_chesterfield', name: 'Cognac Leather Sofa', w: 100, h: 46, collides: true, layer: 'sorted', animated: false },
+  kotatsu: { itemId: 'furn_kotatsu', name: 'Cozy Kotatsu Table', w: 84, h: 68, collides: true, layer: 'sorted', animated: false },
+  trophy_cabinet: { itemId: 'furn_trophy_cabinet', name: 'Glass Trophy Case', w: 76, h: 36, collides: true, layer: 'sorted', animated: false },
+  cat_tree: { itemId: 'furn_cat_tree', name: 'Multi-Tier Cat Condo', w: 44, h: 56, collides: true, layer: 'sorted', animated: false },
+  snack_vending: { itemId: 'furn_snack_vending', name: 'Retro Snack Machine', w: 52, h: 64, collides: true, layer: 'sorted', animated: false },
+  espresso_cart: { itemId: 'furn_espresso_cart', name: 'Artisan Coffee Cart', w: 76, h: 48, collides: true, layer: 'sorted', animated: false },
+  // 18 Animated Showpieces
+  lava_lamp: { itemId: 'furn_lava_lamp', name: 'Giant Retro Lava Lamp', w: 28, h: 44, collides: true, layer: 'sorted', animated: true },
+  neon_flamingo: { itemId: 'furn_neon_flamingo', name: 'Neon Flamingo Stand', w: 32, h: 48, collides: true, layer: 'sorted', animated: true },
+  kinetic_sculpture: { itemId: 'furn_kinetic_sculpture', name: "Giant Newton's Cradle", w: 48, h: 38, collides: true, layer: 'sorted', animated: true },
+  grandfather_clock: { itemId: 'furn_grandfather_clock', name: 'Grandfather Clock', w: 38, h: 64, collides: true, layer: 'sorted', animated: true },
+  vinyl_jukebox: { itemId: 'furn_vinyl_jukebox', name: 'Neon Vinyl Jukebox', w: 52, h: 64, collides: true, layer: 'sorted', animated: true },
+  pixel_fireplace: { itemId: 'furn_pixel_fireplace', name: 'Cozy Brick Hearth', w: 84, h: 48, collides: true, layer: 'sorted', animated: true },
+  server_rack: { itemId: 'furn_server_rack', name: 'Blinking AI Server Rack', w: 52, h: 64, collides: true, layer: 'sorted', animated: true },
+  arcane_rug: { itemId: 'furn_arcane_rug', name: 'Glowing Runic Portal Rug', w: 120, h: 120, collides: false, layer: 'floor', animated: true },
+  indoor_firepit: { itemId: 'furn_indoor_firepit', name: 'Sunken Glass Firepit', w: 76, h: 76, collides: true, layer: 'sorted', animated: true },
+  dance_floor: { itemId: 'furn_dance_floor', name: 'LED Disco Dance Floor', w: 140, h: 100, collides: false, layer: 'floor', animated: true },
+  coral_aquarium: { itemId: 'furn_coral_aquarium', name: 'Panoramic Reef Aquarium', w: 96, h: 48, collides: true, layer: 'sorted', animated: true },
+  marble_fountain: { itemId: 'furn_marble_fountain', name: 'Tiered Plaza Fountain', w: 84, h: 84, collides: true, layer: 'sorted', animated: true },
+  indoor_koi_pond: { itemId: 'furn_indoor_koi_pond', name: 'Indoor Zen Koi Pond', w: 120, h: 88, collides: true, layer: 'sorted', animated: true },
+  desk_train_set: { itemId: 'furn_desk_train_set', name: 'Model Pixel Train Table', w: 96, h: 64, collides: true, layer: 'sorted', animated: true },
+  tesla_coil: { itemId: 'furn_tesla_coil', name: 'Lab Tesla Coil', w: 40, h: 64, collides: true, layer: 'sorted', animated: true },
+  hologram_table: { itemId: 'furn_hologram_table', name: 'Sci-Fi Hologram War Table', w: 88, h: 64, collides: true, layer: 'sorted', animated: true },
+  indoor_sakura_tree: { itemId: 'furn_indoor_sakura_tree', name: 'Grand Indoor Sakura Tree', w: 88, h: 84, collides: true, colliderW: 36, colliderH: 30, layer: 'sorted', animated: true },
+  golden_mochi_statue: { itemId: 'furn_golden_mochi_statue', name: 'Golden Mochi Shrine Fountain', w: 76, h: 76, collides: true, layer: 'sorted', animated: true }
+};
 
 const SHOP_BY_ID = new Map(SHOP_CATALOG.map((item) => [item.id, item]));
 const SHOP_BY_TYPE_VALUE = new Map(SHOP_CATALOG.map((item) => [`${item.itemType}:${item.value}`, item]));
@@ -598,7 +1101,7 @@ const SHOP_BY_TYPE_VALUE = new Map(SHOP_CATALOG.map((item) => [`${item.itemType}
 // Dynamic office layout limits & palettes
 const GRID_SNAP = 20;
 const MAX_DESKS = 36;
-const MAX_DECOR = 60;
+const MAX_DECOR = 120;
 const MAX_NOTES = 24;
 const VALID_PLANT_VARIANTS = new Set(['tall', 'round', 'cactus']);
 const VALID_RUG_VARIANTS = new Set(['sage', 'terracotta', 'teal', 'indigo']);
@@ -725,7 +1228,14 @@ function createDefaultDecor() {
 
 function sanitizeDecorItem(raw, fallbackId) {
   if (!raw || typeof raw !== 'object') return null;
-  const kind = raw.kind === 'rug' ? 'rug' : raw.kind === 'plant' ? 'plant' : null;
+  const kind =
+    raw.kind === 'rug'
+      ? 'rug'
+      : raw.kind === 'plant'
+        ? 'plant'
+        : raw.kind === 'furniture'
+          ? 'furniture'
+          : null;
   if (!kind) return null;
   const id =
     typeof raw.id === 'string' && raw.id.trim()
@@ -737,6 +1247,23 @@ function sanitizeDecorItem(raw, fallbackId) {
     const x = Math.max(40, Math.min(WORLD_W - 40, Math.round(Number.isFinite(raw.x) ? raw.x : 300)));
     const y = Math.max(104, Math.min(WORLD_H - 40, Math.round(Number.isFinite(raw.y) ? raw.y : 300)));
     return { id, kind: 'plant', variant, x, y, w: 28, h: 28 };
+  }
+
+  if (kind === 'furniture') {
+    const variant = typeof raw.variant === 'string' ? raw.variant.trim() : '';
+    const spec = FURNITURE_SPECS[variant];
+    if (!spec) return null;
+    const w = spec.w;
+    const h = spec.h;
+    const x = Math.max(30, Math.min(WORLD_W - 30 - w, Math.round(Number.isFinite(raw.x) ? raw.x : 300)));
+    const y = Math.max(96, Math.min(WORLD_H - 30 - h, Math.round(Number.isFinite(raw.y) ? raw.y : 300)));
+    const placedBy =
+      typeof raw.placedBy === 'string' && raw.placedBy.trim()
+        ? raw.placedBy.trim().slice(0, 20)
+        : undefined;
+    const out = { id, kind: 'furniture', variant, x, y, w, h };
+    if (placedBy) out.placedBy = placedBy;
+    return out;
   }
 
   const variant = VALID_RUG_VARIANTS.has(raw.variant) ? raw.variant : 'sage';
@@ -789,8 +1316,18 @@ function rebuildDynamicObstacles(desksList = DESKS, decorList = []) {
     next.push({ x: d.x, y: d.y, w: d.w, h: d.h });
   }
   for (const item of decorList || []) {
-    if (item && item.kind === 'plant') {
+    if (!item) continue;
+    if (item.kind === 'plant') {
       next.push({ x: item.x - 11, y: item.y - 10, w: 22, h: 20 });
+    } else if (item.kind === 'furniture') {
+      const spec = FURNITURE_SPECS[item.variant];
+      if (spec && spec.collides) {
+        const cw = spec.colliderW || spec.w;
+        const ch = spec.colliderH || spec.h;
+        const cx = spec.colliderW ? item.x + Math.round((spec.w - cw) / 2) : item.x;
+        const cy = spec.colliderH ? item.y + (spec.h - ch) : item.y;
+        next.push({ x: cx, y: cy, w: cw, h: ch });
+      }
     }
   }
   NPC_OBSTACLES = next;
@@ -2351,7 +2888,7 @@ app.post('/api/layout/action', (req, res) => {
 
   const body = req.body && typeof req.body === 'object' ? req.body : {};
   const adminPin = extractAdminPin(req);
-  const outcome = applyLayoutAction(user.avatar.name || user.username, body, adminPin);
+  const outcome = applyLayoutAction(user.avatar.name || user.username, body, adminPin, user.username);
   if (!outcome.ok) {
     return res.status(outcome.status || 400).json({ error: outcome.error });
   }
@@ -3121,11 +3658,12 @@ function plantVariantDisplayName(variant) {
   return 'Tall Ficus';
 }
 
-function applyLayoutAction(actorName, payload = {}, adminPin = '') {
+function applyLayoutAction(actorName, payload = {}, adminPin = '', actorUsername = '') {
   if (!isDbInitialized()) {
     return { ok: false, status: 503, error: 'Office database is not initialized yet.' };
   }
   const actor = sanitizeName(actorName || 'Coworker');
+  const uname = normalizeUsername(actorUsername) || '';
   const action = typeof payload.action === 'string' ? payload.action.trim() : '';
   const now = Date.now();
   const layout = getActiveLayout();
@@ -3202,8 +3740,26 @@ function applyLayoutAction(actorName, payload = {}, adminPin = '') {
     if (decor.length >= MAX_DECOR) {
       return { ok: false, status: 400, error: `Maximum of ${MAX_DECOR} decor items reached.` };
     }
-    const kind = payload.kind === 'rug' ? 'rug' : payload.kind === 'plant' ? 'plant' : null;
-    if (!kind) return { ok: false, status: 400, error: 'Decor kind must be "plant" or "rug".' };
+    const kind =
+      payload.kind === 'rug'
+        ? 'rug'
+        : payload.kind === 'plant'
+          ? 'plant'
+          : payload.kind === 'furniture'
+            ? 'furniture'
+            : null;
+    if (!kind) return { ok: false, status: 400, error: 'Decor kind must be "plant", "rug", or "furniture".' };
+
+    if (kind === 'furniture') {
+      const variant = typeof payload.variant === 'string' ? payload.variant.trim() : '';
+      const spec = FURNITURE_SPECS[variant];
+      if (!spec) return { ok: false, status: 400, error: `Unknown shop furniture variant "${variant}".` };
+      const ownedSet = uname ? getOwnedItemIdSet(uname) : new Set();
+      if (!ownedSet.has(spec.itemId)) {
+        return { ok: false, status: 403, error: `Purchase ${spec.name} in the Pixel Shop before placing it.` };
+      }
+    }
+
     const rawX = Number.isFinite(payload.x) ? snapToGrid(payload.x) : 600;
     const rawY = Number.isFinite(payload.y) ? snapToGrid(payload.y) : 400;
     const item = sanitizeDecorItem(
@@ -3214,7 +3770,8 @@ function applyLayoutAction(actorName, payload = {}, adminPin = '') {
         x: rawX,
         y: rawY,
         w: payload.w,
-        h: payload.h
+        h: payload.h,
+        placedBy: kind === 'furniture' && uname ? uname : undefined
       },
       null
     );
@@ -3222,10 +3779,15 @@ function applyLayoutAction(actorName, payload = {}, adminPin = '') {
     decor.push(item);
     changedKeys = ['decor'];
     createdOrUpdated = item;
-    summary =
-      item.kind === 'plant'
-        ? `${actor} placed a ${plantVariantDisplayName(item.variant)} plant`
-        : `${actor} laid a ${item.variant} rug`;
+    if (item.kind === 'furniture') {
+      const spec = FURNITURE_SPECS[item.variant];
+      summary = `${actor} placed ${spec ? spec.name : 'office decor'}`;
+    } else {
+      summary =
+        item.kind === 'plant'
+          ? `${actor} placed a ${plantVariantDisplayName(item.variant)} plant`
+          : `${actor} laid a ${item.variant} rug`;
+    }
   } else if (action === 'move_decor' || action === 'update_decor') {
     const id = typeof payload.id === 'string' ? payload.id.trim() : '';
     const idx = decor.findIndex((d) => d.id === id);
@@ -3233,18 +3795,28 @@ function applyLayoutAction(actorName, payload = {}, adminPin = '') {
     const prev = decor[idx];
     const nextX = Number.isFinite(payload.x) ? snapToGrid(payload.x) : prev.x;
     const nextY = Number.isFinite(payload.y) ? snapToGrid(payload.y) : prev.y;
+    // Prevent changing a placed furniture item's variant to spoof an unowned piece
+    const nextVariant =
+      prev.kind === 'furniture'
+        ? prev.variant
+        : payload.variant !== undefined
+          ? payload.variant
+          : prev.variant;
     const updated = sanitizeDecorItem({
       ...prev,
-      variant: payload.variant !== undefined ? payload.variant : prev.variant,
+      variant: nextVariant,
       x: nextX,
       y: nextY,
-      w: Number.isFinite(payload.w) ? payload.w : prev.w,
-      h: Number.isFinite(payload.h) ? payload.h : prev.h
+      w: prev.kind === 'furniture' ? prev.w : Number.isFinite(payload.w) ? payload.w : prev.w,
+      h: prev.kind === 'furniture' ? prev.h : Number.isFinite(payload.h) ? payload.h : prev.h
     });
     decor[idx] = updated;
     changedKeys = ['decor'];
     createdOrUpdated = updated;
-    if (updated.variant !== prev.variant) {
+    if (updated.kind === 'furniture') {
+      const spec = FURNITURE_SPECS[updated.variant];
+      summary = `${actor} moved ${spec ? spec.name : 'office decor'}`;
+    } else if (updated.variant !== prev.variant) {
       summary =
         updated.kind === 'plant'
           ? `${actor} restyled a plant to ${plantVariantDisplayName(updated.variant)}`
@@ -3261,7 +3833,12 @@ function applyLayoutAction(actorName, payload = {}, adminPin = '') {
     const removed = decor[idx];
     decor.splice(idx, 1);
     changedKeys = ['decor'];
-    summary = removed.kind === 'plant' ? `${actor} removed a plant` : `${actor} removed a rug`;
+    if (removed.kind === 'furniture') {
+      const spec = FURNITURE_SPECS[removed.variant];
+      summary = `${actor} removed ${spec ? spec.name : 'office decor'}`;
+    } else {
+      summary = removed.kind === 'plant' ? `${actor} removed a plant` : `${actor} removed a rug`;
+    }
   } else if (action === 'add_note') {
     if (notes.length >= MAX_NOTES) {
       return { ok: false, status: 400, error: `Maximum of ${MAX_NOTES} department signs reached.` };
@@ -3902,7 +4479,7 @@ wss.on('connection', (ws) => {
 
     if (msg.type === 'layout_action') {
       if (!isDbInitialized()) return;
-      const outcome = applyLayoutAction(player.name || player.id, msg, msg.adminPin || '');
+      const outcome = applyLayoutAction(player.name || player.id, msg, msg.adminPin || '', player.username || player.id);
       if (!outcome.ok) {
         sendJson(ws, { type: 'layout_error', error: outcome.error });
       }
@@ -4128,6 +4705,8 @@ module.exports = {
   wss,
   DB_PATH,
   SHOP_CATALOG,
+  FURNITURE_SPECS,
+  getNpcObstacles: () => NPC_OBSTACLES,
   loadDbFromDisk,
   closeSqliteSafely,
   flushDirtyPositions,

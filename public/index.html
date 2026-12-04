@@ -357,13 +357,19 @@
 
     .shop-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 6px;
       padding: 4px;
       border-radius: 10px;
       background: rgba(10, 14, 24, 0.85);
       border: 1px solid rgba(255, 255, 255, 0.09);
       flex-shrink: 0;
+    }
+
+    @media (max-width: 680px) {
+      .shop-tabs {
+        grid-template-columns: repeat(3, 1fr);
+      }
     }
 
     .shop-tab {
@@ -469,9 +475,34 @@
     .shop-meta-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 5px;
       margin-top: 6px;
+    }
+
+    .anim-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.52);
+      color: #7dd3fc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .anim-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 6px #38bdf8;
     }
 
     .rarity-pill {
@@ -660,6 +691,17 @@
       border-color: rgba(52, 211, 153, 0.42);
       color: #a7f3d0;
       cursor: default;
+    }
+
+    .shop-btn.place {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #d1fae5;
+    }
+
+    .shop-btn.place:hover {
+      background: rgba(16, 185, 129, 0.36);
+      color: #ffffff;
     }
 
     #ledgerList {
@@ -859,11 +901,15 @@
     }
 
     .build-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       padding: 5px 9px;
       border-radius: 7px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(22, 31, 48, 0.85);
       color: #cbd5e1;
+      font: inherit;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -873,6 +919,63 @@
       border-color: #f5b942;
       background: rgba(245, 185, 66, 0.2);
       color: #fef3c7;
+    }
+
+    .build-pill.locked {
+      opacity: 0.62;
+      border-style: dashed;
+      border-color: rgba(148, 163, 184, 0.32);
+      background: rgba(15, 23, 42, 0.7);
+      color: #94a3b8;
+    }
+
+    .build-pill.locked:hover {
+      opacity: 0.95;
+      border-color: rgba(245, 185, 66, 0.55);
+      color: #fef08a;
+    }
+
+    .build-pill-anim {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      text-transform: uppercase;
+    }
+
+    .build-pill-price {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      font-weight: 800;
+      color: #f5b942;
+    }
+
+    .furn-picker-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: 100%;
+      max-width: 780px;
+    }
+
+    .furn-picker-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .furn-picker-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-height: 112px;
+      overflow-y: auto;
+      padding-right: 4px;
     }
 
     .build-divider {
@@ -1658,6 +1761,10 @@
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v10H4z"/><path d="M8 12h8"/></svg>
         + Sign
       </button>
+      <button class="build-tool-btn" data-tool="add_furniture" type="button">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4"/><path d="M3 12a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4H3v-4Z"/><path d="M5 16v3M19 16v3"/></svg>
+        + Shop Decor
+      </button>
       <span class="build-divider" aria-hidden="true"></span>
       <button id="buildDoneBtn" class="build-tool-btn done-btn" type="button">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
@@ -1712,6 +1819,7 @@
             <button class="shop-tab active" data-tab="outfit" type="button">Outfits <span id="tabCountOutfit"></span></button>
             <button class="shop-tab" data-tab="accessory" type="button">Accessories <span id="tabCountAccessory"></span></button>
             <button class="shop-tab" data-tab="trail" type="button">Trails <span id="tabCountTrail"></span></button>
+            <button class="shop-tab" data-tab="furniture" type="button">Furniture <span id="tabCountFurniture"></span></button>
             <button class="shop-tab" data-tab="ledger" type="button">Ledger</button>
           </div>
           <div id="shopFilterBar" class="shop-filter-bar">
@@ -1994,6 +2102,7 @@
       const tabCountOutfit = document.getElementById('tabCountOutfit');
       const tabCountAccessory = document.getElementById('tabCountAccessory');
       const tabCountTrail = document.getElementById('tabCountTrail');
+      const tabCountFurniture = document.getElementById('tabCountFurniture');
       const shopFilterBar = document.getElementById('shopFilterBar');
       const shopFilterPills = document.getElementById('shopFilterPills');
       const shopSearchInput = document.getElementById('shopSearchInput');
@@ -2602,6 +2711,10 @@
         '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5c0-1 1.1-1.5 2.5-1.5s2.5.5 2.5 1.5-1.1 1.5-2.5 1.5-2.5.5-2.5 1.5 1.1 1.5 2.5 1.5 2.5-.5 2.5-1.5"/></svg>';
       const CHECK_SVG_SM =
         '<svg class="icon" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+      const LOCK_SVG_SM =
+        '<svg class="icon" style="width:11px;height:11px" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+      const BUILD_SVG_SM =
+        '<svg class="icon" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
       const STARTER_ITEMS_BY_TAB = {
         outfit: [
           { id: 'free_outfit_tee', itemType: 'outfit', value: 'tee', name: 'Crew Tee', price: 0, free: true, description: 'Classic everyday crew-neck office shirt.' },
@@ -2692,8 +2805,12 @@
         updateCheckinButtonUI();
 
         tryOnTag.textContent = shopPreviewOverride
-          ? `Try On: ${shopPreviewOverride.name}`
+          ? (shopPreviewOverride.itemType === 'furniture'
+              ? `Preview: ${shopPreviewOverride.name}`
+              : `Try On: ${shopPreviewOverride.name}`)
           : 'Current Look';
+        shopTurnBtn.disabled = Boolean(shopPreviewOverride && shopPreviewOverride.itemType === 'furniture');
+        shopTurnBtn.style.opacity = shopTurnBtn.disabled ? '0.45' : '';
 
         const tabBtns = shopTabs.querySelectorAll('.shop-tab');
         tabBtns.forEach((b) => b.classList.toggle('active', b.dataset.tab === shopActiveTab));
@@ -2703,9 +2820,11 @@
         const outfitCnt = allPaid.filter((i) => i.itemType === 'outfit').length;
         const accCnt = allPaid.filter((i) => i.itemType === 'accessory').length;
         const trailCnt = allPaid.filter((i) => i.itemType === 'trail').length;
+        const furnCnt = allPaid.filter((i) => i.itemType === 'furniture').length;
         tabCountOutfit.textContent = outfitCnt ? `(${outfitCnt})` : '';
         tabCountAccessory.textContent = accCnt ? `(${accCnt})` : '';
         tabCountTrail.textContent = trailCnt ? `(${trailCnt})` : '';
+        tabCountFurniture.textContent = furnCnt ? `(${furnCnt})` : '';
 
         shopFilterPills.querySelectorAll('.shop-filter-pill').forEach((p) => {
           p.classList.toggle('active', p.dataset.filter === shopFilter);
@@ -2773,7 +2892,8 @@
             (it) =>
               it.name.toLowerCase().includes(q) ||
               (it.description || '').toLowerCase().includes(q) ||
-              (it.rarity || '').toLowerCase().includes(q)
+              (it.rarity || '').toLowerCase().includes(q) ||
+              (it.animated && 'animated'.includes(q))
           );
         }
 
@@ -2796,6 +2916,7 @@
             shopPreviewOverride.itemType === item.itemType &&
             shopPreviewOverride.value === item.value;
           const rarityKey = item.free ? 'starter' : item.rarity || 'common';
+          const isFurniture = item.itemType === 'furniture';
 
           const card = document.createElement('div');
           card.className =
@@ -2808,9 +2929,19 @@
             ? `<span class="shop-item-price free">Free</span>`
             : `<span class="shop-item-price">${COIN_SVG_SM}${item.price}</span>`;
           const rarityHtml = `<span class="rarity-pill rarity-${escapeHtml(rarityKey)}">${escapeHtml(formatRarityLabel(item.rarity, item.free))}</span>`;
+          const animHtml = item.animated
+            ? `<span class="anim-pill"><span class="anim-dot"></span>Animated</span>`
+            : '';
 
           let actionBtnHtml = '';
-          if (item.equipped) {
+          if (isFurniture) {
+            if (item.owned) {
+              actionBtnHtml = `<button class="shop-btn place" type="button">${BUILD_SVG_SM}Place in Build</button>`;
+            } else {
+              const cantAfford = shopState.coins < item.price;
+              actionBtnHtml = `<button class="shop-btn buy${cantAfford ? ' cant-afford' : ''}" type="button">Buy for ${item.price}</button>`;
+            }
+          } else if (item.equipped) {
             actionBtnHtml = `<button class="shop-btn equipped" type="button" disabled>${CHECK_SVG_SM}Equipped</button>`;
           } else if (item.owned || item.free) {
             actionBtnHtml = `<button class="shop-btn equip" type="button">Equip</button>`;
@@ -2825,12 +2956,12 @@
             `<div class="shop-item-name">${escapeHtml(item.name)}</div>` +
             priceHtml +
             `</div>` +
-            `<div class="shop-meta-row">${rarityHtml}</div>` +
+            `<div class="shop-meta-row">${rarityHtml}${animHtml}</div>` +
             `<div class="shop-item-desc" style="margin-top:6px;">${escapeHtml(item.description || '')}</div>` +
             `</div>` +
             `<div class="shop-item-actions">${actionBtnHtml}</div>`;
 
-          // Clicking anywhere on card triggers live Try On preview
+          // Clicking anywhere on card triggers live Try On / Furniture preview
           card.addEventListener('click', (e) => {
             if (e.target.closest('.shop-btn')) return;
             shopPreviewOverride = { itemType: item.itemType, value: item.value, name: item.name };
@@ -2842,7 +2973,13 @@
             btn.addEventListener('click', async (e) => {
               e.stopPropagation();
               shopPreviewOverride = { itemType: item.itemType, value: item.value, name: item.name };
-              if (item.owned || item.free) {
+              if (isFurniture && item.owned) {
+                closeShopModal();
+                buildOpts.furnitureVariant = item.value;
+                setBuildMode(true);
+                setBuildTool('add_furniture');
+                showToast(`Click anywhere on the floor to place ${item.name}.`);
+              } else if (item.owned || item.free) {
                 await equipShopItem(item);
               } else {
                 await buyShopItem(item);
@@ -2880,7 +3017,7 @@
         }
       }
 
-      async function openShopModal() {
+      async function openShopModal(initialTab, previewItem) {
         if (!sessionToken || !currentAccount) {
           showToast('Log in first to open the Pixel Shop.');
           return;
@@ -2889,7 +3026,10 @@
         setBuildMode(false);
         studioBackdrop.classList.add('hidden');
         setShopMessage('', '');
-        shopPreviewOverride = null;
+        if (typeof initialTab === 'string' && initialTab) {
+          shopActiveTab = initialTab;
+        }
+        shopPreviewOverride = previewItem && typeof previewItem === 'object' ? previewItem : null;
         shopSearch = '';
         shopSearchInput.value = '';
         shopBackdrop.classList.add('open');
@@ -2925,7 +3065,12 @@
             if (Array.isArray(data.inventory)) currentAccount.inventory = data.inventory;
           }
           updateCoinsUI(data.coins);
-          setShopMessage(`Purchased ${item.name}. Click Equip to wear it now.`, 'ok');
+          setShopMessage(
+            item.itemType === 'furniture'
+              ? `Purchased ${item.name}. Click Place in Build to arrange it in the office.`
+              : `Purchased ${item.name}. Click Equip to wear it now.`,
+            'ok'
+          );
           await loadShopCatalog();
         } catch {
           setShopMessage('Network error while purchasing item.', 'err');
@@ -3002,9 +3147,9 @@
         }
       });
 
-      shopBtn.addEventListener('click', openShopModal);
-      coinsPill.addEventListener('click', openShopModal);
-      editOpenShopBtn.addEventListener('click', openShopModal);
+      shopBtn.addEventListener('click', () => openShopModal());
+      coinsPill.addEventListener('click', () => openShopModal());
+      editOpenShopBtn.addEventListener('click', () => openShopModal());
       shopCloseBtn.addEventListener('click', closeShopModal);
       shopBackdrop.addEventListener('click', (e) => {
         if (e.target === shopBackdrop) closeShopModal();
@@ -3059,16 +3204,17 @@
 
       let buildMode = false;
       let prevCameraModeBeforeBuild = 'follow';
-      let buildTool = 'select'; // 'select' | 'add_desk' | 'add_plant' | 'add_rug' | 'add_note'
+      let buildTool = 'select'; // 'select' | 'add_desk' | 'add_plant' | 'add_rug' | 'add_note' | 'add_furniture'
       let buildOpts = {
         deskDir: 'down',
         plantVariant: 'tall',
         rugVariant: 'sage',
         rugWide: false,
         noteText: 'TEAM POD',
-        noteStyle: 'dark'
+        noteStyle: 'dark',
+        furnitureVariant: null
       };
-      let selectedItem = null; // { kind: 'desk'|'plant'|'rug'|'note', id }
+      let selectedItem = null; // { kind: 'desk'|'plant'|'rug'|'note'|'furniture', id }
       let buildHoverGhost = null;
       let dragState = null; // { kind, id, offsetX, offsetY, startX, startY, curX, curY, meta }
 
@@ -3081,7 +3227,11 @@
         if (selectedItem.kind === 'desk') {
           return OfficeWorld.DESKS.find((d) => d.id === selectedItem.id) || null;
         }
-        if (selectedItem.kind === 'plant' || selectedItem.kind === 'rug') {
+        if (
+          selectedItem.kind === 'plant' ||
+          selectedItem.kind === 'rug' ||
+          selectedItem.kind === 'furniture'
+        ) {
           return OfficeWorld.LAYOUT_EXTRAS.decor.find(
             (d) => d.id === selectedItem.id && d.kind === selectedItem.kind
           ) || null;
@@ -3228,6 +3378,90 @@
             });
             buildSubOptions.appendChild(b);
           }
+        } else if (buildTool === 'add_furniture') {
+          const specsMap = OfficeWorld.FURNITURE_SPECS || {};
+          const ownedIds = getOwnedShopIds();
+          const priceByItemId = new Map();
+          if (Array.isArray(shopState.items)) {
+            for (const it of shopState.items) {
+              if (it && it.id) priceByItemId.set(it.id, it.price);
+            }
+          }
+          if (priceByItemId.size === 0 && sessionToken) {
+            loadShopCatalog().then(() => {
+              if (buildMode && buildTool === 'add_furniture') renderBuildSubOptions();
+            });
+          }
+
+          const entries = Object.entries(specsMap).map(([variant, spec]) => ({
+            variant,
+            spec,
+            owned: ownedIds.has(spec.itemId),
+            price: priceByItemId.get(spec.itemId) || null
+          }));
+          const unlocked = entries.filter((e) => e.owned);
+          const locked = entries.filter((e) => !e.owned);
+
+          // Auto-select first unlocked item if current selection is missing or unowned
+          const curEntry = unlocked.find((e) => e.variant === buildOpts.furnitureVariant);
+          if (!curEntry) {
+            buildOpts.furnitureVariant = unlocked.length > 0 ? unlocked[0].variant : null;
+          }
+
+          const wrap = document.createElement('div');
+          wrap.className = 'furn-picker-wrap';
+
+          const head = document.createElement('div');
+          head.className = 'furn-picker-head';
+          const tag = document.createElement('span');
+          tag.className = 'build-tag';
+          tag.textContent = `Shop Decor (${unlocked.length}/${entries.length} Unlocked)`;
+          head.appendChild(tag);
+
+          const openShopBtn = document.createElement('button');
+          openShopBtn.type = 'button';
+          openShopBtn.className = 'build-pill';
+          openShopBtn.textContent = 'Open Furniture Shop';
+          openShopBtn.addEventListener('click', () => openShopModal('furniture'));
+          head.appendChild(openShopBtn);
+          wrap.appendChild(head);
+
+          const grid = document.createElement('div');
+          grid.className = 'furn-picker-grid';
+
+          for (const entry of [...unlocked, ...locked]) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            if (entry.owned) {
+              b.className = 'build-pill' + (buildOpts.furnitureVariant === entry.variant ? ' active' : '');
+              b.innerHTML =
+                `<span>${escapeHtml(entry.spec.name)}</span>` +
+                (entry.spec.animated ? `<span class="build-pill-anim">Anim</span>` : '');
+              b.addEventListener('click', () => {
+                buildOpts.furnitureVariant = entry.variant;
+                renderBuildSubOptions();
+                syncBuildOverlay();
+              });
+            } else {
+              b.className = 'build-pill locked';
+              b.title = `Buy ${entry.spec.name} in the Pixel Shop to place it`;
+              b.innerHTML =
+                `${LOCK_SVG_SM}<span>${escapeHtml(entry.spec.name)}</span>` +
+                (entry.spec.animated ? `<span class="build-pill-anim">Anim</span>` : '') +
+                (entry.price ? `<span class="build-pill-price">${entry.price}</span>` : '');
+              b.addEventListener('click', () => {
+                openShopModal('furniture', {
+                  itemType: 'furniture',
+                  value: entry.variant,
+                  name: entry.spec.name
+                });
+              });
+            }
+            grid.appendChild(b);
+          }
+
+          wrap.appendChild(grid);
+          buildSubOptions.appendChild(wrap);
         }
       }
 
@@ -3393,6 +3627,33 @@
           delBtn.innerHTML = `${TRASH_SVG}Delete`;
           delBtn.addEventListener('click', () => deleteSelectedItem());
           buildInspector.appendChild(delBtn);
+        } else if (selectedItem.kind === 'furniture') {
+          const spec = (OfficeWorld.FURNITURE_SPECS && OfficeWorld.FURNITURE_SPECS[obj.variant]) || null;
+          const tag = document.createElement('span');
+          tag.className = 'build-tag';
+          tag.textContent = spec ? spec.name : obj.variant;
+          buildInspector.appendChild(tag);
+
+          if (spec && spec.animated) {
+            const animTag = document.createElement('span');
+            animTag.className = 'anim-pill';
+            animTag.innerHTML = '<span class="anim-dot"></span>Animated';
+            buildInspector.appendChild(animTag);
+          }
+
+          if (obj.placedBy) {
+            const byEl = document.createElement('span');
+            byEl.className = 'hint-text';
+            byEl.textContent = `Placed by @${obj.placedBy}`;
+            buildInspector.appendChild(byEl);
+          }
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'build-tool-btn danger';
+          delBtn.innerHTML = `${TRASH_SVG}Delete`;
+          delBtn.addEventListener('click', () => deleteSelectedItem());
+          buildInspector.appendChild(delBtn);
         }
       }
 
@@ -3414,7 +3675,11 @@
         syncBuildOverlay();
         if (target.kind === 'desk') {
           await sendLayoutAction({ action: 'delete_desk', id: target.id });
-        } else if (target.kind === 'plant' || target.kind === 'rug') {
+        } else if (
+          target.kind === 'plant' ||
+          target.kind === 'rug' ||
+          target.kind === 'furniture'
+        ) {
           await sendLayoutAction({ action: 'delete_decor', id: target.id });
         } else if (target.kind === 'note') {
           await sendLayoutAction({ action: 'delete_note', id: target.id });
@@ -3591,6 +3856,9 @@
               loadShopCatalog();
             } else if (!studioBackdrop.classList.contains('hidden') && currentModalMode === 'editOnly') {
               renderStudioControls();
+            }
+            if (buildMode && buildTool === 'add_furniture') {
+              renderBuildSubOptions();
             }
           } else if (msg.type === 'layout_update') {
             if (msg.layout && typeof OfficeWorld.applyLayout === 'function') {
@@ -3863,6 +4131,18 @@
             y: snap20(worldPt.y)
           };
         }
+        if (buildTool === 'add_furniture' && buildOpts.furnitureVariant) {
+          const spec = OfficeWorld.FURNITURE_SPECS && OfficeWorld.FURNITURE_SPECS[buildOpts.furnitureVariant];
+          if (!spec || !getOwnedShopIds().has(spec.itemId)) return null;
+          return {
+            kind: 'furniture',
+            variant: buildOpts.furnitureVariant,
+            x: snap20(worldPt.x - spec.w / 2),
+            y: snap20(worldPt.y - spec.h / 2),
+            w: spec.w,
+            h: spec.h
+          };
+        }
         return null;
       }
 
@@ -3911,7 +4191,12 @@
 
           // Placement tools
           const ghost = computePlacementGhost(worldPt);
-          if (!ghost) return;
+          if (!ghost) {
+            if (buildTool === 'add_furniture') {
+              showToast('Unlock furniture in the Pixel Shop first to place it here.');
+            }
+            return;
+          }
           if (ghost.kind === 'desk') {
             const res = await sendLayoutAction({
               action: 'add_desk',
@@ -3963,6 +4248,19 @@
             });
             if (res && res.item) {
               selectedItem = { kind: 'note', id: res.item.id };
+              renderBuildInspector();
+              syncBuildOverlay();
+            }
+          } else if (ghost.kind === 'furniture') {
+            const res = await sendLayoutAction({
+              action: 'add_decor',
+              kind: 'furniture',
+              variant: ghost.variant,
+              x: ghost.x,
+              y: ghost.y
+            });
+            if (res && res.item) {
+              selectedItem = { kind: 'furniture', id: res.item.id };
               renderBuildInspector();
               syncBuildOverlay();
             }
@@ -4030,7 +4328,7 @@
         if (!d.moved) return;
         if (d.kind === 'desk') {
           await sendLayoutAction({ action: 'update_desk', id: d.id, x: d.curX, y: d.curY });
-        } else if (d.kind === 'plant' || d.kind === 'rug') {
+        } else if (d.kind === 'plant' || d.kind === 'rug' || d.kind === 'furniture') {
           await sendLayoutAction({ action: 'move_decor', id: d.id, x: d.curX, y: d.curY });
         } else if (d.kind === 'note') {
           await sendLayoutAction({ action: 'move_note', id: d.id, x: d.curX, y: d.curY });
@@ -4295,12 +4593,24 @@
         }
 
         if (shopBackdrop.classList.contains('open')) {
-          OfficeWorld.drawAvatarPreview(
-            shopPreviewCtx,
-            getShopPreviewAvatar(),
-            now,
-            previewDirs[shopPreviewDirIdx]
-          );
+          if (
+            shopPreviewOverride &&
+            shopPreviewOverride.itemType === 'furniture' &&
+            typeof OfficeWorld.drawFurniturePreview === 'function'
+          ) {
+            OfficeWorld.drawFurniturePreview(
+              shopPreviewCtx,
+              shopPreviewOverride.value,
+              now
+            );
+          } else {
+            OfficeWorld.drawAvatarPreview(
+              shopPreviewCtx,
+              getShopPreviewAvatar(),
+              now,
+              previewDirs[shopPreviewDirIdx]
+            );
+          }
         }
 
         requestAnimationFrame(frameLoop);
